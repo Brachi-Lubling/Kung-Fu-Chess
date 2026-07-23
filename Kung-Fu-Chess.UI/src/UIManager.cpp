@@ -50,6 +50,30 @@ Img UIManager::render(const GameSnapshot& snapshot, const std::vector<MoveRecord
     return frame;
 }
 
+Img UIManager::render_login(const std::string& username, std::size_t password_length, bool username_field_active,
+                             const std::string& error_message) const {
+    // Same footprint as the board screen's canvas (kBoardOffsetX + a full board
+    // width, by a full board height + the file label margin) so the window
+    // doesn't resize when switching between the login and game screens.
+    const int canvas_w = ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx;
+    const int canvas_h = constants::kBoardHeight * constants::kCellSizePx + ui_constants::kFileLabelMarginPx;
+    Img frame = Img::blank(canvas_w, canvas_h, ui_constants::kPanelBackgroundColor);
+
+    draw_login_field(frame, ui_constants::kLoginUsernameBoxRect, username, username_field_active);
+    draw_login_field(frame, ui_constants::kLoginPasswordBoxRect, std::string(password_length, '*'),
+                      !username_field_active);
+
+    draw_login_button(frame, ui_constants::kLoginButtonRect, "Login");
+    draw_login_button(frame, ui_constants::kRegisterButtonRect, "Register");
+
+    if (!error_message.empty()) {
+        frame.put_text(error_message, ui_constants::kLoginUsernameBoxRect.x, ui_constants::kLoginErrorY,
+                        ui_constants::kLoginFontSize, ui_constants::kGameOverColor);
+    }
+
+    return frame;
+}
+
 void UIManager::draw_pieces(Img& frame, const std::vector<PieceSnapshot>& pieces, int dt_ms) {
     for (const auto& piece : pieces) {
         int cell_x =
@@ -87,6 +111,28 @@ void UIManager::draw_selection_highlight(Img& frame, Position selected_cell) con
     frame.draw_rectangle(ui_constants::kBoardOffsetX + selected_cell.x * constants::kCellSizePx,
                           selected_cell.y * constants::kCellSizePx, constants::kCellSizePx, constants::kCellSizePx,
                           ui_constants::kSelectionColor, ui_constants::kSelectionThickness);
+}
+
+void UIManager::draw_login_field(Img& frame, const cv::Rect& box, const std::string& text, bool active) const {
+    // Active field gets the same accent color/thickness as the board's
+    // selection highlight; inactive fields get a plain black outline.
+    const cv::Scalar border_color = active ? ui_constants::kSelectionColor : ui_constants::kTextColor;
+    const int border_thickness = active ? ui_constants::kSelectionThickness : 1;
+    frame.draw_rectangle(box.x, box.y, box.width, box.height, border_color, border_thickness);
+
+    frame.put_text(text, box.x + ui_constants::kLoginFieldTextPaddingX, box.y + box.height / 2 + 6,
+                    ui_constants::kLoginFontSize, ui_constants::kTextColor);
+}
+
+void UIManager::draw_login_button(Img& frame, const cv::Rect& box, const std::string& label) const {
+    frame.draw_rectangle(box.x, box.y, box.width, box.height, ui_constants::kTextColor);
+
+    int baseline = 0;
+    cv::Size text_size = cv::getTextSize(label, cv::FONT_HERSHEY_SIMPLEX, ui_constants::kLoginFontSize,
+                                          /*thickness=*/1, &baseline);
+    int x = box.x + (box.width - text_size.width) / 2;
+    int y = box.y + (box.height + text_size.height) / 2;
+    frame.put_text(label, x, y, ui_constants::kLoginFontSize, ui_constants::kTextColor);
 }
 
 void UIManager::draw_score(Img& frame, int score_w, int score_b) const {

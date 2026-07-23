@@ -42,6 +42,9 @@ inline const cv::Rect kLoginUsernameBoxRect(392, 300, 300, 40);
 inline const cv::Rect kLoginPasswordBoxRect(392, 360, 300, 40);
 inline const cv::Rect kLoginButtonRect(392, 420, 140, 40);
 inline const cv::Rect kRegisterButtonRect(552, 420, 140, 40);
+inline constexpr double kLoginFontSize = 0.6;
+inline constexpr int kLoginFieldTextPaddingX = 10;
+inline constexpr int kLoginErrorY = 500;
 
 // ---- Colors (BGRA) ----
 inline const cv::Scalar kPanelBackgroundColor(255, 255, 255, 255);
