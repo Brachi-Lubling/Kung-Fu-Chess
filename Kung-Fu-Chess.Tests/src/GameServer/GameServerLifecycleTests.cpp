@@ -34,6 +34,10 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
 
 } // namespace
 
+// GameRoom::apply_command currently hardcodes white as the acting color (until a later
+// step wires the real per-connection claimed seat through), so these tests act through
+// white's own pieces (wR at (0,2)).
+
 TEST_SUITE("GameServer::start/stop") {
 
 TEST_CASE("start then stop returns promptly without hanging or crashing") {
@@ -50,11 +54,11 @@ TEST_CASE("a command applied while the tick thread is running is eventually refl
     GameServer server(make_board);
 
     server.start(0);
-    server.apply_command(kTestRoomId, "click 0 0"); // select bR at (0,0)
+    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     server.stop();
 
-    CHECK(server.snapshot(kTestRoomId)->selected == Position{ 0, 0 });
+    CHECK(server.snapshot(kTestRoomId)->selected_w == Position{ 0, 2 });
 }
 
 TEST_CASE("the tick thread advances the clock on its own with no external tick call") {
@@ -62,15 +66,15 @@ TEST_CASE("the tick thread advances the clock on its own with no external tick c
     GameServer server(make_board, move_ms_per_cell);
 
     server.start(0);
-    server.apply_command(kTestRoomId, "click 0 0");  // select bR at (0,0)
-    server.apply_command(kTestRoomId, "click 0 1"); // move down to (0,1); 1 cell of travel time
+    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
+    server.apply_command(kTestRoomId, "click 0 1"); // move up to (0,1); 1 cell of travel time
     std::this_thread::sleep_for(std::chrono::milliseconds(move_ms_per_cell + 100));
     server.stop();
 
-    std::optional<PieceSnapshot> br = find_piece(server.snapshot(kTestRoomId).value(), Color::b, PieceType::R);
-    REQUIRE(br.has_value());
-    CHECK(br->pixels_location.x == 0);
-    CHECK(br->pixels_location.y == constants::kCellSizePx);
+    std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kTestRoomId).value(), Color::w, PieceType::R);
+    REQUIRE(wr.has_value());
+    CHECK(wr->pixels_location.x == 0);
+    CHECK(wr->pixels_location.y == constants::kCellSizePx);
 }
 
 TEST_CASE("stop is idempotent when called twice in a row") {

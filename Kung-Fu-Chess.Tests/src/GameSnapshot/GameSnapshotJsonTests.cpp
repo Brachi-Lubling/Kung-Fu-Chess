@@ -6,7 +6,7 @@ using nlohmann::json;
 
 TEST_SUITE("GameSnapshot::to_json") {
 
-TEST_CASE("an empty snapshot serializes with empty arrays and a null selected") {
+TEST_CASE("an empty snapshot serializes with empty arrays and null selected_w/selected_b") {
     GameSnapshot snapshot{ 0, 0, {}, false };
 
     json actual = snapshot;
@@ -19,11 +19,12 @@ TEST_CASE("an empty snapshot serializes with empty arrays and a null selected") 
         { "score_w", 0 },
         { "score_b", 0 },
         { "move_history", json::array() },
-        { "selected", nullptr },
+        { "selected_w", nullptr },
+        { "selected_b", nullptr },
     });
 }
 
-TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected") {
+TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected_w/selected_b") {
     GameSnapshot snapshot;
     snapshot.board_width = 3;
     snapshot.board_height = 3;
@@ -35,7 +36,8 @@ TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected"
     snapshot.score_w = 3;
     snapshot.score_b = 0;
     snapshot.move_history = { MoveRecord{ PieceType::P, Color::b, { 1, 0 }, { 1, 2 } } };
-    snapshot.selected = Position{ 1, 2 };
+    snapshot.selected_w = Position{ 1, 2 };
+    snapshot.selected_b = Position{ 0, 1 };
 
     json actual = snapshot;
 
@@ -73,7 +75,8 @@ TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected"
                 { "destination", { { "x", 1 }, { "y", 2 } } },
             },
         }) },
-        { "selected", { { "x", 1 }, { "y", 2 } } },
+        { "selected_w", { { "x", 1 }, { "y", 2 } } },
+        { "selected_b", { { "x", 0 }, { "y", 1 } } },
     });
 }
 
@@ -81,7 +84,7 @@ TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected"
 
 TEST_SUITE("GameSnapshot::from_json") {
 
-TEST_CASE("an empty snapshot round-trips through to_json and from_json, with selected staying nullopt") {
+TEST_CASE("an empty snapshot round-trips through to_json and from_json, with selected_w/selected_b staying nullopt") {
     GameSnapshot original{ 0, 0, {}, false };
 
     GameSnapshot result = json(original).get<GameSnapshot>();
@@ -93,10 +96,11 @@ TEST_CASE("an empty snapshot round-trips through to_json and from_json, with sel
     CHECK(result.score_w == original.score_w);
     CHECK(result.score_b == original.score_b);
     CHECK(result.move_history.empty());
-    CHECK_FALSE(result.selected.has_value());
+    CHECK_FALSE(result.selected_w.has_value());
+    CHECK_FALSE(result.selected_b.has_value());
 }
 
-TEST_CASE("a non-trivial snapshot round-trips its pieces, move_history, and selected") {
+TEST_CASE("a non-trivial snapshot round-trips its pieces, move_history, and selected_w/selected_b") {
     GameSnapshot original;
     original.board_width = 3;
     original.board_height = 3;
@@ -108,7 +112,8 @@ TEST_CASE("a non-trivial snapshot round-trips its pieces, move_history, and sele
     original.score_w = 3;
     original.score_b = 0;
     original.move_history = { MoveRecord{ PieceType::P, Color::b, { 1, 0 }, { 1, 2 } } };
-    original.selected = Position{ 1, 2 };
+    original.selected_w = Position{ 1, 2 };
+    original.selected_b = Position{ 0, 1 };
 
     GameSnapshot result = json(original).get<GameSnapshot>();
 
@@ -121,11 +126,13 @@ TEST_CASE("a non-trivial snapshot round-trips its pieces, move_history, and sele
     REQUIRE(result.move_history.size() == 1);
     CHECK(result.move_history[0].source == Position{ 1, 0 });
     CHECK(result.move_history[0].destination == Position{ 1, 2 });
-    REQUIRE(result.selected.has_value());
-    CHECK(*result.selected == Position{ 1, 2 });
+    REQUIRE(result.selected_w.has_value());
+    CHECK(*result.selected_w == Position{ 1, 2 });
+    REQUIRE(result.selected_b.has_value());
+    CHECK(*result.selected_b == Position{ 0, 1 });
 }
 
-TEST_CASE("a hand-written snapshot object with a null selected parses with selected as nullopt") {
+TEST_CASE("a hand-written snapshot object with null selected_w/selected_b parses with both as nullopt") {
     json literal{
         { "board_width", 2 },
         { "board_height", 2 },
@@ -134,7 +141,8 @@ TEST_CASE("a hand-written snapshot object with a null selected parses with selec
         { "score_w", 1 },
         { "score_b", 2 },
         { "move_history", json::array() },
-        { "selected", nullptr },
+        { "selected_w", nullptr },
+        { "selected_b", nullptr },
     };
 
     GameSnapshot result = literal.get<GameSnapshot>();
@@ -146,7 +154,8 @@ TEST_CASE("a hand-written snapshot object with a null selected parses with selec
     CHECK(result.score_w == 1);
     CHECK(result.score_b == 2);
     CHECK(result.move_history.empty());
-    CHECK_FALSE(result.selected.has_value());
+    CHECK_FALSE(result.selected_w.has_value());
+    CHECK_FALSE(result.selected_b.has_value());
 }
 
 } // TEST_SUITE

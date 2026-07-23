@@ -12,7 +12,9 @@ void GameRoom::tick(int milliseconds) {
 
 void GameRoom::apply_command(const std::string& line) {
     std::lock_guard<std::mutex> lock(mutex_);
-    ClientCommand::apply(controller_, line);
+    // TODO: temporary placeholder acting color until a later step wires the real
+    // per-connection claimed color through (via GameRoom::claim_seat()).
+    ClientCommand::apply(controller_, line, Color::w);
 }
 
 GameSnapshot GameRoom::snapshot() const {

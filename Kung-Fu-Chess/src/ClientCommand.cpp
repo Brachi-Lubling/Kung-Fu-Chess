@@ -6,7 +6,7 @@
 #include "Command.h"
 #include "Controller.h"
 
-void ClientCommand::apply(Controller& controller, const std::string& line) {
+void ClientCommand::apply(Controller& controller, const std::string& line, Color acting_color) {
     std::optional<Command> cmd = Command::from_line(line);
     if (!cmd.has_value()) {
         return;
@@ -15,13 +15,13 @@ void ClientCommand::apply(Controller& controller, const std::string& line) {
     try {
         switch (cmd->kind()) {
             case Command::Kind::click:
-                controller.click(*cmd->cell());
+                controller.click(*cmd->cell(), acting_color);
                 break;
             case Command::Kind::jump:
-                controller.jump(*cmd->cell());
+                controller.jump(*cmd->cell(), acting_color);
                 break;
             case Command::Kind::deselect:
-                controller.deselect();
+                controller.deselect(acting_color);
                 break;
         }
     } catch (const std::out_of_range&) {

@@ -257,9 +257,11 @@ TEST_CASE("a second, later broadcast overwrites the first rather than accumulati
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 
-    server.apply_command(kRoomId, "click 0 0"); // (0,0) = bR
+    // GameRoom::apply_command currently hardcodes white as the acting color
+    // (until a later step wires the real per-connection claimed seat through).
+    server.apply_command(kRoomId, "click 0 2"); // (0,2) = wR
 
-    REQUIRE(wait_until([&] { return gateway.latest_snapshot()->selected == Position{ 0, 0 }; }));
+    REQUIRE(wait_until([&] { return gateway.latest_snapshot()->selected_w == Position{ 0, 2 }; }));
 
     server.stop();
 }

@@ -44,5 +44,6 @@ struct GameSnapshot {
     int score_w = 0; // sum of captured black pieces' values
     int score_b = 0; // sum of captured white pieces' values
     std::vector<MoveRecord> move_history;
-    std::optional<Position> selected; // always nullopt from GameEngine::snapshot(); Controller::snapshot() overlays it
+    std::optional<Position> selected_w; // always nullopt from GameEngine::snapshot(); Controller::snapshot() overlays it
+    std::optional<Position> selected_b; // always nullopt from GameEngine::snapshot(); Controller::snapshot() overlays it
 };

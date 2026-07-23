@@ -206,13 +206,15 @@ TEST_CASE("two clients connected to different room paths get independent games")
     REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
     REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
 
-    client_a.send("click 0 0"); // (0,0) = bR, selects it in roomA only
+    // GameRoom::apply_command currently hardcodes white as the acting color
+    // (until a later step wires the real per-connection claimed seat through).
+    client_a.send("click 0 2"); // (0,2) = wR, selects it in roomA only
 
     REQUIRE(wait_until(kWaitTimeout, [&server] {
         std::optional<GameSnapshot> snap = server.snapshot("roomA");
-        return snap.has_value() && snap->selected == Position{ 0, 0 };
+        return snap.has_value() && snap->selected_w == Position{ 0, 2 };
     }));
-    CHECK(server.snapshot("roomB")->selected == std::nullopt);
+    CHECK(server.snapshot("roomB")->selected_w == std::nullopt);
 
     client_a.close();
     client_b.close();
@@ -231,7 +233,7 @@ TEST_CASE("a client connecting with an empty path is never routed to any room") 
     // A real room must be unaffected and the server must still be alive.
     TestClient other(server.port(), "/" + kRoomId);
     REQUIRE(other.wait_for_messages(1, kWaitTimeout));
-    CHECK(server.snapshot(kRoomId)->selected == std::nullopt);
+    CHECK(server.snapshot(kRoomId)->selected_w == std::nullopt);
 
     client.close();
     other.close();
@@ -249,11 +251,13 @@ TEST_CASE("a valid command line sent from a connected client is applied to the s
     TestClient client(server.port(), "/" + kRoomId);
     REQUIRE(client.wait_for_messages(1, kWaitTimeout));
 
-    client.send("click 0 0"); // (0,0) = bR
+    // GameRoom::apply_command currently hardcodes white as the acting color
+    // (until a later step wires the real per-connection claimed seat through).
+    client.send("click 0 2"); // (0,2) = wR
 
     REQUIRE(wait_until(kWaitTimeout, [&server] {
         std::optional<GameSnapshot> snap = server.snapshot(kRoomId);
-        return snap.has_value() && snap->selected == Position{ 0, 0 };
+        return snap.has_value() && snap->selected_w == Position{ 0, 2 };
     }));
 
     client.close();
@@ -272,7 +276,7 @@ TEST_CASE("a malformed command line sent from a connected client does not crash 
     // Wait for further broadcasts to prove the tick loop (and so the server)
     // is still alive after processing the malformed line.
     REQUIRE(client.wait_for_messages(3, kWaitTimeout));
-    CHECK(server.snapshot(kRoomId)->selected == std::nullopt);
+    CHECK(server.snapshot(kRoomId)->selected_w == std::nullopt);
 
     client.close();
     server.stop();

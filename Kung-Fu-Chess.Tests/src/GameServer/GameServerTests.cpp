@@ -32,31 +32,35 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
 
 } // namespace
 
+// GameRoom::apply_command currently hardcodes white as the acting color (until a later
+// step wires the real per-connection claimed seat through), so these tests act through
+// white's own pieces (wR at (0,2)).
+
 TEST_SUITE("GameServer::tick") {
 
 TEST_CASE("tick advances the clock like Controller::wait, arriving after the full travel time") {
     GameServer server(make_board);
-    server.apply_command(kTestRoomId, "click 0 0");  // select bR at (0,0)
-    server.apply_command(kTestRoomId, "click 0 1"); // move down to (0,1); 1 cell of travel time
+    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
+    server.apply_command(kTestRoomId, "click 0 1"); // move up to (0,1); 1 cell of travel time
 
     server.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell));
 
-    std::optional<PieceSnapshot> br = find_piece(server.snapshot(kTestRoomId).value(), Color::b, PieceType::R);
-    REQUIRE(br.has_value());
-    CHECK(br->pixels_location.x == 0);
-    CHECK(br->pixels_location.y == constants::kCellSizePx);
+    std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kTestRoomId).value(), Color::w, PieceType::R);
+    REQUIRE(wr.has_value());
+    CHECK(wr->pixels_location.x == 0);
+    CHECK(wr->pixels_location.y == constants::kCellSizePx);
 }
 
 TEST_CASE("tick one millisecond short of the travel time leaves the move mid-flight") {
     GameServer server(make_board);
-    server.apply_command(kTestRoomId, "click 0 0");  // select bR at (0,0)
+    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
     server.apply_command(kTestRoomId, "click 0 1"); // 1 cell of travel time is needed to arrive
 
     server.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell) - 1);
 
-    std::optional<PieceSnapshot> br = find_piece(server.snapshot(kTestRoomId).value(), Color::b, PieceType::R);
-    REQUIRE(br.has_value());
-    CHECK(br->state == PieceState::move);
+    std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kTestRoomId).value(), Color::w, PieceType::R);
+    REQUIRE(wr.has_value());
+    CHECK(wr->state == PieceState::move);
 }
 
 }
@@ -66,33 +70,33 @@ TEST_SUITE("GameServer::apply_command") {
 TEST_CASE("a well-formed click line selects the piece at that cell") {
     GameServer server(make_board);
 
-    server.apply_command(kTestRoomId, "click 0 0"); // (0,0) = bR
+    server.apply_command(kTestRoomId, "click 0 2"); // (0,2) = wR
 
-    CHECK(server.snapshot(kTestRoomId)->selected == Position{ 0, 0 });
+    CHECK(server.snapshot(kTestRoomId)->selected_w == Position{ 0, 2 });
 }
 
 TEST_CASE("a well-formed jump line on an already-selected piece clears the selection") {
     GameServer server(make_board);
-    server.apply_command(kTestRoomId, "click 0 0"); // select bR at (0,0)
-    REQUIRE(server.snapshot(kTestRoomId)->selected == Position{ 0, 0 });
+    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
+    REQUIRE(server.snapshot(kTestRoomId)->selected_w == Position{ 0, 2 });
 
-    server.apply_command(kTestRoomId, "jump 0 0");
+    server.apply_command(kTestRoomId, "jump 0 2");
 
-    CHECK(server.snapshot(kTestRoomId)->selected == std::nullopt);
+    CHECK(server.snapshot(kTestRoomId)->selected_w == std::nullopt);
 }
 
 TEST_CASE("a wait command sent through apply_command is ignored; GameServer stays the sole clock authority") {
     GameServer server(make_board);
-    server.apply_command(kTestRoomId, "click 0 0");  // select bR at (0,0)
+    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
     server.apply_command(kTestRoomId, "click 0 1"); // schedule move to (0,1); still in flight
 
     server.apply_command(kTestRoomId, "wait 1000");
 
-    std::optional<PieceSnapshot> br = find_piece(server.snapshot(kTestRoomId).value(), Color::b, PieceType::R);
-    REQUIRE(br.has_value());
-    CHECK(br->pixels_location.x == 0); // still at the origin cell (0,0)
-    CHECK(br->pixels_location.y == 0);
-    CHECK(br->state == PieceState::move); // still in flight; a real wait(1000) would have settled it
+    std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kTestRoomId).value(), Color::w, PieceType::R);
+    REQUIRE(wr.has_value());
+    CHECK(wr->pixels_location.x == 0); // still at the origin cell (0,2)
+    CHECK(wr->pixels_location.y == 2 * constants::kCellSizePx);
+    CHECK(wr->state == PieceState::move); // still in flight; a real wait(1000) would have settled it
 }
 
 TEST_CASE("a print command is ignored") {
@@ -100,12 +104,12 @@ TEST_CASE("a print command is ignored") {
 
     server.apply_command(kTestRoomId, "print board");
 
-    CHECK(server.snapshot(kTestRoomId)->selected == std::nullopt);
-    std::optional<PieceSnapshot> br = find_piece(server.snapshot(kTestRoomId).value(), Color::b, PieceType::R);
-    REQUIRE(br.has_value());
-    CHECK(br->pixels_location.x == 0);
-    CHECK(br->pixels_location.y == 0);
-    CHECK(br->state == PieceState::idle);
+    CHECK(server.snapshot(kTestRoomId)->selected_w == std::nullopt);
+    std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kTestRoomId).value(), Color::w, PieceType::R);
+    REQUIRE(wr.has_value());
+    CHECK(wr->pixels_location.x == 0);
+    CHECK(wr->pixels_location.y == 2 * constants::kCellSizePx);
+    CHECK(wr->state == PieceState::idle);
 }
 
 TEST_CASE("malformed or empty input is ignored without throwing") {
@@ -124,7 +128,7 @@ TEST_CASE("malformed or empty input is ignored without throwing") {
         server.apply_command(kTestRoomId, "");
     }
 
-    CHECK(server.snapshot(kTestRoomId)->selected == std::nullopt);
+    CHECK(server.snapshot(kTestRoomId)->selected_w == std::nullopt);
 }
 
 }
