@@ -60,6 +60,9 @@
     <ClCompile Include="src\AuthCommand.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\AuthReply.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\BCryptAlgorithmHandle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -132,6 +135,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\AuthCommand.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\AuthReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\BCryptAlgorithmHandle.h">

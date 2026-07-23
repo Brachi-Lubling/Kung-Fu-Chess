@@ -171,6 +171,7 @@
     <ClCompile Include="src\ClientCommand\ClientCommandTests.cpp" />
     <ClCompile Include="src\Command\CommandTests.cpp" />
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp" />
+    <ClCompile Include="src\AuthReply\AuthReplyTests.cpp" />
     <ClCompile Include="src\TokenUtils\TokenUtilsTests.cpp" />
     <ClCompile Include="src\RoomIdUtils\RoomIdUtilsTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerTests.cpp" />
@@ -228,6 +229,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess.UI\src\WebSocketGameGateway.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -273,6 +277,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\GameGateway.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\WebSocketGameGateway.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\BCryptAlgorithmHandle.h" />
