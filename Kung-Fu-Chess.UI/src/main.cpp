@@ -8,6 +8,9 @@
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
+#include <vector>
+
 #include <opencv2/opencv.hpp>
 
 namespace {
@@ -33,9 +36,9 @@ int main() {
 
     InputHandler input(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
 
-    // Real server-snapshot rendering doesn't exist yet; render a static, empty board
-    // until it does. is_game_over has no in-class initializer, so this must be
-    // explicitly initialized rather than default-constructed.
+    // Rendered until the first broadcast ever arrives (and, briefly, on early frames
+    // before the connection is up). is_game_over has no in-class initializer, so this
+    // must be explicitly initialized rather than default-constructed.
     const GameSnapshot placeholder{ constants::kBoardWidth, constants::kBoardHeight, /*pieces=*/{}, /*is_game_over=*/false };
 
     auto last_tick = std::chrono::steady_clock::now();
@@ -44,7 +47,11 @@ int main() {
         int dt_ms = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(now - last_tick).count());
         last_tick = now;
 
-        Img frame = ui.render(placeholder, /*move_history=*/{}, dt_ms);
+        // Once a first snapshot has arrived, it keeps rendering (frozen, if the
+        // connection later drops) rather than reverting to the placeholder.
+        std::optional<GameSnapshot> snapshot = gateway.latest_snapshot();
+        std::vector<MoveRecord> move_history = snapshot ? snapshot->move_history : std::vector<MoveRecord>{};
+        Img frame = ui.render(snapshot.value_or(placeholder), move_history, dt_ms);
 
         if (!gateway.is_connected()) {
             frame.put_text("Not connected to server", ui_constants::kBoardOffsetX + 40, 40,

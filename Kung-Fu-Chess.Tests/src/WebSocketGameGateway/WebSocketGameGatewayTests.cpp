@@ -2,9 +2,13 @@
 
 #include <chrono>
 #include <mutex>
+#include <optional>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
+
+#include <nlohmann/json.hpp>
 
 // See GameServer.h for why the vendor include is wrapped like this.
 #pragma warning(push, 0)
@@ -13,6 +17,10 @@
 #pragma warning(pop)
 
 #include "Command.h"
+#include "GameServer.h"
+#include "GameSnapshotJson.h"
+#include "Parser.h"
+#include "Position.h"
 #include "WebSocketGameGateway.h"
 
 namespace {
@@ -39,7 +47,8 @@ using WsServer = websocketpp::server<websocketpp::config::asio>;
 
 // A minimal test-side websocket server: the inverse of GameServerBroadcastTests.cpp's
 // TestClient. Accepts connections on localhost and records every text frame it receives,
-// so tests can assert on what a WebSocketGameGateway actually sent.
+// so tests can assert on what a WebSocketGameGateway actually sent. Also tracks open
+// connections so tests can push frames back down to a connected gateway via send().
 class TestServer {
 public:
     TestServer() {
@@ -48,6 +57,14 @@ public:
         server_.clear_access_channels(websocketpp::log::alevel::all);
         server_.set_error_channels(websocketpp::log::elevel::none);
 
+        server_.set_open_handler([this](websocketpp::connection_hdl hdl) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            connections_.insert(hdl);
+        });
+        server_.set_close_handler([this](websocketpp::connection_hdl hdl) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            connections_.erase(hdl);
+        });
         server_.set_message_handler([this](websocketpp::connection_hdl, WsServer::message_ptr msg) {
             std::lock_guard<std::mutex> lock(mutex_);
             frames_.push_back(msg->get_payload());
@@ -89,6 +106,16 @@ public:
         return frames_;
     }
 
+    // Sends a text frame down to every currently connected client; fire-and-forget, same
+    // as GameServer::broadcast().
+    void send(const std::string& payload) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        for (const websocketpp::connection_hdl& hdl : connections_) {
+            websocketpp::lib::error_code ec;
+            server_.send(hdl, payload, websocketpp::frame::opcode::text, ec);
+        }
+    }
+
 private:
     WsServer server_;
     std::thread io_thread_;
@@ -96,6 +123,7 @@ private:
 
     mutable std::mutex mutex_;
     std::vector<std::string> frames_;
+    std::set<websocketpp::connection_hdl, std::owner_less<websocketpp::connection_hdl>> connections_;
 };
 
 // A port nothing is listening on: briefly binding then destroying a TestServer reserves
@@ -104,6 +132,15 @@ private:
 uint16_t unused_port() {
     TestServer reserved;
     return reserved.port();
+}
+
+// Same 3x3 board shape as GameServerBroadcastTests.cpp's make_board().
+Board make_board() {
+    return Parser::parse_board({
+        "bR bN .",
+        ".  .  .",
+        "wR .  wN",
+    });
 }
 
 } // namespace
@@ -176,6 +213,69 @@ TEST_CASE("two sends are delivered as two separate frames in order") {
     REQUIRE(frames.size() == 2);
     CHECK(frames[0] == "click 0 0");
     CHECK(frames[1] == "jump 1 1");
+}
+
+}
+
+TEST_SUITE("WebSocketGameGateway::latest_snapshot") {
+
+TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
+    TestServer server; // never sends anything
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    CHECK_FALSE(gateway.latest_snapshot().has_value());
+}
+
+TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
+    GameServer server(make_board());
+    server.start(0);
+    WebSocketGameGateway gateway("localhost", server.port());
+
+    REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
+
+    std::optional<GameSnapshot> snapshot = gateway.latest_snapshot();
+    REQUIRE(snapshot.has_value());
+    CHECK(snapshot->board_width == 3);
+    CHECK(snapshot->board_height == 3);
+    CHECK(snapshot->pieces.size() == 4);
+
+    server.stop();
+}
+
+TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
+    GameServer server(make_board());
+    server.start(0);
+    WebSocketGameGateway gateway("localhost", server.port());
+
+    REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
+
+    server.apply_command("click 0 0"); // (0,0) = bR
+
+    REQUIRE(wait_until([&] { return gateway.latest_snapshot()->selected == Position{ 0, 0 }; }));
+
+    server.stop();
+}
+
+TEST_CASE("a malformed frame does not crash the gateway and does not clobber a previously stored good snapshot") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    GameSnapshot good_snapshot{ 3, 3, /*pieces=*/{}, /*is_game_over=*/false };
+    server.send(nlohmann::json(good_snapshot).dump());
+    REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
+
+    server.send("not json");
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    std::optional<GameSnapshot> snapshot = gateway.latest_snapshot();
+    REQUIRE(snapshot.has_value());
+    CHECK(snapshot->board_width == 3);
+    CHECK(snapshot->board_height == 3);
+    CHECK(snapshot->pieces.empty());
 }
 
 }
