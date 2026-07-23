@@ -3,6 +3,7 @@
 #include "GameSnapshot.h"
 #include "ImageCache.h"
 #include "InputHandler.h"
+#include "LocalGameGateway.h"
 #include "Parser.h"
 #include "Position.h"
 #include "UIManager.h"
@@ -36,11 +37,12 @@ int main() {
     UIManager ui(images, "assets/images/board.png");
 
     Controller controller(starting_board());
+    LocalGameGateway gateway(controller);
 
     const std::string window_name = "Kung Fu Chess";
     cv::namedWindow(window_name);
 
-    InputHandler input(controller, window_name);
+    InputHandler input(gateway, controller.width(), controller.height(), window_name);
 
     auto last_tick = std::chrono::steady_clock::now();
     while (!controller.game_over()) {

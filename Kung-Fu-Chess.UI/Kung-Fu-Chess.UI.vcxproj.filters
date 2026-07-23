@@ -45,6 +45,9 @@
     <ClCompile Include="src\BoardMapper.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\LocalGameGateway.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
@@ -64,6 +67,12 @@
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
+      <Filter>Engine\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
+      <Filter>Engine\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\ClientCommand.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -92,6 +101,12 @@
     <ClInclude Include="include\BoardMapper.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\GameGateway.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\LocalGameGateway.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Board.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
@@ -111,6 +126,12 @@
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Types.h">
+      <Filter>Engine\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
+      <Filter>Engine\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
   </ItemGroup>
