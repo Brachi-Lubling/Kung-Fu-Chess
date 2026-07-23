@@ -50,6 +50,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\GameServer.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\GameRoom.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
@@ -98,6 +101,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">

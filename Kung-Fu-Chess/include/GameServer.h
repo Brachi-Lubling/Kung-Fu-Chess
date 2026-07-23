@@ -16,16 +16,17 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
-#include "Controller.h"
 #include "GameEngine.h"
+#include "GameRoom.h"
 #include "GameSnapshot.h"
 
-// Sole gateway to Controller, now with a real WebSocket transport: accepts
+// Sole gateway to GameRoom, now with a real WebSocket transport: accepts
 // connections, broadcasts a JSON snapshot after every tick, and forwards each
 // inbound text message straight to apply_command (same malformed-input policy
-// as ClientCommand::apply). Thread-safe: tick/apply_command/snapshot and the
-// connection open/close/message handlers all lock mutex_, so the tick thread,
-// the io thread, and a caller thread can safely share one GameServer.
+// as ClientCommand::apply). tick/apply_command/snapshot delegate straight to
+// room_, which does its own locking; mutex_ here only guards connections_
+// (the WebSocket transport-level state), so the tick thread, the io thread,
+// and a caller thread can safely share one GameServer.
 class GameServer {
 public:
     static constexpr int kTickMs = 16;
@@ -62,7 +63,7 @@ private:
 
     using WsServer = websocketpp::server<websocketpp::config::asio>;
 
-    Controller controller_;
+    GameRoom room_;
     mutable std::mutex mutex_;
     std::thread tick_thread_;
     std::thread io_thread_;

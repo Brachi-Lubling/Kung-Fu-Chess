@@ -174,6 +174,7 @@
     <ClCompile Include="src\GameServer\GameServerTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerLifecycleTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerBroadcastTests.cpp" />
+    <ClCompile Include="src\GameRoom\GameRoomTests.cpp" />
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp" />
     <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
@@ -211,6 +212,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\GameServer.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\GameRoom.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -236,6 +240,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshotJson.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\GameGateway.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\WebSocketGameGateway.h" />
