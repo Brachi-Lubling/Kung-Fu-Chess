@@ -5,6 +5,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -19,6 +20,7 @@
 
 #include "GameServer.h"
 #include "Parser.h"
+#include "Position.h"
 
 namespace {
 
@@ -33,6 +35,21 @@ Board make_board() {
 using WsClient = websocketpp::client<websocketpp::config::asio_client>;
 
 constexpr std::chrono::milliseconds kWaitTimeout{ 2000 };
+
+// Polls predicate() every 5ms until it's true or the timeout elapses; returns
+// whether it became true in time. Needed for effects of an inbound WS message,
+// which the server's io thread applies asynchronously from the test's view.
+template <typename Predicate>
+bool wait_until(std::chrono::milliseconds timeout, Predicate predicate) {
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    do {
+        if (predicate()) {
+            return true;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    } while (std::chrono::steady_clock::now() < deadline);
+    return false;
+}
 
 // A minimal test-side websocket client: connects to ws://localhost:<port>,
 // collects every text message received on its own io thread. Message waits
@@ -74,6 +91,13 @@ public:
     std::string last_message() const {
         std::lock_guard<std::mutex> lock(mutex_);
         return messages_.back();
+    }
+
+    // Sends a text frame to the server; fire-and-forget, same as a real client.
+    void send(const std::string& payload) {
+        websocketpp::lib::error_code ec;
+        client_.send(hdl_, payload, websocketpp::frame::opcode::text, ec);
+        REQUIRE_FALSE(ec);
     }
 
     // Closes the connection and joins the io thread. Idempotent. Like
@@ -159,6 +183,43 @@ TEST_CASE("a client that disconnects mid-session is dropped without affecting th
     REQUIRE(client_b.wait_for_messages(5, kWaitTimeout));
 
     client_b.close();
+    server.stop();
+}
+
+}
+
+TEST_SUITE("GameServer::message_handler") {
+
+TEST_CASE("a valid command line sent from a connected client is applied to the server") {
+    GameServer server(make_board());
+    server.start(0);
+
+    TestClient client(server.port());
+    REQUIRE(client.wait_for_messages(1, kWaitTimeout));
+
+    client.send("click 0 0"); // (0,0) = bR
+
+    REQUIRE(wait_until(kWaitTimeout, [&server] { return server.snapshot().selected == Position{ 0, 0 }; }));
+
+    client.close();
+    server.stop();
+}
+
+TEST_CASE("a malformed command line sent from a connected client does not crash the server or change its snapshot") {
+    GameServer server(make_board());
+    server.start(0);
+
+    TestClient client(server.port());
+    REQUIRE(client.wait_for_messages(1, kWaitTimeout));
+
+    client.send("not a real command");
+
+    // Wait for further broadcasts to prove the tick loop (and so the server)
+    // is still alive after processing the malformed line.
+    REQUIRE(client.wait_for_messages(3, kWaitTimeout));
+    CHECK(server.snapshot().selected == std::nullopt);
+
+    client.close();
     server.stop();
 }
 
