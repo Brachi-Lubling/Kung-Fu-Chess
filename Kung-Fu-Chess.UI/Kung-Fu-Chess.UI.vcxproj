@@ -95,6 +95,7 @@
     <ClCompile Include="src\PieceAnimator.cpp" />
     <ClCompile Include="src\UIManager.cpp" />
     <ClCompile Include="src\InputHandler.cpp" />
+    <ClCompile Include="src\LoginScreen.cpp" />
     <ClCompile Include="src\BoardMapper.cpp" />
     <ClCompile Include="src\WebSocketGameGateway.cpp" />
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
@@ -118,6 +119,7 @@
     <ClInclude Include="include\UIManager.h" />
     <ClInclude Include="include\UIConstants.h" />
     <ClInclude Include="include\InputHandler.h" />
+    <ClInclude Include="include\LoginScreen.h" />
     <ClInclude Include="include\BoardMapper.h" />
     <ClInclude Include="include\GameGateway.h" />
     <ClInclude Include="include\WebSocketGameGateway.h" />

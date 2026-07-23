@@ -34,6 +34,15 @@ inline constexpr int kSelectionThickness = 3;
 inline constexpr double kGameOverFontSize = 1.5;
 inline constexpr int kGameOverThickness = 3;
 
+// ---- Login screen (username/password boxes + Login/Register buttons) ----
+// Centered in a 1084x824 canvas -- the same footprint as the board screen
+// (kBoardOffsetX + a full board width, by kCellSizePx * kBoardHeight + the file label
+// margin) -- so the window doesn't resize when switching between screens.
+inline const cv::Rect kLoginUsernameBoxRect(392, 300, 300, 40);
+inline const cv::Rect kLoginPasswordBoxRect(392, 360, 300, 40);
+inline const cv::Rect kLoginButtonRect(392, 420, 140, 40);
+inline const cv::Rect kRegisterButtonRect(552, 420, 140, 40);
+
 // ---- Colors (BGRA) ----
 inline const cv::Scalar kPanelBackgroundColor(255, 255, 255, 255);
 inline const cv::Scalar kTextColor(0, 0, 0, 255);
