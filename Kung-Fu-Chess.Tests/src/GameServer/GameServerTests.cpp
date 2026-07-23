@@ -33,8 +33,8 @@ TEST_SUITE("GameServer::tick") {
 
 TEST_CASE("tick advances the clock like Controller::wait, arriving after the full travel time") {
     GameServer server(make_board());
-    server.apply_command("click 50 50");  // select bR at (0,0)
-    server.apply_command("click 50 150"); // move down to (0,1); 1 cell of travel time
+    server.apply_command("click 0 0");  // select bR at (0,0)
+    server.apply_command("click 0 1"); // move down to (0,1); 1 cell of travel time
 
     server.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell));
 
@@ -46,8 +46,8 @@ TEST_CASE("tick advances the clock like Controller::wait, arriving after the ful
 
 TEST_CASE("tick one millisecond short of the travel time leaves the move mid-flight") {
     GameServer server(make_board());
-    server.apply_command("click 50 50");  // select bR at (0,0)
-    server.apply_command("click 50 150"); // 1 cell of travel time is needed to arrive
+    server.apply_command("click 0 0");  // select bR at (0,0)
+    server.apply_command("click 0 1"); // 1 cell of travel time is needed to arrive
 
     server.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell) - 1);
 
@@ -63,25 +63,25 @@ TEST_SUITE("GameServer::apply_command") {
 TEST_CASE("a well-formed click line selects the piece at that cell") {
     GameServer server(make_board());
 
-    server.apply_command("click 50 50"); // (0,0) = bR
+    server.apply_command("click 0 0"); // (0,0) = bR
 
     CHECK(server.snapshot().selected == Position{ 0, 0 });
 }
 
 TEST_CASE("a well-formed jump line on an already-selected piece clears the selection") {
     GameServer server(make_board());
-    server.apply_command("click 50 50"); // select bR at (0,0)
+    server.apply_command("click 0 0"); // select bR at (0,0)
     REQUIRE(server.snapshot().selected == Position{ 0, 0 });
 
-    server.apply_command("jump 50 50");
+    server.apply_command("jump 0 0");
 
     CHECK(server.snapshot().selected == std::nullopt);
 }
 
 TEST_CASE("a wait command sent through apply_command is ignored; GameServer stays the sole clock authority") {
     GameServer server(make_board());
-    server.apply_command("click 50 50");  // select bR at (0,0)
-    server.apply_command("click 50 150"); // schedule move to (0,1); still in flight
+    server.apply_command("click 0 0");  // select bR at (0,0)
+    server.apply_command("click 0 1"); // schedule move to (0,1); still in flight
 
     server.apply_command("wait 1000");
 

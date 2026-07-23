@@ -77,7 +77,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -94,7 +94,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -109,7 +109,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -126,7 +126,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -192,7 +192,7 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\RealTimeArbiter.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\BoardMapper.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess.UI\src\BoardMapper.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
@@ -228,7 +228,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\RuleEngine.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\RealTimeArbiter.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Position.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\BoardMapper.h" />
+    <ClInclude Include="..\Kung-Fu-Chess.UI\include\BoardMapper.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Controller.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\CommandProcessor.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\ProtocolIO.h" />

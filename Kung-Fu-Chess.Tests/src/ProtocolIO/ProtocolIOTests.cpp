@@ -98,7 +98,7 @@ TEST_CASE("an empty stream leaves the selection untouched") {
 TEST_CASE("a blank line and an unknown command do not block a later valid click") {
     Controller controller(make_board());
 
-    std::istringstream in("\nfoo bar\nclick 50 50\n");
+    std::istringstream in("\nfoo bar\nclick 0 0\n");
     std::ostringstream out;
     ProtocolIO io(in, out);
     CommandProcessor processor(controller, io.out());

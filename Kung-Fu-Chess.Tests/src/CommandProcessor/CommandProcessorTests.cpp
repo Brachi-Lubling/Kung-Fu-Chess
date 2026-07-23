@@ -33,7 +33,7 @@ TEST_CASE("a click line dispatches to Controller::click and selects the clicked 
     std::ostringstream out;
     CommandProcessor processor(controller, out);
 
-    processor.run_line("click 50 50");
+    processor.run_line("click 0 0");
     REQUIRE(controller.has_selection());
     CHECK(controller.selected()->x == 0);
     CHECK(controller.selected()->y == 0);
@@ -44,10 +44,22 @@ TEST_CASE("a jump line dispatches to Controller::jump and can clear the selectio
     std::ostringstream out;
     CommandProcessor processor(controller, out);
 
-    processor.run_line("click 50 50");
+    processor.run_line("click 0 0");
     REQUIRE(controller.has_selection());
 
-    processor.run_line("jump 50 50");
+    processor.run_line("jump 0 0");
+    CHECK_FALSE(controller.has_selection());
+}
+
+TEST_CASE("a deselect line dispatches to Controller::deselect and clears the selection") {
+    Controller controller(make_board());
+    std::ostringstream out;
+    CommandProcessor processor(controller, out);
+
+    processor.run_line("click 0 0");
+    REQUIRE(controller.has_selection());
+
+    processor.run_line("deselect");
     CHECK_FALSE(controller.has_selection());
 }
 
@@ -56,8 +68,8 @@ TEST_CASE("a wait line dispatches to Controller::wait and settles an in-flight m
     std::ostringstream out;
     CommandProcessor processor(controller, out);
 
-    processor.run_line("click 50 50");  // select bR at (0,0)
-    processor.run_line("click 50 150"); // move down to (0,1)
+    processor.run_line("click 0 0"); // select bR at (0,0)
+    processor.run_line("click 0 1"); // move down to (0,1)
 
     processor.run_line("wait " + std::to_string(GameEngine::kDefaultMoveMsPerCell));
     CHECK(board_of(controller) == ". bN .\nbR . .\nwR . wN\n");
@@ -78,10 +90,13 @@ TEST_CASE("malformed numeric arguments are ignored") {
     CommandProcessor processor(controller, out);
 
     SUBCASE("non-numeric x") {
-        processor.run_line("click a 50");
+        processor.run_line("click a 0");
     }
     SUBCASE("non-numeric y") {
-        processor.run_line("click 50 a");
+        processor.run_line("click 0 a");
+    }
+    SUBCASE("a cell outside the board") {
+        processor.run_line("click 9999 9999");
     }
     CHECK_FALSE(controller.has_selection());
 }

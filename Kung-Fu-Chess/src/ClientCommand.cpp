@@ -1,23 +1,31 @@
 #include "ClientCommand.h"
 
-#include <vector>
+#include <optional>
+#include <stdexcept>
 
+#include "Command.h"
 #include "Controller.h"
-#include "Parser.h"
 
 void ClientCommand::apply(Controller& controller, const std::string& line) {
-    std::vector<std::string> tokens = Parser::tokenize(line);
-    if (tokens.empty()) {
+    std::optional<Command> cmd = Command::from_line(line);
+    if (!cmd.has_value()) {
         return;
     }
 
     try {
-        if (tokens[0] == "click" && tokens.size() == 3) {
-            controller.click(std::stoi(tokens[1]), std::stoi(tokens[2]));
-        } else if (tokens[0] == "jump" && tokens.size() == 3) {
-            controller.jump(std::stoi(tokens[1]), std::stoi(tokens[2]));
+        switch (cmd->kind()) {
+            case Command::Kind::click:
+                controller.click(*cmd->cell());
+                break;
+            case Command::Kind::jump:
+                controller.jump(*cmd->cell());
+                break;
+            case Command::Kind::deselect:
+                controller.deselect();
+                break;
         }
-    } catch (const std::exception&) {
-        // Malformed numeric arguments (e.g. "click a b") are ignored.
+    } catch (const std::out_of_range&) {
+        // A cell outside the board (e.g. "click 9999 9999") is malformed
+        // untrusted input, same ignore policy as a non-numeric argument.
     }
 }

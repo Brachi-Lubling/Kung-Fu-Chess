@@ -28,10 +28,10 @@ std::string board_of(const Controller& controller) {
 
 TEST_SUITE("ClientCommand::apply") {
 
-TEST_CASE("a click line selects the clicked piece") {
+TEST_CASE("a click line selects the clicked cell") {
     Controller controller(make_board());
 
-    ClientCommand::apply(controller, "click 50 50");
+    ClientCommand::apply(controller, "click 0 0");
 
     REQUIRE(controller.has_selection());
     CHECK(controller.selected()->x == 0);
@@ -40,18 +40,28 @@ TEST_CASE("a click line selects the clicked piece") {
 
 TEST_CASE("a jump line is applied to the controller") {
     Controller controller(make_board());
-    ClientCommand::apply(controller, "click 50 50");
+    ClientCommand::apply(controller, "click 0 0");
     REQUIRE(controller.has_selection());
 
-    ClientCommand::apply(controller, "jump 50 50");
+    ClientCommand::apply(controller, "jump 0 0");
+
+    CHECK_FALSE(controller.has_selection());
+}
+
+TEST_CASE("a deselect line cancels the active selection") {
+    Controller controller(make_board());
+    ClientCommand::apply(controller, "click 0 0");
+    REQUIRE(controller.has_selection());
+
+    ClientCommand::apply(controller, "deselect");
 
     CHECK_FALSE(controller.has_selection());
 }
 
 TEST_CASE("a wait line is ignored") {
     Controller controller(make_board());
-    ClientCommand::apply(controller, "click 50 50");   // select bR at (0,0)
-    ClientCommand::apply(controller, "click 50 150");  // schedule move to (0,1)
+    ClientCommand::apply(controller, "click 0 0"); // select bR at (0,0)
+    ClientCommand::apply(controller, "click 0 1"); // schedule move to (0,1)
 
     ClientCommand::apply(controller, "wait " + std::to_string(GameEngine::kDefaultMoveMsPerCell));
 
@@ -81,6 +91,9 @@ TEST_CASE("malformed input is ignored without throwing") {
     }
     SUBCASE("blank line") {
         ClientCommand::apply(controller, "");
+    }
+    SUBCASE("a cell outside the board") {
+        ClientCommand::apply(controller, "click 9999 9999");
     }
 
     CHECK_FALSE(controller.has_selection());

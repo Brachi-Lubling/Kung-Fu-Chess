@@ -4,8 +4,9 @@
 
 class Controller;
 
-// Click/jump-only dispatcher for untrusted network input (GameServer's future inbound
-// channel). Silently ignores malformed or unknown commands, same policy as
+// Thin adapter from a wire line to a Controller call: parses via Command::from_line and
+// dispatches click/jump/deselect. Untrusted network input (GameServer's inbound channel);
+// silently ignores malformed/unknown lines and out-of-board cells, same policy as
 // CommandProcessor, but has no reply channel and no "wait"/"print".
 class ClientCommand {
 public:

@@ -46,7 +46,7 @@ TEST_CASE("a command applied while the tick thread is running is eventually refl
     GameServer server(make_board());
 
     server.start(0);
-    server.apply_command("click 50 50"); // select bR at (0,0)
+    server.apply_command("click 0 0"); // select bR at (0,0)
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     server.stop();
 
@@ -58,8 +58,8 @@ TEST_CASE("the tick thread advances the clock on its own with no external tick c
     GameServer server(make_board(), move_ms_per_cell);
 
     server.start(0);
-    server.apply_command("click 50 50");  // select bR at (0,0)
-    server.apply_command("click 50 150"); // move down to (0,1); 1 cell of travel time
+    server.apply_command("click 0 0");  // select bR at (0,0)
+    server.apply_command("click 0 1"); // move down to (0,1); 1 cell of travel time
     std::this_thread::sleep_for(std::chrono::milliseconds(move_ms_per_cell + 100));
     server.stop();
 

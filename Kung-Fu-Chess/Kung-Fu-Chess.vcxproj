@@ -145,7 +145,6 @@
     <ClCompile Include="src\Piece.cpp" />
     <ClCompile Include="src\RuleEngine.cpp" />
     <ClCompile Include="src\RealTimeArbiter.cpp" />
-    <ClCompile Include="src\BoardMapper.cpp" />
     <ClCompile Include="src\Controller.cpp" />
     <ClCompile Include="src\CommandProcessor.cpp" />
     <ClCompile Include="src\ProtocolIO.cpp" />
@@ -165,7 +164,6 @@
     <ClInclude Include="include\RuleEngine.h" />
     <ClInclude Include="include\RealTimeArbiter.h" />
     <ClInclude Include="include\Position.h" />
-    <ClInclude Include="include\BoardMapper.h" />
     <ClInclude Include="include\Controller.h" />
     <ClInclude Include="include\CommandProcessor.h" />
     <ClInclude Include="include\ProtocolIO.h" />
