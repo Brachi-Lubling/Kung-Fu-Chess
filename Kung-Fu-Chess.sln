@@ -9,6 +9,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kung-Fu-Chess.Tests", "Kung
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kung-Fu-Chess.UI", "Kung-Fu-Chess.UI\Kung-Fu-Chess.UI.vcxproj", "{6A2F9E2C-1C3A-4E0A-9B7A-2F9C6F9A3D21}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Kung-Fu-Chess.Server", "Kung-Fu-Chess.Server\Kung-Fu-Chess.Server.vcxproj", "{F28D74AD-D3C7-4193-8D59-E9265743CD2D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -41,6 +43,14 @@ Global
 		{6A2F9E2C-1C3A-4E0A-9B7A-2F9C6F9A3D21}.Release|x64.Build.0 = Release|x64
 		{6A2F9E2C-1C3A-4E0A-9B7A-2F9C6F9A3D21}.Release|x86.ActiveCfg = Release|x64
 		{6A2F9E2C-1C3A-4E0A-9B7A-2F9C6F9A3D21}.Release|x86.Build.0 = Release|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Debug|x64.ActiveCfg = Debug|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Debug|x64.Build.0 = Debug|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Debug|x86.ActiveCfg = Debug|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Debug|x86.Build.0 = Debug|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Release|x64.ActiveCfg = Release|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Release|x64.Build.0 = Release|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Release|x86.ActiveCfg = Release|x64
+		{F28D74AD-D3C7-4193-8D59-E9265743CD2D}.Release|x86.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -16,6 +16,9 @@ public:
     static Board parse_board(const std::vector<std::string>& lines);
     static std::string board_to_string(const Board& board);
 
+    // The standard 8x8 chess starting position.
+    static Board standard_starting_board();
+
 private:
     static Cell parse_token(const std::string& token);
 };

@@ -142,6 +142,7 @@
     <ClCompile Include="src\Parser\ParseBoardTests.cpp" />
     <ClCompile Include="src\Parser\BoardToStringTests.cpp" />
     <ClCompile Include="src\Parser\RoundTripTests.cpp" />
+    <ClCompile Include="src\Parser\StandardStartingBoardTests.cpp" />
     <ClCompile Include="src\GameEngine\GameOverTests.cpp" />
     <ClCompile Include="src\GameEngine\JumpTests.cpp" />
     <ClCompile Include="src\GameEngine\PromotionTests.cpp" />

@@ -71,6 +71,19 @@ Board Parser::parse_board(const std::vector<std::string>& lines) {
     return board;
 }
 
+Board Parser::standard_starting_board() {
+    return parse_board({
+        "bR bN bB bQ bK bB bN bR",
+        "bP bP bP bP bP bP bP bP",
+        ". . . . . . . .",
+        ". . . . . . . .",
+        ". . . . . . . .",
+        ". . . . . . . .",
+        "wP wP wP wP wP wP wP wP",
+        "wR wN wB wQ wK wB wN wR",
+    });
+}
+
 std::string Parser::board_to_string(const Board& board) {
     std::ostringstream oss;
     for (int y = 0; y < board.get_height(); ++y) {

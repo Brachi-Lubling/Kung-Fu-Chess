@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Engine Sources">
+      <UniqueIdentifier>{c1c8a7ee-1c3f-4a2e-9f3e-2a9c6f9a3d22}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Parser.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\GameEngine.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Piece.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\RuleEngine.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\RealTimeArbiter.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\GameSnapshotJson.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\ClientCommand.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\GameServer.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Board.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Constants.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Types.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Parser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\GameEngine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Piece.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\RuleEngine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\RealTimeArbiter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Position.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Controller.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshotJson.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

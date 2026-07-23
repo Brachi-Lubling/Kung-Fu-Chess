@@ -7,7 +7,6 @@
 #include "WebSocketGameGateway.h"
 
 #include <chrono>
-#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -19,17 +18,13 @@ namespace {
 // simulation's dt, which is measured separately from the real clock below.
 constexpr int kPollMs = 1;
 
-// Placeholder until the server host/port become configurable; there is no standalone
-// GameServer process to connect to yet, so this legitimately fails to connect for now.
-constexpr uint16_t kServerPort = 9002;
-
 } // namespace
 
 int main() {
     ImageCache images;
     UIManager ui(images, "assets/images/board.png");
 
-    WebSocketGameGateway gateway("localhost", kServerPort);
+    WebSocketGameGateway gateway("localhost", constants::kServerPort);
 
     const std::string window_name = "Kung Fu Chess";
     cv::namedWindow(window_name);
