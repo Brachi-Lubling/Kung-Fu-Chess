@@ -27,26 +27,26 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -138,7 +138,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Board.cpp" />
     <ClCompile Include="src\Parser.cpp" />
     <ClCompile Include="src\TokenUtils.cpp" />
@@ -147,8 +146,6 @@
     <ClCompile Include="src\RuleEngine.cpp" />
     <ClCompile Include="src\RealTimeArbiter.cpp" />
     <ClCompile Include="src\Controller.cpp" />
-    <ClCompile Include="src\CommandProcessor.cpp" />
-    <ClCompile Include="src\ProtocolIO.cpp" />
     <ClCompile Include="src\GameSnapshotJson.cpp" />
     <ClCompile Include="src\ClientCommand.cpp" />
     <ClCompile Include="src\GameServer.cpp" />
@@ -167,8 +164,6 @@
     <ClInclude Include="include\RealTimeArbiter.h" />
     <ClInclude Include="include\Position.h" />
     <ClInclude Include="include\Controller.h" />
-    <ClInclude Include="include\CommandProcessor.h" />
-    <ClInclude Include="include\ProtocolIO.h" />
     <ClInclude Include="include\GameSnapshotJson.h" />
     <ClInclude Include="include\ClientCommand.h" />
     <ClInclude Include="include\GameServer.h" />

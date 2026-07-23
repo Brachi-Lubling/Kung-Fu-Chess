@@ -167,8 +167,6 @@
     <ClCompile Include="src\Piece\CanPassThroughUnitsTests.cpp" />
     <ClCompile Include="src\RuleEngine\RuleEngineTests.cpp" />
     <ClCompile Include="src\Controller\ControllerTests.cpp" />
-    <ClCompile Include="src\CommandProcessor\CommandProcessorTests.cpp" />
-    <ClCompile Include="src\ProtocolIO\ProtocolIOTests.cpp" />
     <ClCompile Include="src\RealTimeArbiter\RealTimeArbiterTests.cpp" />
     <ClCompile Include="src\ClientCommand\ClientCommandTests.cpp" />
     <ClCompile Include="src\Command\CommandTests.cpp" />
@@ -204,12 +202,6 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\CommandProcessor.cpp">
-      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\ProtocolIO.cpp">
-      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
-    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\GameSnapshotJson.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -240,8 +232,6 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Position.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\BoardMapper.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Controller.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\CommandProcessor.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\ProtocolIO.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshotJson.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h" />
