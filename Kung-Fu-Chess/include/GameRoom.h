@@ -1,11 +1,13 @@
 #pragma once
 
 #include <mutex>
+#include <optional>
 #include <string>
 
 #include "Controller.h"
 #include "GameEngine.h"
 #include "GameSnapshot.h"
+#include "Types.h"
 
 // Owns exactly one game's state (a Controller) behind its own mutex, so
 // GameServer can hold one GameRoom per room without any of them sharing
@@ -23,7 +25,14 @@ public:
 
     GameSnapshot snapshot() const;
 
+    // Assigns this room's next open seat in arrival order: white first, then
+    // black, then std::nullopt (spectator) forever after. Independent of any
+    // connection concept -- GameServer maps the result to a caller.
+    std::optional<Color> claim_seat();
+
 private:
     Controller controller_;
     mutable std::mutex mutex_;
+    bool white_claimed_ = false;
+    bool black_claimed_ = false;
 };

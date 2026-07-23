@@ -80,3 +80,46 @@ TEST_CASE("two independently constructed rooms never interfere with each other's
 }
 
 }
+
+TEST_SUITE("GameRoom::claim_seat") {
+
+TEST_CASE("the first claim on a fresh room is white") {
+    GameRoom room(make_board());
+
+    CHECK(room.claim_seat() == Color::w);
+}
+
+TEST_CASE("the second claim on a room is black") {
+    GameRoom room(make_board());
+
+    CHECK(room.claim_seat() == Color::w);
+    CHECK(room.claim_seat() == Color::b);
+}
+
+TEST_CASE("the third claim on a room, with both seats taken, is a spectator") {
+    GameRoom room(make_board());
+    room.claim_seat();
+    room.claim_seat();
+
+    CHECK(room.claim_seat() == std::nullopt);
+}
+
+TEST_CASE("further claims after both seats are taken stay spectator") {
+    GameRoom room(make_board());
+    room.claim_seat();
+    room.claim_seat();
+    room.claim_seat();
+
+    CHECK(room.claim_seat() == std::nullopt);
+}
+
+TEST_CASE("two independently constructed rooms have independent seat state") {
+    GameRoom room_a(make_board());
+    GameRoom room_b(make_board());
+
+    room_a.claim_seat(); // consumes white in room_a only
+
+    CHECK(room_b.claim_seat() == Color::w);
+}
+
+}
