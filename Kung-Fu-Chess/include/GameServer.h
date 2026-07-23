@@ -83,6 +83,9 @@ private:
     // Sends payload to every currently-open connection routed to room_id.
     void broadcast(const std::string& room_id, const std::string& payload);
 
+    // Sends payload to a single connection. Caller must already hold mutex_.
+    void send_to(websocketpp::connection_hdl hdl, const std::string& payload);
+
     // Looks up room_id in rooms_, creating it via board_factory_ if absent.
     // Caller must already hold mutex_.
     GameRoom& get_or_create_room(const std::string& room_id);

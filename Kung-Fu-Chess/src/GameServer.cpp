@@ -187,7 +187,11 @@ void GameServer::broadcast(const std::string& room_id, const std::string& payloa
         if (info.room_id != room_id) {
             continue;
         }
-        websocketpp::lib::error_code ec;
-        ws_server_.send(hdl, payload, websocketpp::frame::opcode::text, ec);
+        send_to(hdl, payload);
     }
+}
+
+void GameServer::send_to(websocketpp::connection_hdl hdl, const std::string& payload) {
+    websocketpp::lib::error_code ec;
+    ws_server_.send(hdl, payload, websocketpp::frame::opcode::text, ec);
 }
