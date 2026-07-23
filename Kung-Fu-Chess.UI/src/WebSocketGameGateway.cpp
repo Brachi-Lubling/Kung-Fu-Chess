@@ -2,6 +2,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "AuthCommand.h"
 #include "Command.h"
 #include "GameSnapshotJson.h"
 
@@ -15,10 +16,21 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
     client_.set_close_handler([this](websocketpp::connection_hdl) { connected_ = false; });
     client_.set_fail_handler([this](websocketpp::connection_hdl) { connected_ = false; });
     client_.set_message_handler([this](websocketpp::connection_hdl, WsClient::message_ptr msg) {
+        const std::string& payload = msg->get_payload();
+
+        // AuthReply::from_line only ever matches a strict "auth_ok ..."/"auth_fail ..."
+        // prefix, which a JSON snapshot payload (starting with '{') can never satisfy, so
+        // trying it first is safe and never misfires on a GameSnapshot broadcast.
+        if (std::optional<AuthReply> reply = AuthReply::from_line(payload)) {
+            std::lock_guard<std::mutex> lock(auth_mutex_);
+            latest_auth_reply_ = std::move(reply);
+            return;
+        }
+
         // Malformed JSON or an unexpected shape just drops this frame, same never-throw
         // policy send() follows; latest_snapshot_ is left as whatever it already was.
         try {
-            GameSnapshot snapshot = nlohmann::json::parse(msg->get_payload()).get<GameSnapshot>();
+            GameSnapshot snapshot = nlohmann::json::parse(payload).get<GameSnapshot>();
             std::lock_guard<std::mutex> lock(snapshot_mutex_);
             latest_snapshot_ = std::move(snapshot);
         } catch (const std::exception&) {
@@ -66,6 +78,17 @@ void WebSocketGameGateway::send(const Command& command) {
     });
 }
 
+void WebSocketGameGateway::send_auth(const AuthCommand& command) {
+    if (!connected_) {
+        return;
+    }
+
+    client_.get_io_service().post([this, line = command.to_line()]() {
+        websocketpp::lib::error_code ec;
+        client_.send(hdl_, line, websocketpp::frame::opcode::text, ec);
+    });
+}
+
 bool WebSocketGameGateway::is_connected() const {
     return connected_;
 }
@@ -73,4 +96,9 @@ bool WebSocketGameGateway::is_connected() const {
 std::optional<GameSnapshot> WebSocketGameGateway::latest_snapshot() const {
     std::lock_guard<std::mutex> lock(snapshot_mutex_);
     return latest_snapshot_;
+}
+
+std::optional<AuthReply> WebSocketGameGateway::latest_auth_reply() const {
+    std::lock_guard<std::mutex> lock(auth_mutex_);
+    return latest_auth_reply_;
 }

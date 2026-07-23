@@ -103,6 +103,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Img.h" />
@@ -122,6 +128,8 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Types.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\images\board.png" />

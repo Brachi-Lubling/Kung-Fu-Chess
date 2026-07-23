@@ -54,6 +54,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
+      <Filter>Engine\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+      <Filter>Engine\Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Img.h">
@@ -102,6 +108,12 @@
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h">
+      <Filter>Engine\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h">
+      <Filter>Engine\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -16,6 +16,8 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
+#include "AuthCommand.h"
+#include "AuthReply.h"
 #include "Command.h"
 #include "GameServer.h"
 #include "GameSnapshotJson.h"
@@ -283,6 +285,127 @@ TEST_CASE("a malformed frame does not crash the gateway and does not clobber a p
     CHECK(snapshot->board_width == 3);
     CHECK(snapshot->board_height == 3);
     CHECK(snapshot->pieces.empty());
+}
+
+}
+
+TEST_SUITE("WebSocketGameGateway::send_auth") {
+
+TEST_CASE("sending a login auth command delivers exactly one frame with the login payload") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    gateway.send_auth(AuthCommand::login("brachi", "secret"));
+
+    REQUIRE(wait_until([&] { return server.frame_count() >= 1; }));
+    std::vector<std::string> frames = server.frames();
+    REQUIRE(frames.size() == 1);
+    CHECK(frames[0] == "login brachi secret");
+}
+
+TEST_CASE("sending a register auth command delivers exactly one frame with the register payload") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    gateway.send_auth(AuthCommand::register_account("newuser", "pw123"));
+
+    REQUIRE(wait_until([&] { return server.frame_count() >= 1; }));
+    std::vector<std::string> frames = server.frames();
+    REQUIRE(frames.size() == 1);
+    CHECK(frames[0] == "register newuser pw123");
+}
+
+}
+
+TEST_SUITE("WebSocketGameGateway::latest_auth_reply") {
+
+TEST_CASE("no auth reply has been received yet leaves latest_auth_reply nullopt") {
+    TestServer server; // never sends anything
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    CHECK_FALSE(gateway.latest_auth_reply().has_value());
+}
+
+TEST_CASE("an auth_ok frame is reflected in latest_auth_reply without being misparsed as a snapshot") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    server.send("auth_ok 7 1500");
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
+
+    std::optional<AuthReply> reply = gateway.latest_auth_reply();
+    REQUIRE(reply.has_value());
+    CHECK(reply->kind() == AuthReply::Kind::ok);
+    CHECK(reply->account_id() == 7);
+    CHECK(reply->rating() == 1500);
+    CHECK_FALSE(gateway.latest_snapshot().has_value());
+}
+
+TEST_CASE("an auth_fail frame is reflected in latest_auth_reply") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    server.send("auth_fail bad_credentials");
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
+
+    std::optional<AuthReply> reply = gateway.latest_auth_reply();
+    REQUIRE(reply.has_value());
+    CHECK(reply->kind() == AuthReply::Kind::fail);
+    CHECK(reply->reason() == "bad_credentials");
+}
+
+TEST_CASE("a snapshot broadcast is reflected in latest_snapshot without being misparsed as an auth reply") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    GameSnapshot good_snapshot{ 3, 3, /*pieces=*/{}, /*is_game_over=*/false };
+    server.send(nlohmann::json(good_snapshot).dump());
+    REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
+
+    CHECK_FALSE(gateway.latest_auth_reply().has_value());
+}
+
+TEST_CASE("a later auth_ok frame overwrites an earlier auth_fail rather than accumulating") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    server.send("auth_fail bad_credentials");
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
+
+    server.send("auth_ok 3 1200");
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply()->kind() == AuthReply::Kind::ok; }));
+
+    std::optional<AuthReply> reply = gateway.latest_auth_reply();
+    REQUIRE(reply.has_value());
+    CHECK(reply->account_id() == 3);
+    CHECK(reply->rating() == 1200);
+}
+
+TEST_CASE("a malformed frame after a good auth reply does not crash and does not clobber it") {
+    TestServer server;
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    server.send("auth_ok 7 1500");
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
+
+    server.send("not json");
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    std::optional<AuthReply> reply = gateway.latest_auth_reply();
+    REQUIRE(reply.has_value());
+    CHECK(reply->account_id() == 7);
+    CHECK(reply->rating() == 1500);
+    CHECK_FALSE(gateway.latest_snapshot().has_value());
 }
 
 }

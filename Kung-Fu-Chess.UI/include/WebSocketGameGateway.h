@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AuthReply.h"
 #include "GameGateway.h"
 #include "GameSnapshot.h"
 
@@ -19,17 +20,20 @@
 #include <websocketpp/config/asio_no_tls_client.hpp>
 #pragma warning(pop)
 
+class AuthCommand;
 class Command;
 
 // GameGateway for networked play: connects to a server over WebSocket on its own io
-// thread and forwards each Command as a text frame. Never throws or blocks the caller --
-// a failed connect or a mid-session disconnect just leaves is_connected() false and turns
-// send() into a silent no-op, so the UI degrades to an on-screen message instead of
-// crashing. is_connected() is set from the websocket's own io thread (open/close/fail
-// handlers) and polled from the render loop's thread, hence the atomic. Inbound broadcast
-// frames are parsed into GameSnapshot on that same io thread and handed off to the render
-// loop's thread via latest_snapshot_, guarded by snapshot_mutex_ (mirrors GameServer's own
-// mutex_-guarded state).
+// thread and forwards each Command (and, separately, each AuthCommand) as a text frame.
+// Never throws or blocks the caller -- a failed connect or a mid-session disconnect just
+// leaves is_connected() false and turns send()/send_auth() into silent no-ops, so the UI
+// degrades to an on-screen message instead of crashing. is_connected() is set from the
+// websocket's own io thread (open/close/fail handlers) and polled from the render loop's
+// thread, hence the atomic. Inbound frames are parsed on that same io thread: an
+// AuthReply-shaped line updates latest_auth_reply_ (guarded by auth_mutex_); anything else
+// is tried as a GameSnapshot broadcast and updates latest_snapshot_ (guarded by
+// snapshot_mutex_). Each piece of state gets its own mutex, mirroring GameServer's own
+// mutex_-guarded state.
 class WebSocketGameGateway : public GameGateway {
 public:
     // path is the WS request resource (e.g. "/roomA") the server routes this
@@ -40,12 +44,19 @@ public:
 
     void send(const Command& command) override;
 
+    // Same fire-and-forget posting as send(), for the separate auth wire vocabulary.
+    void send_auth(const AuthCommand& command);
+
     bool is_connected() const;
 
     // The most recently received broadcast snapshot, or nullopt if none has arrived yet.
     // Deliberately kept once received: a mid-session disconnect leaves this holding the
     // last snapshot rather than reverting to nullopt, so callers can keep rendering it.
     std::optional<GameSnapshot> latest_snapshot() const;
+
+    // The most recently received auth reply, or nullopt if none has arrived yet. Same
+    // keep-the-last-one policy as latest_snapshot().
+    std::optional<AuthReply> latest_auth_reply() const;
 
 private:
     using WsClient = websocketpp::client<websocketpp::config::asio_client>;
@@ -58,4 +69,7 @@ private:
 
     mutable std::mutex snapshot_mutex_;
     std::optional<GameSnapshot> latest_snapshot_;
+
+    mutable std::mutex auth_mutex_;
+    std::optional<AuthReply> latest_auth_reply_;
 };
