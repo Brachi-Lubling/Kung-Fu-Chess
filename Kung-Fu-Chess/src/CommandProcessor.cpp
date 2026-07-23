@@ -6,12 +6,12 @@
 
 #include "Command.h"
 #include "Controller.h"
-#include "Parser.h"
+#include "TokenUtils.h"
 
 CommandProcessor::CommandProcessor(Controller& controller, std::ostream& out) : controller_(controller), out_(out) {}
 
 void CommandProcessor::run_line(const std::string& line) {
-    std::vector<std::string> tokens = Parser::tokenize(line);
+    std::vector<std::string> tokens = TokenUtils::tokenize(line);
     if (tokens.empty()) {
         return;
     }

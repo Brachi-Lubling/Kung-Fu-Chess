@@ -1,34 +1,24 @@
-#include "Board.h"
-#include "Controller.h"
+#include "Constants.h"
 #include "GameSnapshot.h"
 #include "ImageCache.h"
 #include "InputHandler.h"
-#include "LocalGameGateway.h"
-#include "Parser.h"
-#include "Position.h"
+#include "UIConstants.h"
 #include "UIManager.h"
+#include "WebSocketGameGateway.h"
 
 #include <chrono>
+#include <cstdint>
 #include <opencv2/opencv.hpp>
 
 namespace {
 
-Board starting_board() {
-    return Parser::parse_board({
-        "bR bN bB bQ bK bB bN bR",
-        "bP bP bP bP bP bP bP bP",
-        ". . . . . . . .",
-        ". . . . . . . .",
-        ". . . . . . . .",
-        ". . . . . . . .",
-        "wP wP wP wP wP wP wP wP",
-        "wR wN wB wQ wK wB wN wR",
-    });
-}
-
 // How long each spin blocks pumping GUI/input events for; not the
 // simulation's dt, which is measured separately from the real clock below.
 constexpr int kPollMs = 1;
+
+// Placeholder until the server host/port become configurable; there is no standalone
+// GameServer process to connect to yet, so this legitimately fails to connect for now.
+constexpr uint16_t kServerPort = 9002;
 
 } // namespace
 
@@ -36,23 +26,32 @@ int main() {
     ImageCache images;
     UIManager ui(images, "assets/images/board.png");
 
-    Controller controller(starting_board());
-    LocalGameGateway gateway(controller);
+    WebSocketGameGateway gateway("localhost", kServerPort);
 
     const std::string window_name = "Kung Fu Chess";
     cv::namedWindow(window_name);
 
-    InputHandler input(gateway, controller.width(), controller.height(), window_name);
+    InputHandler input(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
+
+    // Real server-snapshot rendering doesn't exist yet; render a static, empty board
+    // until it does. is_game_over has no in-class initializer, so this must be
+    // explicitly initialized rather than default-constructed.
+    const GameSnapshot placeholder{ constants::kBoardWidth, constants::kBoardHeight, /*pieces=*/{}, /*is_game_over=*/false };
 
     auto last_tick = std::chrono::steady_clock::now();
-    while (!controller.game_over()) {
+    while (true) {
         auto now = std::chrono::steady_clock::now();
         int dt_ms = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(now - last_tick).count());
         last_tick = now;
 
-        controller.wait(dt_ms);
+        Img frame = ui.render(placeholder, /*move_history=*/{}, dt_ms);
 
-        Img frame = ui.render(controller.snapshot(), controller.move_history(), dt_ms, controller.selected());
+        if (!gateway.is_connected()) {
+            frame.put_text("Not connected to server", ui_constants::kBoardOffsetX + 40, 40,
+                            ui_constants::kGameOverFontSize, ui_constants::kGameOverColor,
+                            ui_constants::kGameOverThickness);
+        }
+
         cv::imshow(window_name, frame.get_mat());
 
         if (cv::waitKey(kPollMs) == 27) { // Esc quits

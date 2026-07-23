@@ -3,6 +3,8 @@
 #include <sstream>
 #include <unordered_map>
 
+#include "TokenUtils.h"
+
 namespace {
 
 const std::unordered_map<char, PieceType> kPieceTypesByLetter{
@@ -10,27 +12,7 @@ const std::unordered_map<char, PieceType> kPieceTypesByLetter{
     { 'B', PieceType::B }, { 'N', PieceType::N }, { 'P', PieceType::P },
 };
 
-std::unordered_map<PieceType, char> invert_piece_letters() {
-    std::unordered_map<PieceType, char> letters;
-    for (const auto& [letter, type] : kPieceTypesByLetter) {
-        letters[type] = letter;
-    }
-    return letters;
-}
-
-const std::unordered_map<PieceType, char> kPieceTypeLetters = invert_piece_letters();
-
 } // namespace
-
-std::vector<std::string> Parser::tokenize(const std::string& line) {
-    std::vector<std::string> tokens;
-    std::istringstream iss(line);
-    std::string token;
-    while (iss >> token) {
-        tokens.push_back(token);
-    }
-    return tokens;
-}
 
 // Parses a two-character token, such as "wK", into a Cell.
 Cell Parser::parse_token(const std::string& token) {
@@ -53,18 +35,6 @@ Cell Parser::parse_token(const std::string& token) {
     return Cell{ color, it->second };
 }
 
-std::string Parser::token_from_cell(const std::optional<Cell>& cell) {
-    if (!cell.has_value()) {
-        return ".";
-    }
-
-    std::string token;
-    token += (cell->color == Color::w) ? 'w' : 'b';
-    token += kPieceTypeLetters.at(cell->type);
-
-    return token;
-}
-
 // Parses board text into a Board: blank lines are skipped, and every
 // non-blank row must tokenize to the same width as the first one.
 Board Parser::parse_board(const std::vector<std::string>& lines) {
@@ -72,7 +42,7 @@ Board Parser::parse_board(const std::vector<std::string>& lines) {
     size_t width = 0;
 
     for (const auto& line : lines) {
-        std::vector<std::string> tokens = tokenize(line);
+        std::vector<std::string> tokens = TokenUtils::tokenize(line);
         if (tokens.empty()) {
             continue;
         }
@@ -111,7 +81,7 @@ std::string Parser::board_to_string(const Board& board) {
             if (x > 0) {
                 oss << ' ';
             }
-            oss << token_from_cell(board.get_at(x, y));
+            oss << TokenUtils::token_from_cell(board.get_at(x, y));
         }
     }
     return oss.str();

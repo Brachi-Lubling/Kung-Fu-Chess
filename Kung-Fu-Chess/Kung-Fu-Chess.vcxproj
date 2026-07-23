@@ -141,6 +141,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Board.cpp" />
     <ClCompile Include="src\Parser.cpp" />
+    <ClCompile Include="src\TokenUtils.cpp" />
     <ClCompile Include="src\GameEngine.cpp" />
     <ClCompile Include="src\Piece.cpp" />
     <ClCompile Include="src\RuleEngine.cpp" />
@@ -158,6 +159,7 @@
     <ClInclude Include="include\Constants.h" />
     <ClInclude Include="include\Types.h" />
     <ClInclude Include="include\Parser.h" />
+    <ClInclude Include="include\TokenUtils.h" />
     <ClInclude Include="include\GameEngine.h" />
     <ClInclude Include="include\GameSnapshot.h" />
     <ClInclude Include="include\Piece.h" />

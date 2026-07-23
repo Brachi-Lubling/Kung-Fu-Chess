@@ -1,0 +1,58 @@
+#include "WebSocketGameGateway.h"
+
+#include "Command.h"
+
+WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port) {
+    client_.init_asio();
+    client_.set_access_channels(websocketpp::log::alevel::none);
+    client_.clear_access_channels(websocketpp::log::alevel::all);
+    client_.set_error_channels(websocketpp::log::elevel::none);
+
+    client_.set_open_handler([this](websocketpp::connection_hdl) { connected_ = true; });
+    client_.set_close_handler([this](websocketpp::connection_hdl) { connected_ = false; });
+    client_.set_fail_handler([this](websocketpp::connection_hdl) { connected_ = false; });
+
+    websocketpp::lib::error_code ec;
+    WsClient::connection_ptr connection = client_.get_connection("ws://" + host + ":" + std::to_string(port), ec);
+    if (ec) {
+        // Malformed URI or similar; nothing to connect to. Stay disconnected rather than
+        // throwing, per this gateway's never-throw failure policy.
+        return;
+    }
+
+    hdl_ = connection->get_handle();
+    client_.connect(connection);
+    io_thread_ = std::thread([this] { client_.run(); });
+}
+
+WebSocketGameGateway::~WebSocketGameGateway() {
+    if (closed_.exchange(true) || !io_thread_.joinable()) {
+        return;
+    }
+
+    // Like GameServer::stop(), client_.stop() mutates io_service state that io_thread_
+    // concurrently touches, so it must run on that thread, not be called cross-thread
+    // here; posting it (unconditionally, regardless of whether the close handshake
+    // completes) also guarantees run() returns promptly, so the join below can't hang.
+    client_.get_io_service().post([this]() {
+        websocketpp::lib::error_code ec;
+        client_.close(hdl_, websocketpp::close::status::normal, "", ec);
+        client_.stop();
+    });
+    io_thread_.join();
+}
+
+void WebSocketGameGateway::send(const Command& command) {
+    if (!connected_) {
+        return;
+    }
+
+    client_.get_io_service().post([this, line = command.to_line()]() {
+        websocketpp::lib::error_code ec;
+        client_.send(hdl_, line, websocketpp::frame::opcode::text, ec);
+    });
+}
+
+bool WebSocketGameGateway::is_connected() const {
+    return connected_;
+}

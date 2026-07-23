@@ -1,6 +1,6 @@
 #include "Command.h"
 
-#include "Parser.h"
+#include "TokenUtils.h"
 
 Command::Command(Kind kind, std::optional<Position> cell) : kind_(kind), cell_(cell) {
 }
@@ -30,7 +30,7 @@ std::string Command::to_line() const {
 }
 
 std::optional<Command> Command::from_line(const std::string& line) {
-    std::vector<std::string> tokens = Parser::tokenize(line);
+    std::vector<std::string> tokens = TokenUtils::tokenize(line);
     if (tokens.empty()) {
         return std::nullopt;
     }

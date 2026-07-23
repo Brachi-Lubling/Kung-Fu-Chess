@@ -45,34 +45,13 @@
     <ClCompile Include="src\BoardMapper.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\LocalGameGateway.cpp">
+    <ClCompile Include="src\WebSocketGameGateway.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
-      <Filter>Engine\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Parser.cpp">
-      <Filter>Engine\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameEngine.cpp">
-      <Filter>Engine\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Piece.cpp">
-      <Filter>Engine\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RuleEngine.cpp">
-      <Filter>Engine\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RealTimeArbiter.cpp">
-      <Filter>Engine\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
-      <Filter>Engine\Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\ClientCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -104,22 +83,13 @@
     <ClInclude Include="include\GameGateway.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\LocalGameGateway.h">
+    <ClInclude Include="include\WebSocketGameGateway.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Board.h">
-      <Filter>Engine\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Constants.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Controller.h">
-      <Filter>Engine\Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h">
-      <Filter>Engine\Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Parser.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Position.h">
@@ -131,7 +101,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -2,7 +2,7 @@
 
 #include "BoardMapper.h"
 #include "Constants.h"
-#include "Parser.h"
+#include "TokenUtils.h"
 #include "UIConstants.h"
 
 namespace {
@@ -125,7 +125,7 @@ void UIManager::draw_move_history(Img& frame, const std::vector<MoveRecord>& mov
 
     int y = ui_constants::kHistoryHeaderY + ui_constants::kHistoryRowHeightPx;
     for (const MoveRecord& record : move_history) {
-        std::string token = Parser::token_from_cell(Cell{ record.color, record.type });
+        std::string token = TokenUtils::token_from_cell(Cell{ record.color, record.type });
         std::string color_letter(1, token[0]);
         std::string type_letter(1, token[1]);
         std::string from = BoardMapper::cell_to_algebraic(record.source, board_height);
