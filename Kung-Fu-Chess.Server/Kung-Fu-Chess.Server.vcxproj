@@ -119,6 +119,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Kung-Fu-Chess\include\Board.h" />
@@ -138,6 +141,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

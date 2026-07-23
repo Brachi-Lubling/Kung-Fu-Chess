@@ -5,7 +5,7 @@
 #include "Command.h"
 #include "GameSnapshotJson.h"
 
-WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port) {
+WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port, const std::string& path) {
     client_.init_asio();
     client_.set_access_channels(websocketpp::log::alevel::none);
     client_.clear_access_channels(websocketpp::log::alevel::all);
@@ -26,7 +26,7 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
     });
 
     websocketpp::lib::error_code ec;
-    WsClient::connection_ptr connection = client_.get_connection("ws://" + host + ":" + std::to_string(port), ec);
+    WsClient::connection_ptr connection = client_.get_connection("ws://" + host + ":" + std::to_string(port) + path, ec);
     if (ec) {
         // Malformed URI or similar; nothing to connect to. Stay disconnected rather than
         // throwing, per this gateway's never-throw failure policy.

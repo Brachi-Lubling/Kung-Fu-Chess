@@ -143,13 +143,10 @@ Board make_board() {
     });
 }
 
-// Same reasoning and value as GameServerBroadcastTests.cpp's kWsDefaultRoomId:
-// GameServer doesn't yet route WS connections to a caller-chosen room, so its
-// WS transport (both inbound commands and the broadcast this gateway
-// receives) talks to a single implicit room whose id isn't part of the
-// public API. This literal must match GameServer.cpp's own internal
-// default-room id.
-const std::string kWsDefaultRoomId = "default";
+// The room these tests connect the gateway to; must match the room id
+// derived from kRoomPath (see RoomIdUtils::from_resource).
+const std::string kRoomId = "room1";
+const std::string kRoomPath = "/" + kRoomId;
 
 } // namespace
 
@@ -240,7 +237,7 @@ TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
 TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
     GameServer server(make_board);
     server.start(0);
-    WebSocketGameGateway gateway("localhost", server.port());
+    WebSocketGameGateway gateway("localhost", server.port(), kRoomPath);
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 
@@ -256,11 +253,11 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
 TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
     GameServer server(make_board);
     server.start(0);
-    WebSocketGameGateway gateway("localhost", server.port());
+    WebSocketGameGateway gateway("localhost", server.port(), kRoomPath);
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 
-    server.apply_command(kWsDefaultRoomId, "click 0 0"); // (0,0) = bR
+    server.apply_command(kRoomId, "click 0 0"); // (0,0) = bR
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot()->selected == Position{ 0, 0 }; }));
 

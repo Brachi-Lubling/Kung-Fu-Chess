@@ -32,7 +32,10 @@ class Command;
 // mutex_-guarded state).
 class WebSocketGameGateway : public GameGateway {
 public:
-    WebSocketGameGateway(const std::string& host, uint16_t port);
+    // path is the WS request resource (e.g. "/roomA") the server routes this
+    // connection's room by; defaults to "" (no room), matching a plain
+    // "ws://host:port" URI.
+    WebSocketGameGateway(const std::string& host, uint16_t port, const std::string& path = "");
     ~WebSocketGameGateway() override;
 
     void send(const Command& command) override;

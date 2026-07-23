@@ -56,6 +56,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Kung-Fu-Chess\include\Board.h">
@@ -107,6 +110,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

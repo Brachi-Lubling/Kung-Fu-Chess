@@ -24,7 +24,7 @@ int main() {
     ImageCache images;
     UIManager ui(images, "assets/images/board.png");
 
-    WebSocketGameGateway gateway("localhost", constants::kServerPort);
+    WebSocketGameGateway gateway("localhost", constants::kServerPort, constants::kDefaultRoomId);
 
     const std::string window_name = "Kung Fu Chess";
     cv::namedWindow(window_name);

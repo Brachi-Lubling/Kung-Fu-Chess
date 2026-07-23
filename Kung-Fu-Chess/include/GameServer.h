@@ -3,10 +3,10 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -26,13 +26,15 @@
 #include "Parser.h"
 
 // Router over N independent GameRooms, one per room_id, plus a real
-// WebSocket transport: accepts connections, broadcasts a JSON snapshot after
-// every tick, and forwards each inbound text message to apply_command (same
-// malformed-input policy as ClientCommand::apply). WS connections aren't yet
-// routed to a specific room (that's a later step); until then, the WS
-// transport talks to a single implicit default room. mutex_ guards rooms_
-// as well as connections_ (the WebSocket transport-level state), so the tick
-// thread, the io thread, and a caller thread can safely share one GameServer.
+// WebSocket transport: each connection is routed to a room by its request
+// path (via RoomIdUtils::from_resource), broadcasts that room's JSON
+// snapshot to it after every tick, and forwards each inbound text message to
+// that room's apply_command (same malformed-input policy as
+// ClientCommand::apply). A connection whose path doesn't map to a room id
+// stays open but is never routed to or broadcast to. mutex_ guards rooms_
+// as well as connection_room_ (the WebSocket transport-level state), so the
+// tick thread, the io thread, and a caller thread can safely share one
+// GameServer.
 class GameServer {
 public:
     static constexpr int kTickMs = 16;
@@ -72,7 +74,9 @@ public:
 
 private:
     void run_tick_loop();
-    void broadcast(const std::string& payload);
+
+    // Sends payload to every currently-open connection routed to room_id.
+    void broadcast(const std::string& room_id, const std::string& payload);
 
     // Looks up room_id in rooms_, creating it via board_factory_ if absent.
     // Caller must already hold mutex_.
@@ -90,7 +94,10 @@ private:
     std::atomic<bool> running_{ false };
 
     WsServer ws_server_;
-    std::set<websocketpp::connection_hdl, std::owner_less<websocketpp::connection_hdl>> connections_;
+    // Each open connection's room id, assigned from its request path at open
+    // time. A connection absent here has no room (invalid/empty path) and is
+    // never routed to or broadcast to.
+    std::map<websocketpp::connection_hdl, std::string, std::owner_less<websocketpp::connection_hdl>> connection_room_;
     uint16_t port_{ 0 };
     bool started_{ false };
 };

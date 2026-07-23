@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 namespace constants {
     inline constexpr int kCellSizePx = 100;
@@ -10,4 +11,5 @@ namespace constants {
     inline constexpr long long kDefaultMoveMsPerCell = 1000;
     inline constexpr long long kJumpDurationMs = 1000;
     inline constexpr uint16_t kServerPort = 9002;
+    inline const std::string kDefaultRoomId = "lobby";
 }

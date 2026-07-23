@@ -3,19 +3,12 @@
 #include <cassert>
 #include <chrono>
 #include <exception>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
 #include "GameSnapshotJson.h"
-
-namespace {
-
-// WS connections aren't yet routed to a specific room (a later step); until
-// then, all WS traffic (inbound commands and outbound broadcasts) uses this
-// single implicit room.
-const std::string kDefaultRoomId = "default";
-
-} // namespace
+#include "RoomIdUtils.h"
 
 GameServer::GameServer(BoardFactory board_factory, long long move_ms_per_cell)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell) {
@@ -64,30 +57,39 @@ void GameServer::start(uint16_t port) {
         return;
     }
 
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        // Bootstraps the single implicit room the WS transport talks to (see
-        // kDefaultRoomId), so broadcast has something to send from the very
-        // first tick, without waiting for a client to send a first command.
-        get_or_create_room(kDefaultRoomId);
-    }
-
     ws_server_.init_asio();
     ws_server_.set_access_channels(websocketpp::log::alevel::none);
     ws_server_.clear_access_channels(websocketpp::log::alevel::all);
     ws_server_.set_error_channels(websocketpp::log::elevel::none);
 
     ws_server_.set_open_handler([this](websocketpp::connection_hdl hdl) {
+        std::optional<std::string> room_id = RoomIdUtils::from_resource(ws_server_.get_con_from_hdl(hdl)->get_resource());
+        if (!room_id) {
+            // No room to route to; leave the connection open but untracked,
+            // same "malformed input is silently ignored" policy as elsewhere.
+            return;
+        }
         std::lock_guard<std::mutex> lock(mutex_);
-        connections_.insert(hdl);
+        get_or_create_room(*room_id);
+        connection_room_[hdl] = *room_id;
     });
     ws_server_.set_close_handler([this](websocketpp::connection_hdl hdl) {
         std::lock_guard<std::mutex> lock(mutex_);
-        connections_.erase(hdl);
+        connection_room_.erase(hdl);
     });
-    ws_server_.set_message_handler([this](websocketpp::connection_hdl, WsServer::message_ptr msg) {
-        // apply_command takes its own lock; don't double-lock here.
-        apply_command(kDefaultRoomId, msg->get_payload());
+    ws_server_.set_message_handler([this](websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
+        std::optional<std::string> room_id;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            auto it = connection_room_.find(hdl);
+            if (it != connection_room_.end()) {
+                room_id = it->second;
+            }
+        }
+        if (room_id) {
+            // apply_command takes its own lock; don't double-lock here.
+            apply_command(*room_id, msg->get_payload());
+        }
     });
 
     ws_server_.listen(port);
@@ -158,10 +160,24 @@ void GameServer::run_tick_loop() {
             break;
         }
 
-        std::optional<GameSnapshot> snap = snapshot(kDefaultRoomId);
-        if (snap) {
-            nlohmann::json json = *snap;
-            broadcast(json.dump());
+        // Snapshot which rooms currently exist first (without holding
+        // mutex_ across snapshot()/broadcast(), which each take it
+        // themselves) so a room created mid-tick just waits for the next
+        // iteration rather than racing this one.
+        std::vector<std::string> room_ids;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            room_ids.reserve(rooms_.size());
+            for (const auto& [room_id, room] : rooms_) {
+                room_ids.push_back(room_id);
+            }
+        }
+        for (const std::string& room_id : room_ids) {
+            std::optional<GameSnapshot> snap = snapshot(room_id);
+            if (snap) {
+                nlohmann::json json = *snap;
+                broadcast(room_id, json.dump());
+            }
         }
 
         next_deadline += std::chrono::milliseconds(kTickMs);
@@ -169,9 +185,12 @@ void GameServer::run_tick_loop() {
     }
 }
 
-void GameServer::broadcast(const std::string& payload) {
+void GameServer::broadcast(const std::string& room_id, const std::string& payload) {
     std::lock_guard<std::mutex> lock(mutex_);
-    for (const websocketpp::connection_hdl& hdl : connections_) {
+    for (const auto& [hdl, hdl_room_id] : connection_room_) {
+        if (hdl_room_id != room_id) {
+            continue;
+        }
         websocketpp::lib::error_code ec;
         ws_server_.send(hdl, payload, websocketpp::frame::opcode::text, ec);
     }

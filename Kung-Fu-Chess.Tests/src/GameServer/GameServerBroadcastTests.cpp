@@ -24,12 +24,9 @@
 
 namespace {
 
-// GameServer doesn't yet route WS connections to a caller-chosen room (that's
-// a later step); inbound WS commands and the tick-loop broadcast both go
-// through a single implicit room inside GameServer whose id isn't part of
-// the public API. This literal must match GameServer.cpp's own internal
-// default-room id for these WS-driven assertions to observe the right room.
-const std::string kWsDefaultRoomId = "default";
+// The room id most tests in this file connect to and assert on; its
+// connection path is "/" + kRoomId (see RoomIdUtils::from_resource).
+const std::string kRoomId = "room1";
 
 Board make_board() {
     return Parser::parse_board({
@@ -42,6 +39,10 @@ Board make_board() {
 using WsClient = websocketpp::client<websocketpp::config::asio_client>;
 
 constexpr std::chrono::milliseconds kWaitTimeout{ 2000 };
+
+// Bound for asserting a message never arrives (an unrouted connection can
+// never receive one, so this isn't a race against the tick loop).
+constexpr std::chrono::milliseconds kShortTimeout{ 200 };
 
 // Polls predicate() every 5ms until it's true or the timeout elapses; returns
 // whether it became true in time. Needed for effects of an inbound WS message,
@@ -64,7 +65,10 @@ bool wait_until(std::chrono::milliseconds timeout, Predicate predicate) {
 // a broken server fails the test instead of hanging it.
 class TestClient {
 public:
-    explicit TestClient(uint16_t port) {
+    // path is the WS request resource (e.g. "/roomA") GameServer routes this
+    // connection's room by; defaults to "" (no room), matching the
+    // invalid/empty-path policy in RoomIdUtils::from_resource.
+    explicit TestClient(uint16_t port, const std::string& path = "") {
         client_.init_asio();
         client_.set_access_channels(websocketpp::log::alevel::none);
         client_.clear_access_channels(websocketpp::log::alevel::all);
@@ -77,7 +81,7 @@ public:
         });
 
         websocketpp::lib::error_code ec;
-        WsClient::connection_ptr con = client_.get_connection("ws://localhost:" + std::to_string(port), ec);
+        WsClient::connection_ptr con = client_.get_connection("ws://localhost:" + std::to_string(port) + path, ec);
         REQUIRE_FALSE(ec);
         hdl_ = con->get_handle();
         client_.connect(con);
@@ -146,7 +150,7 @@ TEST_CASE("a connected client receives a JSON broadcast after start") {
     GameServer server(make_board);
     server.start(0);
 
-    TestClient client(server.port());
+    TestClient client(server.port(), "/" + kRoomId);
     REQUIRE(client.wait_for_messages(1, kWaitTimeout));
 
     nlohmann::json json = nlohmann::json::parse(client.last_message());
@@ -158,12 +162,12 @@ TEST_CASE("a connected client receives a JSON broadcast after start") {
     server.stop();
 }
 
-TEST_CASE("two independently connected clients both receive the same broadcast content") {
+TEST_CASE("two independently connected clients in the same room both receive the same broadcast content") {
     GameServer server(make_board);
     server.start(0);
 
-    TestClient client_a(server.port());
-    TestClient client_b(server.port());
+    TestClient client_a(server.port(), "/" + kRoomId);
+    TestClient client_b(server.port(), "/" + kRoomId);
     REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
     REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
 
@@ -178,8 +182,8 @@ TEST_CASE("a client that disconnects mid-session is dropped without affecting th
     GameServer server(make_board);
     server.start(0);
 
-    TestClient client_a(server.port());
-    TestClient client_b(server.port());
+    TestClient client_a(server.port(), "/" + kRoomId);
+    TestClient client_b(server.port(), "/" + kRoomId);
     REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
     REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
 
@@ -193,6 +197,47 @@ TEST_CASE("a client that disconnects mid-session is dropped without affecting th
     server.stop();
 }
 
+TEST_CASE("two clients connected to different room paths get independent games") {
+    GameServer server(make_board);
+    server.start(0);
+
+    TestClient client_a(server.port(), "/roomA");
+    TestClient client_b(server.port(), "/roomB");
+    REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
+    REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
+
+    client_a.send("click 0 0"); // (0,0) = bR, selects it in roomA only
+
+    REQUIRE(wait_until(kWaitTimeout, [&server] {
+        std::optional<GameSnapshot> snap = server.snapshot("roomA");
+        return snap.has_value() && snap->selected == Position{ 0, 0 };
+    }));
+    CHECK(server.snapshot("roomB")->selected == std::nullopt);
+
+    client_a.close();
+    client_b.close();
+    server.stop();
+}
+
+TEST_CASE("a client connecting with an empty path is never routed to any room") {
+    GameServer server(make_board);
+    server.start(0);
+
+    TestClient client(server.port()); // no path -> unassociated
+    CHECK_FALSE(client.wait_for_messages(1, kShortTimeout));
+
+    client.send("click 0 0"); // dropped: not routed to any room
+
+    // A real room must be unaffected and the server must still be alive.
+    TestClient other(server.port(), "/" + kRoomId);
+    REQUIRE(other.wait_for_messages(1, kWaitTimeout));
+    CHECK(server.snapshot(kRoomId)->selected == std::nullopt);
+
+    client.close();
+    other.close();
+    server.stop();
+}
+
 }
 
 TEST_SUITE("GameServer::message_handler") {
@@ -201,13 +246,13 @@ TEST_CASE("a valid command line sent from a connected client is applied to the s
     GameServer server(make_board);
     server.start(0);
 
-    TestClient client(server.port());
+    TestClient client(server.port(), "/" + kRoomId);
     REQUIRE(client.wait_for_messages(1, kWaitTimeout));
 
     client.send("click 0 0"); // (0,0) = bR
 
     REQUIRE(wait_until(kWaitTimeout, [&server] {
-        std::optional<GameSnapshot> snap = server.snapshot(kWsDefaultRoomId);
+        std::optional<GameSnapshot> snap = server.snapshot(kRoomId);
         return snap.has_value() && snap->selected == Position{ 0, 0 };
     }));
 
@@ -219,7 +264,7 @@ TEST_CASE("a malformed command line sent from a connected client does not crash 
     GameServer server(make_board);
     server.start(0);
 
-    TestClient client(server.port());
+    TestClient client(server.port(), "/" + kRoomId);
     REQUIRE(client.wait_for_messages(1, kWaitTimeout));
 
     client.send("not a real command");
@@ -227,7 +272,7 @@ TEST_CASE("a malformed command line sent from a connected client does not crash 
     // Wait for further broadcasts to prove the tick loop (and so the server)
     // is still alive after processing the malformed line.
     REQUIRE(client.wait_for_messages(3, kWaitTimeout));
-    CHECK(server.snapshot(kWsDefaultRoomId)->selected == std::nullopt);
+    CHECK(server.snapshot(kRoomId)->selected == std::nullopt);
 
     client.close();
     server.stop();
