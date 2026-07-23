@@ -58,6 +58,9 @@
     <Filter Include="AccountStore">
       <UniqueIdentifier>{3048ed30-2828-4227-b027-071829304ab2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="AuthCommandProcessor">
+      <UniqueIdentifier>{cfca12b1-c8f4-435e-84b9-6ae2c4806342}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource Files">
       <UniqueIdentifier>{67da6ab6-f800-4c08-8b7a-83bb121aad02}</UniqueIdentifier>
     </Filter>
@@ -238,6 +241,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\AccountStore.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="src\AuthCommandProcessor\AuthCommandProcessorTests.cpp">
+      <Filter>AuthCommandProcessor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommandProcessor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="$(SolutionDir)third_party\sqlite\sqlite3.c">
       <Filter>Source</Filter>
     </ClCompile>
@@ -307,6 +316,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\AccountStore.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommandProcessor.h">
       <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
