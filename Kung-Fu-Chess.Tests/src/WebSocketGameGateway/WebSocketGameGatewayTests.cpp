@@ -235,7 +235,7 @@ TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
 }
 
 TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
-    GameServer server(make_board);
+    GameServer server(":memory:", make_board);
     server.start(0);
     WebSocketGameGateway gateway("localhost", server.port(), kRoomPath);
 
@@ -251,7 +251,7 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
 }
 
 TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
-    GameServer server(make_board);
+    GameServer server(":memory:", make_board);
     server.start(0);
     WebSocketGameGateway gateway("localhost", server.port(), kRoomPath);
 

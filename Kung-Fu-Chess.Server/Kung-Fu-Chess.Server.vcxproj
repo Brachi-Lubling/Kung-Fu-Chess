@@ -53,12 +53,12 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\Kung-Fu-Chess\include;$(ThirdPartyDir)\asio\include;$(ThirdPartyDir)\websocketpp;$(ThirdPartyDir)\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\Kung-Fu-Chess\include;$(ThirdPartyDir)\asio\include;$(ThirdPartyDir)\websocketpp;$(ThirdPartyDir)\json;$(ThirdPartyDir)\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -70,12 +70,12 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\Kung-Fu-Chess\include;$(ThirdPartyDir)\asio\include;$(ThirdPartyDir)\websocketpp;$(ThirdPartyDir)\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\Kung-Fu-Chess\include;$(ThirdPartyDir)\asio\include;$(ThirdPartyDir)\websocketpp;$(ThirdPartyDir)\json;$(ThirdPartyDir)\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -122,6 +122,34 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommandProcessor.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptAlgorithmHandle.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptHashHandle.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\PasswordHasher.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AccountStore.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="$(ThirdPartyDir)\sqlite\sqlite3.c">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+      <!-- Skip sqlite3's optional use of the deprecated GetVersionEx Win32 API
+           (guarded by this exact macro upstream); avoids MSVC's /sdl-promoted
+           C4996 without touching sqlite3.c or suppressing warnings project-wide. -->
+      <PreprocessorDefinitions>SQLITE_WIN32_GETVERSIONEX=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Kung-Fu-Chess\include\Board.h" />
@@ -142,6 +170,13 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommandProcessor.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptAlgorithmHandle.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptHashHandle.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\PasswordHasher.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AccountStore.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

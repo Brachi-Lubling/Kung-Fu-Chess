@@ -20,6 +20,7 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
+#include "AccountStore.h"
 #include "GameEngine.h"
 #include "GameRoom.h"
 #include "GameSnapshot.h"
@@ -32,18 +33,27 @@
 // snapshot to it after every tick, and forwards each inbound text message to
 // that room's apply_command (same malformed-input policy as
 // ClientCommand::apply), on behalf of the color that connection claimed at
-// open time (see GameRoom::claim_seat). A connection whose path doesn't map
-// to a room id stays open but is never routed to or broadcast to. mutex_
-// guards rooms_ as well as connection_info_ (the WebSocket transport-level
-// state), so the tick thread, the io thread, and a caller thread can safely
-// share one GameServer.
+// login time (see GameRoom::claim_seat). A connection must authenticate (see
+// AuthCommand/AuthReply) before any game command is accepted; an inbound line
+// that parses as an AuthCommand is routed to the account layer instead of the
+// room, and a successful login/register is the point a connection claims its
+// seat. A connection whose path doesn't map to a room id stays open but is
+// never routed to or broadcast to. mutex_ guards rooms_ as well as
+// connection_info_ (the WebSocket transport-level state), so the tick
+// thread, the io thread, and a caller thread can safely share one
+// GameServer.
 class GameServer {
 public:
     static constexpr int kTickMs = 16;
 
     using BoardFactory = std::function<Board()>;
 
-    explicit GameServer(BoardFactory board_factory = &Parser::standard_starting_board,
+    // accounts_db_path is required (no default): a real server must always be told a
+    // real, persistent file path, so callers can't accidentally default into an
+    // in-memory store that silently loses every account on restart. Tests pass
+    // ":memory:" (SQLite's dedicated in-memory path) explicitly.
+    explicit GameServer(std::string accounts_db_path,
+                         BoardFactory board_factory = &Parser::standard_starting_board,
                          long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell);
     ~GameServer();
 
@@ -54,9 +64,9 @@ public:
     // it (via board_factory_) if it doesn't exist yet. Malformed or
     // non-click/jump lines (e.g. "wait") are silently ignored, same policy as
     // ClientCommand::apply. acting_color defaults to white; this direct API
-    // bypasses the seat-claiming that a real WS connection goes through (see
-    // the open handler), so callers (tests, embedders) that care about a
-    // specific color pass it explicitly.
+    // bypasses the login/seat-claiming that a real WS connection goes through
+    // (see the message handler), so callers (tests, embedders) that care
+    // about a specific color pass it explicitly.
     void apply_command(const std::string& room_id, const std::string& line, Color acting_color = Color::w);
 
     // Returns room_id's snapshot, or std::nullopt if no such room exists.
@@ -92,16 +102,21 @@ private:
 
     using WsServer = websocketpp::server<websocketpp::config::asio>;
 
-    // Per-connection state established at open time: which room it's routed
-    // to, and the color (if any) it claimed in that room. color is
-    // std::nullopt for a spectator.
+    // Per-connection state. room_id is established at open time from the
+    // request path. account_id is std::nullopt until this connection
+    // authenticates (see AuthCommand/AuthReply); color is std::nullopt until
+    // then too, and stays std::nullopt forever after if login succeeds once
+    // both seats are already claimed (a logged-in spectator; see
+    // GameRoom::claim_seat).
     struct ConnectionInfo {
         std::string room_id;
         std::optional<Color> color;
+        std::optional<int> account_id;
     };
 
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
+    AccountStore accounts_;
 
     std::unordered_map<std::string, std::unique_ptr<GameRoom>> rooms_;
     mutable std::mutex mutex_;
@@ -110,10 +125,9 @@ private:
     std::atomic<bool> running_{ false };
 
     WsServer ws_server_;
-    // Each open connection's room id and claimed color, assigned at open
-    // time from its request path and GameRoom::claim_seat() respectively. A
-    // connection absent here has no room (invalid/empty path) and is never
-    // routed to or broadcast to.
+    // Each open connection's state (see ConnectionInfo above), keyed by
+    // handle. A connection absent here has no room (invalid/empty path) and
+    // is never routed to or broadcast to.
     std::map<websocketpp::connection_hdl, ConnectionInfo, std::owner_less<websocketpp::connection_hdl>> connection_info_;
     uint16_t port_{ 0 };
     bool started_{ false };

@@ -7,11 +7,14 @@
 
 #include <nlohmann/json.hpp>
 
+#include "AuthCommand.h"
+#include "AuthCommandProcessor.h"
+#include "AuthReply.h"
 #include "GameSnapshotJson.h"
 #include "RoomIdUtils.h"
 
-GameServer::GameServer(BoardFactory board_factory, long long move_ms_per_cell)
-    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell) {
+GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell)
+    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path) {
 }
 
 GameServer::~GameServer() {
@@ -70,8 +73,12 @@ void GameServer::start(uint16_t port) {
             return;
         }
         std::lock_guard<std::mutex> lock(mutex_);
-        GameRoom& room = get_or_create_room(*room_id);
-        connection_info_[hdl] = ConnectionInfo{ *room_id, room.claim_seat() };
+        // Still creates the room up front (so it exists to tick/broadcast to
+        // even before anyone logs in), but no longer claims a seat in it;
+        // that now happens on successful login (see the message handler
+        // below), so color/account_id both start unset.
+        get_or_create_room(*room_id);
+        connection_info_[hdl] = ConnectionInfo{ *room_id, std::nullopt, std::nullopt };
     });
     ws_server_.set_close_handler([this](websocketpp::connection_hdl hdl) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -83,6 +90,27 @@ void GameServer::start(uint16_t port) {
         if (it == connection_info_.end()) {
             // Shouldn't normally happen (open fires before any message); same
             // "drop silently" policy as any other unrouted/malformed input.
+            return;
+        }
+
+        std::optional<AuthCommand> auth_command = AuthCommand::from_line(msg->get_payload());
+        if (auth_command) {
+            if (it->second.account_id.has_value()) {
+                send_to(hdl, AuthReply::fail("already_logged_in").to_line());
+                return;
+            }
+            AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
+            send_to(hdl, reply.to_line());
+            if (reply.kind() == AuthReply::Kind::ok) {
+                it->second.account_id = reply.account_id();
+                it->second.color = get_or_create_room(it->second.room_id).claim_seat();
+            }
+            return;
+        }
+
+        if (!it->second.account_id.has_value()) {
+            // Not logged in yet; same "ignore unauthorized input" policy used
+            // everywhere else.
             return;
         }
         get_or_create_room(it->second.room_id).apply_command(msg->get_payload(), it->second.color);

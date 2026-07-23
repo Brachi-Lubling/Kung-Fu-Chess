@@ -25,7 +25,7 @@ BOOL WINAPI console_ctrl_handler(DWORD /*ctrl_type*/) {
 int main() {
     SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
 
-    GameServer server;
+    GameServer server(constants::kAccountsDbPath);
     server.start(constants::kServerPort);
     std::cout << "Listening on port " << server.port() << "...\n";
 
