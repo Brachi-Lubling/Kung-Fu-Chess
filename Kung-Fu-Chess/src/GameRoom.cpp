@@ -10,11 +10,13 @@ void GameRoom::tick(int milliseconds) {
     controller_.wait(milliseconds);
 }
 
-void GameRoom::apply_command(const std::string& line) {
+void GameRoom::apply_command(const std::string& line, std::optional<Color> acting_color) {
     std::lock_guard<std::mutex> lock(mutex_);
-    // TODO: temporary placeholder acting color until a later step wires the real
-    // per-connection claimed color through (via GameRoom::claim_seat()).
-    ClientCommand::apply(controller_, line, Color::w);
+    if (!acting_color) {
+        // Spectator: no seat, no command.
+        return;
+    }
+    ClientCommand::apply(controller_, line, *acting_color);
 }
 
 GameSnapshot GameRoom::snapshot() const {

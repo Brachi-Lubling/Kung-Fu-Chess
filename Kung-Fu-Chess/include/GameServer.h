@@ -24,17 +24,19 @@
 #include "GameRoom.h"
 #include "GameSnapshot.h"
 #include "Parser.h"
+#include "Types.h"
 
 // Router over N independent GameRooms, one per room_id, plus a real
 // WebSocket transport: each connection is routed to a room by its request
 // path (via RoomIdUtils::from_resource), broadcasts that room's JSON
 // snapshot to it after every tick, and forwards each inbound text message to
 // that room's apply_command (same malformed-input policy as
-// ClientCommand::apply). A connection whose path doesn't map to a room id
-// stays open but is never routed to or broadcast to. mutex_ guards rooms_
-// as well as connection_room_ (the WebSocket transport-level state), so the
-// tick thread, the io thread, and a caller thread can safely share one
-// GameServer.
+// ClientCommand::apply), on behalf of the color that connection claimed at
+// open time (see GameRoom::claim_seat). A connection whose path doesn't map
+// to a room id stays open but is never routed to or broadcast to. mutex_
+// guards rooms_ as well as connection_info_ (the WebSocket transport-level
+// state), so the tick thread, the io thread, and a caller thread can safely
+// share one GameServer.
 class GameServer {
 public:
     static constexpr int kTickMs = 16;
@@ -51,8 +53,11 @@ public:
     // Applies a click/jump line via ClientCommand to the room room_id, creating
     // it (via board_factory_) if it doesn't exist yet. Malformed or
     // non-click/jump lines (e.g. "wait") are silently ignored, same policy as
-    // ClientCommand::apply.
-    void apply_command(const std::string& room_id, const std::string& line);
+    // ClientCommand::apply. acting_color defaults to white; this direct API
+    // bypasses the seat-claiming that a real WS connection goes through (see
+    // the open handler), so callers (tests, embedders) that care about a
+    // specific color pass it explicitly.
+    void apply_command(const std::string& room_id, const std::string& line, Color acting_color = Color::w);
 
     // Returns room_id's snapshot, or std::nullopt if no such room exists.
     // Unlike apply_command, this never creates a room.
@@ -84,6 +89,14 @@ private:
 
     using WsServer = websocketpp::server<websocketpp::config::asio>;
 
+    // Per-connection state established at open time: which room it's routed
+    // to, and the color (if any) it claimed in that room. color is
+    // std::nullopt for a spectator.
+    struct ConnectionInfo {
+        std::string room_id;
+        std::optional<Color> color;
+    };
+
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
 
@@ -94,10 +107,11 @@ private:
     std::atomic<bool> running_{ false };
 
     WsServer ws_server_;
-    // Each open connection's room id, assigned from its request path at open
-    // time. A connection absent here has no room (invalid/empty path) and is
-    // never routed to or broadcast to.
-    std::map<websocketpp::connection_hdl, std::string, std::owner_less<websocketpp::connection_hdl>> connection_room_;
+    // Each open connection's room id and claimed color, assigned at open
+    // time from its request path and GameRoom::claim_seat() respectively. A
+    // connection absent here has no room (invalid/empty path) and is never
+    // routed to or broadcast to.
+    std::map<websocketpp::connection_hdl, ConnectionInfo, std::owner_less<websocketpp::connection_hdl>> connection_info_;
     uint16_t port_{ 0 };
     bool started_{ false };
 };

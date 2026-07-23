@@ -25,13 +25,13 @@ void GameServer::tick(int milliseconds) {
     }
 }
 
-void GameServer::apply_command(const std::string& room_id, const std::string& line) {
+void GameServer::apply_command(const std::string& room_id, const std::string& line, Color acting_color) {
     std::lock_guard<std::mutex> lock(mutex_);
     // A command is an intentional action that should bring a room into
     // existence (mirroring the future WS-open-creates-a-room behavior),
     // unlike snapshot()'s read-only "no such room" semantics below.
     GameRoom& room = get_or_create_room(room_id);
-    room.apply_command(line);
+    room.apply_command(line, acting_color);
 }
 
 std::optional<GameSnapshot> GameServer::snapshot(const std::string& room_id) const {
@@ -70,26 +70,22 @@ void GameServer::start(uint16_t port) {
             return;
         }
         std::lock_guard<std::mutex> lock(mutex_);
-        get_or_create_room(*room_id);
-        connection_room_[hdl] = *room_id;
+        GameRoom& room = get_or_create_room(*room_id);
+        connection_info_[hdl] = ConnectionInfo{ *room_id, room.claim_seat() };
     });
     ws_server_.set_close_handler([this](websocketpp::connection_hdl hdl) {
         std::lock_guard<std::mutex> lock(mutex_);
-        connection_room_.erase(hdl);
+        connection_info_.erase(hdl);
     });
     ws_server_.set_message_handler([this](websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
-        std::optional<std::string> room_id;
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            auto it = connection_room_.find(hdl);
-            if (it != connection_room_.end()) {
-                room_id = it->second;
-            }
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = connection_info_.find(hdl);
+        if (it == connection_info_.end()) {
+            // Shouldn't normally happen (open fires before any message); same
+            // "drop silently" policy as any other unrouted/malformed input.
+            return;
         }
-        if (room_id) {
-            // apply_command takes its own lock; don't double-lock here.
-            apply_command(*room_id, msg->get_payload());
-        }
+        get_or_create_room(it->second.room_id).apply_command(msg->get_payload(), it->second.color);
     });
 
     ws_server_.listen(port);
@@ -187,8 +183,8 @@ void GameServer::run_tick_loop() {
 
 void GameServer::broadcast(const std::string& room_id, const std::string& payload) {
     std::lock_guard<std::mutex> lock(mutex_);
-    for (const auto& [hdl, hdl_room_id] : connection_room_) {
-        if (hdl_room_id != room_id) {
+    for (const auto& [hdl, info] : connection_info_) {
+        if (info.room_id != room_id) {
             continue;
         }
         websocketpp::lib::error_code ec;

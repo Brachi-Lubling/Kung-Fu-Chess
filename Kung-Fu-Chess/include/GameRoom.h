@@ -19,9 +19,12 @@ public:
     // Advances the game clock; the only way time moves forward.
     void tick(int milliseconds);
 
-    // Applies a click/jump line via ClientCommand; malformed or non-click/jump
-    // lines (e.g. "wait") are silently ignored, same policy as ClientCommand.
-    void apply_command(const std::string& line);
+    // Applies a click/jump line via ClientCommand on behalf of acting_color;
+    // malformed or non-click/jump lines (e.g. "wait") are silently ignored,
+    // same policy as ClientCommand. acting_color is std::nullopt for a
+    // spectator (claim_seat() returned std::nullopt for that connection), in
+    // which case the line is dropped without being applied at all.
+    void apply_command(const std::string& line, std::optional<Color> acting_color);
 
     GameSnapshot snapshot() const;
 

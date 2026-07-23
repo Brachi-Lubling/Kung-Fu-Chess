@@ -32,9 +32,8 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
 
 } // namespace
 
-// GameRoom::apply_command currently hardcodes white as the acting color (until a later
-// step wires the real per-connection claimed seat through), so these tests act through
-// white's own pieces (wR at (0,2)).
+// GameServer::apply_command's acting_color defaults to white, so these tests act through
+// white's own pieces (wR at (0,2)) without needing to pass it explicitly.
 
 TEST_SUITE("GameServer::tick") {
 

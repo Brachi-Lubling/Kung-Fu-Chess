@@ -29,10 +29,6 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
 
 } // namespace
 
-// GameRoom::apply_command currently hardcodes white as the acting color (until a later
-// step wires the real per-connection claimed seat through), so these tests act through
-// white's own pieces (wR at (0,2)).
-
 TEST_SUITE("GameRoom") {
 
 TEST_CASE("a freshly constructed room's snapshot reflects the board it was constructed with") {
@@ -47,7 +43,7 @@ TEST_CASE("a freshly constructed room's snapshot reflects the board it was const
 TEST_CASE("a well-formed click line selects the piece at that cell") {
     GameRoom room(make_board());
 
-    room.apply_command("click 0 2"); // (0,2) = wR
+    room.apply_command("click 0 2", Color::w); // (0,2) = wR
 
     CHECK(room.snapshot().selected_w == Position{ 0, 2 });
 }
@@ -55,15 +51,23 @@ TEST_CASE("a well-formed click line selects the piece at that cell") {
 TEST_CASE("an unknown command line is silently ignored, leaving the selection unchanged") {
     GameRoom room(make_board());
 
-    room.apply_command("foo 1 2");
+    room.apply_command("foo 1 2", Color::w);
+
+    CHECK(room.snapshot().selected_w == std::nullopt);
+}
+
+TEST_CASE("a spectator (std::nullopt acting color) command is silently ignored, leaving the selection unchanged") {
+    GameRoom room(make_board());
+
+    room.apply_command("click 0 2", std::nullopt); // (0,2) = wR
 
     CHECK(room.snapshot().selected_w == std::nullopt);
 }
 
 TEST_CASE("tick advances the clock like Controller::wait, arriving after the full travel time") {
     GameRoom room(make_board());
-    room.apply_command("click 0 2"); // select wR at (0,2)
-    room.apply_command("click 0 1"); // move up to (0,1); 1 cell of travel time
+    room.apply_command("click 0 2", Color::w); // select wR at (0,2)
+    room.apply_command("click 0 1", Color::w); // move up to (0,1); 1 cell of travel time
 
     room.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell));
 
@@ -77,7 +81,7 @@ TEST_CASE("two independently constructed rooms never interfere with each other's
     GameRoom room_a(make_board());
     GameRoom room_b(make_board());
 
-    room_a.apply_command("click 0 2"); // select wR at (0,2) in room_a only
+    room_a.apply_command("click 0 2", Color::w); // select wR at (0,2) in room_a only
 
     CHECK(room_a.snapshot().selected_w == Position{ 0, 2 });
     CHECK(room_b.snapshot().selected_w == std::nullopt);

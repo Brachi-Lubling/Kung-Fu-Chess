@@ -36,6 +36,15 @@ Board make_board() {
     });
 }
 
+std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, PieceType type) {
+    for (const PieceSnapshot& piece : snap.pieces) {
+        if (piece.color == color && piece.type == type) {
+            return piece;
+        }
+    }
+    return std::nullopt;
+}
+
 using WsClient = websocketpp::client<websocketpp::config::asio_client>;
 
 constexpr std::chrono::milliseconds kWaitTimeout{ 2000 };
@@ -206,8 +215,8 @@ TEST_CASE("two clients connected to different room paths get independent games")
     REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
     REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
 
-    // GameRoom::apply_command currently hardcodes white as the acting color
-    // (until a later step wires the real per-connection claimed seat through).
+    // client_a is the first (and only) connection to roomA, so it claims
+    // white (see GameRoom::claim_seat).
     client_a.send("click 0 2"); // (0,2) = wR, selects it in roomA only
 
     REQUIRE(wait_until(kWaitTimeout, [&server] {
@@ -251,8 +260,8 @@ TEST_CASE("a valid command line sent from a connected client is applied to the s
     TestClient client(server.port(), "/" + kRoomId);
     REQUIRE(client.wait_for_messages(1, kWaitTimeout));
 
-    // GameRoom::apply_command currently hardcodes white as the acting color
-    // (until a later step wires the real per-connection claimed seat through).
+    // client is the first (and only) connection to this room, so it claims
+    // white (see GameRoom::claim_seat).
     client.send("click 0 2"); // (0,2) = wR
 
     REQUIRE(wait_until(kWaitTimeout, [&server] {
@@ -279,6 +288,94 @@ TEST_CASE("a malformed command line sent from a connected client does not crash 
     CHECK(server.snapshot(kRoomId)->selected_w == std::nullopt);
 
     client.close();
+    server.stop();
+}
+
+}
+
+TEST_SUITE("GameServer::color enforcement") {
+
+TEST_CASE("the first client to connect to a room can select and move a white piece; the second client can select and move a black piece") {
+    GameServer server(make_board);
+    server.start(0);
+
+    TestClient client_a(server.port(), "/" + kRoomId); // first connection: claims white
+    REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
+    TestClient client_b(server.port(), "/" + kRoomId); // second connection: claims black
+    REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
+
+    client_a.send("click 0 2"); // select wR
+    REQUIRE(wait_until(kWaitTimeout, [&server] {
+        std::optional<GameSnapshot> snap = server.snapshot(kRoomId);
+        return snap.has_value() && snap->selected_w == Position{ 0, 2 };
+    }));
+    client_a.send("click 1 2"); // move wR sideways to (1,2)
+
+    client_b.send("click 0 0"); // select bR
+    REQUIRE(wait_until(kWaitTimeout, [&server] {
+        std::optional<GameSnapshot> snap = server.snapshot(kRoomId);
+        return snap.has_value() && snap->selected_b == Position{ 0, 0 };
+    }));
+    client_b.send("click 0 1"); // move bR down to (0,1)
+
+    REQUIRE(wait_until(kWaitTimeout, [&server] {
+        std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kRoomId).value(), Color::w, PieceType::R);
+        return wr.has_value() && wr->state == PieceState::move;
+    }));
+    REQUIRE(wait_until(kWaitTimeout, [&server] {
+        std::optional<PieceSnapshot> br = find_piece(server.snapshot(kRoomId).value(), Color::b, PieceType::R);
+        return br.has_value() && br->state == PieceState::move;
+    }));
+
+    client_a.close();
+    client_b.close();
+    server.stop();
+}
+
+TEST_CASE("the second client (black) sending a command targeting a white piece is silently ignored") {
+    GameServer server(make_board);
+    server.start(0);
+
+    TestClient client_a(server.port(), "/" + kRoomId); // first connection: claims white
+    REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
+    TestClient client_b(server.port(), "/" + kRoomId); // second connection: claims black
+    REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
+
+    client_b.send("click 0 2"); // wR belongs to white, not black
+
+    // Wait for further broadcasts to prove the tick loop (and so the server)
+    // is still alive after processing the wrong-color command.
+    REQUIRE(client_b.wait_for_messages(3, kWaitTimeout));
+    CHECK(server.snapshot(kRoomId)->selected_w == std::nullopt);
+    CHECK(server.snapshot(kRoomId)->selected_b == std::nullopt);
+
+    client_a.close();
+    client_b.close();
+    server.stop();
+}
+
+TEST_CASE("a third client connecting after both seats are taken is a spectator whose commands are silently ignored") {
+    GameServer server(make_board);
+    server.start(0);
+
+    TestClient client_a(server.port(), "/" + kRoomId); // first connection: claims white
+    REQUIRE(client_a.wait_for_messages(1, kWaitTimeout));
+    TestClient client_b(server.port(), "/" + kRoomId); // second connection: claims black
+    REQUIRE(client_b.wait_for_messages(1, kWaitTimeout));
+    TestClient client_c(server.port(), "/" + kRoomId); // third connection: spectator, both seats taken
+    REQUIRE(client_c.wait_for_messages(1, kWaitTimeout));
+
+    client_c.send("click 0 2"); // wR; dropped regardless of the target cell
+
+    // Wait for further broadcasts to prove the tick loop (and so the server)
+    // is still alive after processing the spectator's command.
+    REQUIRE(client_c.wait_for_messages(3, kWaitTimeout));
+    CHECK(server.snapshot(kRoomId)->selected_w == std::nullopt);
+    CHECK(server.snapshot(kRoomId)->selected_b == std::nullopt);
+
+    client_a.close();
+    client_b.close();
+    client_c.close();
     server.stop();
 }
 
