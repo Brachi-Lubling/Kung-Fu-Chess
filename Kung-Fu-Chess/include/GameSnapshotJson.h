@@ -35,14 +35,8 @@ NLOHMANN_JSON_SERIALIZE_ENUM(PieceState, {
     { PieceState::long_rest, "long_rest" },
 })
 
-void to_json(nlohmann::json& json, const Position& position);
-void to_json(nlohmann::json& json, const PixelPosition& pixel_position);
-void to_json(nlohmann::json& json, const PieceSnapshot& piece_snapshot);
-void to_json(nlohmann::json& json, const MoveRecord& move_record);
-void to_json(nlohmann::json& json, const GameSnapshot& snapshot);
-
-void from_json(const nlohmann::json& json, Position& position);
-void from_json(const nlohmann::json& json, PixelPosition& pixel_position);
-void from_json(const nlohmann::json& json, PieceSnapshot& piece_snapshot);
-void from_json(const nlohmann::json& json, MoveRecord& move_record);
-void from_json(const nlohmann::json& json, GameSnapshot& snapshot);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Position, x, y)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PixelPosition, x, y)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PieceSnapshot, type, color, pixels_location, target_pixels_location, progress, state, cooldown_progress)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(MoveRecord, type, color, source, destination)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(GameSnapshot, board_width, board_height, pieces, is_game_over, score_w, score_b, move_history, selected)
