@@ -8,7 +8,17 @@
 
 #include "GameSnapshotJson.h"
 
-GameServer::GameServer(Board board, long long move_ms_per_cell) : room_(std::move(board), move_ms_per_cell) {
+namespace {
+
+// WS connections aren't yet routed to a specific room (a later step); until
+// then, all WS traffic (inbound commands and outbound broadcasts) uses this
+// single implicit room.
+const std::string kDefaultRoomId = "default";
+
+} // namespace
+
+GameServer::GameServer(BoardFactory board_factory, long long move_ms_per_cell)
+    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell) {
 }
 
 GameServer::~GameServer() {
@@ -16,20 +26,50 @@ GameServer::~GameServer() {
 }
 
 void GameServer::tick(int milliseconds) {
-    room_.tick(milliseconds);
+    std::lock_guard<std::mutex> lock(mutex_);
+    for (auto& [room_id, room] : rooms_) {
+        room->tick(milliseconds);
+    }
 }
 
-void GameServer::apply_command(const std::string& line) {
-    room_.apply_command(line);
+void GameServer::apply_command(const std::string& room_id, const std::string& line) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    // A command is an intentional action that should bring a room into
+    // existence (mirroring the future WS-open-creates-a-room behavior),
+    // unlike snapshot()'s read-only "no such room" semantics below.
+    GameRoom& room = get_or_create_room(room_id);
+    room.apply_command(line);
 }
 
-GameSnapshot GameServer::snapshot() const {
-    return room_.snapshot();
+std::optional<GameSnapshot> GameServer::snapshot(const std::string& room_id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    // A read-only query never fabricates a room, unlike apply_command above.
+    auto it = rooms_.find(room_id);
+    if (it == rooms_.end()) {
+        return std::nullopt;
+    }
+    return it->second->snapshot();
+}
+
+GameRoom& GameServer::get_or_create_room(const std::string& room_id) {
+    auto it = rooms_.find(room_id);
+    if (it == rooms_.end()) {
+        it = rooms_.emplace(room_id, std::make_unique<GameRoom>(board_factory_(), move_ms_per_cell_)).first;
+    }
+    return *it->second;
 }
 
 void GameServer::start(uint16_t port) {
     if (running_.exchange(true)) {
         return;
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        // Bootstraps the single implicit room the WS transport talks to (see
+        // kDefaultRoomId), so broadcast has something to send from the very
+        // first tick, without waiting for a client to send a first command.
+        get_or_create_room(kDefaultRoomId);
     }
 
     ws_server_.init_asio();
@@ -47,7 +87,7 @@ void GameServer::start(uint16_t port) {
     });
     ws_server_.set_message_handler([this](websocketpp::connection_hdl, WsServer::message_ptr msg) {
         // apply_command takes its own lock; don't double-lock here.
-        apply_command(msg->get_payload());
+        apply_command(kDefaultRoomId, msg->get_payload());
     });
 
     ws_server_.listen(port);
@@ -118,8 +158,11 @@ void GameServer::run_tick_loop() {
             break;
         }
 
-        nlohmann::json json = snapshot();
-        broadcast(json.dump());
+        std::optional<GameSnapshot> snap = snapshot(kDefaultRoomId);
+        if (snap) {
+            nlohmann::json json = *snap;
+            broadcast(json.dump());
+        }
 
         next_deadline += std::chrono::milliseconds(kTickMs);
         std::this_thread::sleep_until(next_deadline);

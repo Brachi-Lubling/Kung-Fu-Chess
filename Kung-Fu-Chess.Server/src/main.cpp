@@ -1,6 +1,5 @@
 #include "Constants.h"
 #include "GameServer.h"
-#include "Parser.h"
 
 #include <atomic>
 #include <chrono>
@@ -26,7 +25,7 @@ BOOL WINAPI console_ctrl_handler(DWORD /*ctrl_type*/) {
 int main() {
     SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
 
-    GameServer server(Parser::standard_starting_board());
+    GameServer server;
     server.start(constants::kServerPort);
     std::cout << "Listening on port " << server.port() << "...\n";
 

@@ -2,10 +2,14 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
+#include <unordered_map>
 
 // websocketpp's handshake helpers (md5/sha1/frame) trip MSVC's C4267 under
 // our warning level; not our code to fix, so silence it just for the vendor
@@ -19,29 +23,38 @@
 #include "GameEngine.h"
 #include "GameRoom.h"
 #include "GameSnapshot.h"
+#include "Parser.h"
 
-// Sole gateway to GameRoom, now with a real WebSocket transport: accepts
-// connections, broadcasts a JSON snapshot after every tick, and forwards each
-// inbound text message straight to apply_command (same malformed-input policy
-// as ClientCommand::apply). tick/apply_command/snapshot delegate straight to
-// room_, which does its own locking; mutex_ here only guards connections_
-// (the WebSocket transport-level state), so the tick thread, the io thread,
-// and a caller thread can safely share one GameServer.
+// Router over N independent GameRooms, one per room_id, plus a real
+// WebSocket transport: accepts connections, broadcasts a JSON snapshot after
+// every tick, and forwards each inbound text message to apply_command (same
+// malformed-input policy as ClientCommand::apply). WS connections aren't yet
+// routed to a specific room (that's a later step); until then, the WS
+// transport talks to a single implicit default room. mutex_ guards rooms_
+// as well as connections_ (the WebSocket transport-level state), so the tick
+// thread, the io thread, and a caller thread can safely share one GameServer.
 class GameServer {
 public:
     static constexpr int kTickMs = 16;
 
-    explicit GameServer(Board board, long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell);
+    using BoardFactory = std::function<Board()>;
+
+    explicit GameServer(BoardFactory board_factory = &Parser::standard_starting_board,
+                         long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell);
     ~GameServer();
 
-    // Advances the game clock; the only way time moves forward.
+    // Advances the game clock for every room; the only way time moves forward.
     void tick(int milliseconds);
 
-    // Applies a click/jump line via ClientCommand; malformed or non-click/jump
-    // lines (e.g. "wait") are silently ignored, same policy as ClientCommand.
-    void apply_command(const std::string& line);
+    // Applies a click/jump line via ClientCommand to the room room_id, creating
+    // it (via board_factory_) if it doesn't exist yet. Malformed or
+    // non-click/jump lines (e.g. "wait") are silently ignored, same policy as
+    // ClientCommand::apply.
+    void apply_command(const std::string& room_id, const std::string& line);
 
-    GameSnapshot snapshot() const;
+    // Returns room_id's snapshot, or std::nullopt if no such room exists.
+    // Unlike apply_command, this never creates a room.
+    std::optional<GameSnapshot> snapshot(const std::string& room_id) const;
 
     // Starts listening on port (0 = let the OS pick a free port) and spawns
     // the tick thread and the io thread. No-op if already running. Calling
@@ -61,9 +74,16 @@ private:
     void run_tick_loop();
     void broadcast(const std::string& payload);
 
+    // Looks up room_id in rooms_, creating it via board_factory_ if absent.
+    // Caller must already hold mutex_.
+    GameRoom& get_or_create_room(const std::string& room_id);
+
     using WsServer = websocketpp::server<websocketpp::config::asio>;
 
-    GameRoom room_;
+    BoardFactory board_factory_;
+    long long move_ms_per_cell_;
+
+    std::unordered_map<std::string, std::unique_ptr<GameRoom>> rooms_;
     mutable std::mutex mutex_;
     std::thread tick_thread_;
     std::thread io_thread_;

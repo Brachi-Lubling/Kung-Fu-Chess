@@ -24,6 +24,13 @@
 
 namespace {
 
+// GameServer doesn't yet route WS connections to a caller-chosen room (that's
+// a later step); inbound WS commands and the tick-loop broadcast both go
+// through a single implicit room inside GameServer whose id isn't part of
+// the public API. This literal must match GameServer.cpp's own internal
+// default-room id for these WS-driven assertions to observe the right room.
+const std::string kWsDefaultRoomId = "default";
+
 Board make_board() {
     return Parser::parse_board({
         "bR bN .",
@@ -136,7 +143,7 @@ private:
 TEST_SUITE("GameServer::broadcast") {
 
 TEST_CASE("a connected client receives a JSON broadcast after start") {
-    GameServer server(make_board());
+    GameServer server(make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -152,7 +159,7 @@ TEST_CASE("a connected client receives a JSON broadcast after start") {
 }
 
 TEST_CASE("two independently connected clients both receive the same broadcast content") {
-    GameServer server(make_board());
+    GameServer server(make_board);
     server.start(0);
 
     TestClient client_a(server.port());
@@ -168,7 +175,7 @@ TEST_CASE("two independently connected clients both receive the same broadcast c
 }
 
 TEST_CASE("a client that disconnects mid-session is dropped without affecting the other client's future broadcasts") {
-    GameServer server(make_board());
+    GameServer server(make_board);
     server.start(0);
 
     TestClient client_a(server.port());
@@ -191,7 +198,7 @@ TEST_CASE("a client that disconnects mid-session is dropped without affecting th
 TEST_SUITE("GameServer::message_handler") {
 
 TEST_CASE("a valid command line sent from a connected client is applied to the server") {
-    GameServer server(make_board());
+    GameServer server(make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -199,14 +206,17 @@ TEST_CASE("a valid command line sent from a connected client is applied to the s
 
     client.send("click 0 0"); // (0,0) = bR
 
-    REQUIRE(wait_until(kWaitTimeout, [&server] { return server.snapshot().selected == Position{ 0, 0 }; }));
+    REQUIRE(wait_until(kWaitTimeout, [&server] {
+        std::optional<GameSnapshot> snap = server.snapshot(kWsDefaultRoomId);
+        return snap.has_value() && snap->selected == Position{ 0, 0 };
+    }));
 
     client.close();
     server.stop();
 }
 
 TEST_CASE("a malformed command line sent from a connected client does not crash the server or change its snapshot") {
-    GameServer server(make_board());
+    GameServer server(make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -217,7 +227,7 @@ TEST_CASE("a malformed command line sent from a connected client does not crash 
     // Wait for further broadcasts to prove the tick loop (and so the server)
     // is still alive after processing the malformed line.
     REQUIRE(client.wait_for_messages(3, kWaitTimeout));
-    CHECK(server.snapshot().selected == std::nullopt);
+    CHECK(server.snapshot(kWsDefaultRoomId)->selected == std::nullopt);
 
     client.close();
     server.stop();
