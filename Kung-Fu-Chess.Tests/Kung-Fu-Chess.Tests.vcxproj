@@ -77,12 +77,12 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;$(SolutionDir)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -94,12 +94,12 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;$(SolutionDir)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -109,12 +109,12 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;$(SolutionDir)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -126,12 +126,12 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;ASIO_STANDALONE;_WEBSOCKETPP_CPP11_STL_;_WIN32_WINNT=0x0601;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\Kung-Fu-Chess\include;$(ProjectDir)..\Kung-Fu-Chess.UI\include;$(SolutionDir)third_party\asio\include;$(SolutionDir)third_party\websocketpp;$(SolutionDir)third_party\json;$(SolutionDir)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Ws2_32.lib;Mswsock.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -177,6 +177,8 @@
     <ClCompile Include="src\GameServer\GameServerBroadcastTests.cpp" />
     <ClCompile Include="src\GameRoom\GameRoomTests.cpp" />
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp" />
+    <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp" />
+    <ClCompile Include="src\AccountStore\AccountStoreTests.cpp" />
     <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -225,6 +227,25 @@
     <ClCompile Include="..\Kung-Fu-Chess.UI\src\WebSocketGameGateway.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptAlgorithmHandle.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptHashHandle.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\PasswordHasher.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AccountStore.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="$(SolutionDir)third_party\sqlite\sqlite3.c">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+      <!-- Skip sqlite3's optional use of the deprecated GetVersionEx Win32 API
+           (guarded by this exact macro upstream); avoids MSVC's /sdl-promoted
+           C4996 without touching sqlite3.c or suppressing warnings project-wide. -->
+      <PreprocessorDefinitions>SQLITE_WIN32_GETVERSIONEX=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\ThirdParty\doctest.h" />
@@ -249,6 +270,10 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\GameGateway.h" />
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\WebSocketGameGateway.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptAlgorithmHandle.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptHashHandle.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\PasswordHasher.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\AccountStore.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

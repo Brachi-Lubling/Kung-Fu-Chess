@@ -46,6 +46,12 @@
     <Filter Include="RoomIdUtils">
       <UniqueIdentifier>{1e2dcb1e-0606-4005-9e05-e5f5f6071820}</UniqueIdentifier>
     </Filter>
+    <Filter Include="PasswordHasher">
+      <UniqueIdentifier>{2f3edc2f-1717-4116-af16-f606071829a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="AccountStore">
+      <UniqueIdentifier>{3048ed30-2828-4227-b027-071829304ab2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource Files">
       <UniqueIdentifier>{67da6ab6-f800-4c08-8b7a-83bb121aad02}</UniqueIdentifier>
     </Filter>
@@ -196,6 +202,27 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp">
+      <Filter>PasswordHasher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\AccountStore\AccountStoreTests.cpp">
+      <Filter>AccountStore</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptAlgorithmHandle.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptHashHandle.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\PasswordHasher.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\AccountStore.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="$(SolutionDir)third_party\sqlite\sqlite3.c">
+      <Filter>Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\ThirdParty\doctest.h">
@@ -244,6 +271,18 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\WebSocketGameGateway.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptAlgorithmHandle.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptHashHandle.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\PasswordHasher.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\AccountStore.h">
       <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>

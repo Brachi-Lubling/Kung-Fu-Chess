@@ -1,0 +1,94 @@
+#include "ThirdParty/doctest.h"
+
+#include "AccountStore.h"
+
+#include <atomic>
+#include <filesystem>
+
+#include "Constants.h"
+
+namespace {
+
+// A fresh, not-yet-existing path under the system temp directory, unique per call (via
+// a per-process counter) so concurrent test runs never collide.
+std::filesystem::path unique_temp_db_path() {
+    static std::atomic<int> counter{ 0 };
+    return std::filesystem::temp_directory_path() /
+           ("kfc_account_store_test_" + std::to_string(counter++) + ".sqlite3");
+}
+
+} // namespace
+
+TEST_SUITE("AccountStore") {
+
+TEST_CASE("creating an account with a fresh username succeeds") {
+    AccountStore store(":memory:");
+    CHECK(store.create_account("brachi", "pw1").has_value());
+}
+
+TEST_CASE("creating an account with an already-used username fails, original untouched") {
+    AccountStore store(":memory:");
+    REQUIRE(store.create_account("brachi", "pw1").has_value());
+
+    CHECK_FALSE(store.create_account("brachi", "pw2").has_value());
+    CHECK(store.authenticate("brachi", "pw1").has_value());
+}
+
+TEST_CASE("correct username and password authenticates as the created account") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    CHECK(store.authenticate("brachi", "secret") == created_id);
+}
+
+TEST_CASE("correct username with wrong password fails to authenticate") {
+    AccountStore store(":memory:");
+    REQUIRE(store.create_account("brachi", "secret").has_value());
+
+    CHECK_FALSE(store.authenticate("brachi", "wrong").has_value());
+}
+
+TEST_CASE("a username that was never created fails to authenticate") {
+    AccountStore store(":memory:");
+    CHECK_FALSE(store.authenticate("ghost", "anything").has_value());
+}
+
+TEST_CASE("a freshly created account starts at the standard starting rating") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    CHECK(store.rating(*created_id) == constants::kStartingRating);
+}
+
+TEST_CASE("data survives across separate AccountStore instances on the same DB file") {
+    const std::filesystem::path db_path = unique_temp_db_path();
+
+    {
+        AccountStore store(db_path.string());
+        REQUIRE(store.create_account("brachi", "secret").has_value());
+    }
+    {
+        AccountStore store(db_path.string());
+        CHECK(store.authenticate("brachi", "secret").has_value());
+    }
+
+    std::filesystem::remove(db_path);
+}
+
+TEST_CASE("pointing at a brand-new, nonexistent DB file path bootstraps an empty schema instead of throwing") {
+    const std::filesystem::path db_path = unique_temp_db_path();
+    REQUIRE_FALSE(std::filesystem::exists(db_path));
+
+    CHECK_NOTHROW(AccountStore(db_path.string()));
+
+    {
+        AccountStore store(db_path.string());
+        CHECK_FALSE(store.authenticate("anyone", "x").has_value());
+    }
+
+    std::filesystem::remove(db_path);
+}
+
+}

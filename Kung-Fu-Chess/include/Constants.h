@@ -12,4 +12,5 @@ namespace constants {
     inline constexpr long long kJumpDurationMs = 1000;
     inline constexpr uint16_t kServerPort = 9002;
     inline const std::string kDefaultRoomId = "lobby";
+    inline constexpr int kStartingRating = 1200;
 }
