@@ -46,6 +46,15 @@ inline constexpr double kLoginFontSize = 0.6;
 inline constexpr int kLoginFieldTextPaddingX = 10;
 inline constexpr int kLoginErrorY = 500;
 
+// ---- Lobby screen (choice / searching / watch-entry) ----
+// Same 1084x824 canvas as the login screen, in a distinct vertical band (600+) so the
+// two screens' rects never overlap.
+inline const cv::Rect kLobbyPlayButtonRect(392, 600, 140, 40);
+inline const cv::Rect kLobbyWatchButtonRect(552, 600, 140, 40);
+inline const cv::Rect kWatchRoomCodeBoxRect(392, 660, 300, 40);
+inline const cv::Rect kWatchJoinButtonRect(392, 720, 140, 40);
+inline const cv::Rect kWatchBackButtonRect(552, 720, 140, 40);
+
 // ---- Colors (BGRA) ----
 inline const cv::Scalar kPanelBackgroundColor(255, 255, 255, 255);
 inline const cv::Scalar kTextColor(0, 0, 0, 255);
