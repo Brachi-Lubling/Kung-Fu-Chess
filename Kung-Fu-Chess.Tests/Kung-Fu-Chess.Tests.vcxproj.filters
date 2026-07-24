@@ -49,6 +49,9 @@
     <Filter Include="AuthReply">
       <UniqueIdentifier>{5260ff52-4a4a-4449-d249-293a415bc3d4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="LobbyReply">
+      <UniqueIdentifier>{6371006c-5b5b-455a-e35a-3a4b526cd4e5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="WebSocketGameGateway">
       <UniqueIdentifier>{fc0bb9ec-e4e4-4fe3-bec3-c3d3d4e5f608}</UniqueIdentifier>
     </Filter>
@@ -229,6 +232,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="src\LobbyReply\LobbyReplyTests.cpp">
+      <Filter>LobbyReply</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp">
       <Filter>WebSocketGameGateway</Filter>
     </ClCompile>
@@ -334,6 +343,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\GameGateway.h">

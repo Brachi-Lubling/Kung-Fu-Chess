@@ -72,6 +72,9 @@
     <ClCompile Include="src\AuthReply.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\LobbyReply.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\AuthCommandProcessor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -159,6 +162,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\AuthReply.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\LobbyReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\AuthCommandProcessor.h">
