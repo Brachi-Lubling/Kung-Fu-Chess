@@ -53,13 +53,13 @@ std::string PasswordHasher::generate_salt() {
 }
 
 std::string PasswordHasher::hash(const std::string& password, const std::string& salt) {
-    AlgorithmHandle algorithm(BCRYPT_SHA256_ALGORITHM);
+    BCryptAlgorithmHandle algorithm(BCRYPT_SHA256_ALGORITHM);
 
     const DWORD object_length = get_dword_property(algorithm.get(), BCRYPT_OBJECT_LENGTH);
     const DWORD hash_length = get_dword_property(algorithm.get(), BCRYPT_HASH_LENGTH);
 
     std::vector<UCHAR> hash_object(object_length);
-    HashHandle hash_handle(algorithm.get(), hash_object);
+    BCryptHashHandle hash_handle(algorithm.get(), hash_object);
 
     const std::string salted = salt + password;
     NTSTATUS status = BCryptHashData(hash_handle.get(), reinterpret_cast<PUCHAR>(const_cast<char*>(salted.data())),
