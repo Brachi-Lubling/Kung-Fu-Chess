@@ -152,6 +152,7 @@
     <ClCompile Include="src\ClientCommand.cpp" />
     <ClCompile Include="src\GameServer.cpp" />
     <ClCompile Include="src\GameRoom.cpp" />
+    <ClCompile Include="src\MatchmakingQueue.cpp" />
     <ClCompile Include="src\Command.cpp" />
     <ClCompile Include="src\AuthCommand.cpp" />
     <ClCompile Include="src\AuthReply.cpp" />
@@ -186,6 +187,7 @@
     <ClInclude Include="include\ClientCommand.h" />
     <ClInclude Include="include\GameServer.h" />
     <ClInclude Include="include\GameRoom.h" />
+    <ClInclude Include="include\MatchmakingQueue.h" />
     <ClInclude Include="include\Command.h" />
     <ClInclude Include="include\AuthCommand.h" />
     <ClInclude Include="include\AuthReply.h" />

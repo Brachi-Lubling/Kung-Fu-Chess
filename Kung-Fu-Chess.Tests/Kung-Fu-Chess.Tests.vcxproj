@@ -179,6 +179,7 @@
     <ClCompile Include="src\GameServer\GameServerLifecycleTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerBroadcastTests.cpp" />
     <ClCompile Include="src\GameRoom\GameRoomTests.cpp" />
+    <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp" />
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp" />
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp" />
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp" />
@@ -226,6 +227,9 @@
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\GameRoom.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\MatchmakingQueue.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
@@ -284,6 +288,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\MatchmakingQueue.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h" />
