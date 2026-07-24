@@ -111,6 +111,13 @@ private:
         std::optional<int> account_id;
     };
 
+    using ConnectionMap = std::map<websocketpp::connection_hdl, ConnectionInfo, std::owner_less<websocketpp::connection_hdl>>;
+
+    // Returns an iterator to the open connection whose ConnectionInfo::account_id is
+    // account_id, or connection_info_.end() if none is currently open. Caller must
+    // already hold mutex_.
+    ConnectionMap::iterator find_connection_by_account(int account_id);
+
     // Applies a "play" LobbyCommand for hdl (info is its own, not-yet-room-assigned
     // ConnectionInfo): enqueues its account into matchmaking_, and either pairs it with
     // the previously-waiting connection (assigning both a room and a color, and
@@ -144,7 +151,7 @@ private:
     WsServer ws_server_;
     // Each open connection's state (see ConnectionInfo above), keyed by
     // handle. Every connection is tracked here from the moment it opens.
-    std::map<websocketpp::connection_hdl, ConnectionInfo, std::owner_less<websocketpp::connection_hdl>> connection_info_;
+    ConnectionMap connection_info_;
     uint16_t port_{ 0 };
     bool started_{ false };
 };
