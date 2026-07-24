@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "LobbyCommand.h"
+#include "lobby/LobbyCommand.h"
 
 TEST_SUITE("LobbyCommand") {
 

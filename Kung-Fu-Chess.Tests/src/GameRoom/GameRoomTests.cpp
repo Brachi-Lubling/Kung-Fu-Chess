@@ -3,10 +3,10 @@
 #include <optional>
 
 #include "Constants.h"
-#include "GameEngine.h"
-#include "GameRoom.h"
-#include "Parser.h"
-#include "Position.h"
+#include "engine/GameEngine.h"
+#include "server/GameRoom.h"
+#include "protocol/Parser.h"
+#include "board/Position.h"
 
 namespace {
 

@@ -18,14 +18,14 @@
 #include <websocketpp/config/asio_no_tls_client.hpp>
 #pragma warning(pop)
 
-#include "AuthCommand.h"
-#include "AuthReply.h"
+#include "auth/AuthCommand.h"
+#include "auth/AuthReply.h"
 #include "Constants.h"
-#include "GameServer.h"
-#include "LobbyCommand.h"
-#include "LobbyReply.h"
-#include "Parser.h"
-#include "Position.h"
+#include "server/GameServer.h"
+#include "lobby/LobbyCommand.h"
+#include "lobby/LobbyReply.h"
+#include "protocol/Parser.h"
+#include "board/Position.h"
 
 namespace {
 

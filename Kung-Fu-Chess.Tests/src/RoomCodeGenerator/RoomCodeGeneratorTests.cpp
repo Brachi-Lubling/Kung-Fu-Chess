@@ -3,7 +3,7 @@
 #include <set>
 #include <string>
 
-#include "RoomCodeGenerator.h"
+#include "lobby/RoomCodeGenerator.h"
 
 namespace {
 

@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "GameSnapshotJson.h"
+#include "protocol/GameSnapshotJson.h"
 
 using nlohmann::json;
 

@@ -17,162 +17,162 @@
     <ClCompile Include="src\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\board\Board.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Parser.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Parser.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\TokenUtils.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameEngine.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\engine\GameEngine.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Piece.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Piece.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\King.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\King.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Queen.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Queen.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Rook.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Rook.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Bishop.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Bishop.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Knight.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Knight.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Pawn.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Pawn.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\PieceFactory.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\PieceFactory.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RuleEngine.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\board\RuleEngine.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RealTimeArbiter.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\engine\RealTimeArbiter.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\engine\Controller.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameSnapshotJson.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\GameSnapshotJson.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\ClientCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\ClientCommand.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameServer.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\server\GameServer.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameRoom.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\server\GameRoom.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RoomCodeGenerator.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\RoomCodeGenerator.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\MatchmakingQueue.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\MatchmakingQueue.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCommand.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyReply.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Board.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Board.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Constants.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Types.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Types.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Parser.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Parser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\TokenUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameEngine.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameSnapshot.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Piece.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Piece.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\King.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\King.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Queen.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Queen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Rook.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Rook.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Bishop.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Bishop.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Knight.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Knight.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Pawn.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Pawn.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\PieceFactory.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\PieceFactory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\RuleEngine.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\RuleEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\RealTimeArbiter.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\RealTimeArbiter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Position.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Position.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Controller.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\Controller.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshotJson.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\GameSnapshotJson.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\ClientCommand.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\server\GameServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\server\GameRoom.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\RoomCodeGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\MatchmakingQueue.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyCommand.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCommand.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

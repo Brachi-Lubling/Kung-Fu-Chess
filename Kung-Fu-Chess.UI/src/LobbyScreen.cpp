@@ -1,6 +1,6 @@
 #include "LobbyScreen.h"
 
-#include "LobbyCommand.h"
+#include "lobby/LobbyCommand.h"
 #include "UIConstants.h"
 #include "WebSocketGameGateway.h"
 

@@ -16,15 +16,15 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
-#include "AuthCommand.h"
-#include "AuthReply.h"
-#include "Command.h"
-#include "GameServer.h"
-#include "GameSnapshotJson.h"
-#include "LobbyCommand.h"
-#include "LobbyReply.h"
-#include "Parser.h"
-#include "Position.h"
+#include "auth/AuthCommand.h"
+#include "auth/AuthReply.h"
+#include "protocol/Command.h"
+#include "server/GameServer.h"
+#include "protocol/GameSnapshotJson.h"
+#include "lobby/LobbyCommand.h"
+#include "lobby/LobbyReply.h"
+#include "protocol/Parser.h"
+#include "board/Position.h"
 #include "WebSocketGameGateway.h"
 
 namespace {

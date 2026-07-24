@@ -1,10 +1,10 @@
 #include "ThirdParty/doctest.h"
 
-#include "AuthCommandProcessor.h"
+#include "auth/AuthCommandProcessor.h"
 
-#include "AccountStore.h"
-#include "AuthCommand.h"
-#include "AuthReply.h"
+#include "auth/AccountStore.h"
+#include "auth/AuthCommand.h"
+#include "auth/AuthReply.h"
 #include "Constants.h"
 
 TEST_SUITE("AuthCommandProcessor::apply") {

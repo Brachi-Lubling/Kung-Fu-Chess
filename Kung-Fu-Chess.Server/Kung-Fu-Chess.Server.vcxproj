@@ -80,97 +80,97 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="..\Kung-Fu-Chess\src\Board.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\board\Board.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Parser.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Parser.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\TokenUtils.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameEngine.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\engine\GameEngine.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Piece.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Piece.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\King.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\King.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Queen.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Queen.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Rook.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Rook.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Bishop.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Bishop.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Knight.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Knight.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Pawn.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Pawn.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\PieceFactory.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\PieceFactory.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RuleEngine.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\board\RuleEngine.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RealTimeArbiter.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\engine\RealTimeArbiter.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Controller.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\engine\Controller.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameSnapshotJson.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\GameSnapshotJson.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\ClientCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\ClientCommand.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameServer.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\server\GameServer.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\GameRoom.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\server\GameRoom.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RoomCodeGenerator.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\RoomCodeGenerator.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\MatchmakingQueue.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\MatchmakingQueue.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthCommand.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCommand.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthReply.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyReply.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommandProcessor.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthCommandProcessor.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptAlgorithmHandle.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\BCryptAlgorithmHandle.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\BCryptHashHandle.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\BCryptHashHandle.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\PasswordHasher.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\PasswordHasher.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\AccountStore.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AccountStore.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="$(ThirdPartyDir)\sqlite\sqlite3.c">
@@ -182,41 +182,41 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Board.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Board.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Constants.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Types.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Parser.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameEngine.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Piece.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\King.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Queen.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Rook.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Bishop.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Knight.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Pawn.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\PieceFactory.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\RuleEngine.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\RealTimeArbiter.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Position.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Controller.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshotJson.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\ClientCommand.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\MatchmakingQueue.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyCommand.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommandProcessor.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptAlgorithmHandle.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\BCryptHashHandle.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\PasswordHasher.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\AccountStore.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Types.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Parser.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\TokenUtils.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameEngine.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameSnapshot.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Piece.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\King.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Queen.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Rook.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Bishop.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Knight.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Pawn.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\PieceFactory.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\RuleEngine.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\RealTimeArbiter.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Position.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\Controller.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\GameSnapshotJson.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\ClientCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\server\GameServer.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\server\GameRoom.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\RoomCodeGenerator.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthReply.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyReply.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommandProcessor.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\BCryptAlgorithmHandle.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\BCryptHashHandle.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\PasswordHasher.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AccountStore.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

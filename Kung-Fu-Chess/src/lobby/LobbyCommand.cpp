@@ -1,0 +1,68 @@
+#include "lobby/LobbyCommand.h"
+
+#include <algorithm>
+#include <cctype>
+
+#include "protocol/TokenUtils.h"
+
+namespace {
+
+std::string to_upper(const std::string& text) {
+    std::string result = text;
+    std::transform(result.begin(), result.end(), result.begin(),
+                    [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return result;
+}
+
+} // namespace
+
+LobbyCommand::LobbyCommand(Kind kind, std::optional<std::string> room_code)
+    : kind_(kind), room_code_(std::move(room_code)) {
+}
+
+LobbyCommand LobbyCommand::play() {
+    return LobbyCommand(Kind::play, std::nullopt);
+}
+
+LobbyCommand LobbyCommand::watch(const std::string& room_code) {
+    return LobbyCommand(Kind::watch, to_upper(room_code));
+}
+
+std::string LobbyCommand::to_line() const {
+    switch (kind_) {
+        case Kind::play:
+            return "play";
+        case Kind::watch:
+            return "watch " + *room_code_;
+    }
+    return "play"; // unreachable; silences a missing-return warning
+}
+
+std::optional<LobbyCommand> LobbyCommand::from_line(const std::string& line) {
+    std::vector<std::string> tokens = TokenUtils::tokenize(line);
+    if (tokens.empty()) {
+        return std::nullopt;
+    }
+
+    if (tokens[0] == "play" && tokens.size() == 1) {
+        return LobbyCommand::play();
+    }
+
+    if (tokens[0] == "watch" && tokens.size() == 2) {
+        return LobbyCommand::watch(tokens[1]);
+    }
+
+    return std::nullopt;
+}
+
+LobbyCommand::Kind LobbyCommand::kind() const {
+    return kind_;
+}
+
+std::optional<std::string> LobbyCommand::room_code() const {
+    return room_code_;
+}
+
+bool LobbyCommand::operator==(const LobbyCommand& other) const {
+    return kind_ == other.kind_ && room_code_ == other.room_code_;
+}

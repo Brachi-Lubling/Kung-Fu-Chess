@@ -3,7 +3,7 @@
 #include <optional>
 #include <string>
 
-#include "Position.h"
+#include "board/Position.h"
 
 // Adapter: converts pixel coordinates into logical board cells; knows
 // nothing about chess, pieces, or selection state.

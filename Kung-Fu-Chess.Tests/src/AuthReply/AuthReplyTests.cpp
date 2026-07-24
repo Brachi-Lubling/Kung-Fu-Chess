@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "AuthReply.h"
+#include "auth/AuthReply.h"
 
 TEST_SUITE("AuthReply") {
 

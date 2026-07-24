@@ -1,7 +1,7 @@
 #include "ThirdParty/doctest.h"
 
-#include "Board.h"
-#include "Parser.h"
+#include "board/Board.h"
+#include "protocol/Parser.h"
 
 TEST_SUITE("Parser::parse_board") {
 

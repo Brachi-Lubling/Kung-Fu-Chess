@@ -1,8 +1,8 @@
 #pragma once
 
-#include "GameSnapshot.h"
+#include "engine/GameSnapshot.h"
 #include "GraphicsComponent.h"
-#include "Types.h"
+#include "board/Types.h"
 
 #include <string>
 #include <unordered_map>

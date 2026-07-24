@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "AccountStore.h"
+#include "auth/AccountStore.h"
 
 #include <atomic>
 #include <filesystem>

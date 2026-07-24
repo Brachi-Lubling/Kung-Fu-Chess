@@ -1,7 +1,7 @@
 #include "ThirdParty/doctest.h"
 
-#include "GameEngine.h"
-#include "Parser.h"
+#include "engine/GameEngine.h"
+#include "protocol/Parser.h"
 
 namespace {
 

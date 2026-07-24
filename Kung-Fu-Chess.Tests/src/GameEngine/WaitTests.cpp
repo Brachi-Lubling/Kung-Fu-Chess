@@ -2,8 +2,8 @@
 
 #include <sstream>
 
-#include "GameEngine.h"
-#include "Parser.h"
+#include "engine/GameEngine.h"
+#include "protocol/Parser.h"
 
 TEST_SUITE("GameEngine::wait") {
 

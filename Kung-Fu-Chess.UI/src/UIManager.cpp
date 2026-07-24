@@ -2,7 +2,7 @@
 
 #include "BoardMapper.h"
 #include "Constants.h"
-#include "TokenUtils.h"
+#include "protocol/TokenUtils.h"
 #include "UIConstants.h"
 
 namespace {

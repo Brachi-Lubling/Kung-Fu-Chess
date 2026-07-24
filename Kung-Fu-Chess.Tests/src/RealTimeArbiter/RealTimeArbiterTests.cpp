@@ -1,8 +1,8 @@
 #include "ThirdParty/doctest.h"
 
 #include "Constants.h"
-#include "Parser.h"
-#include "RealTimeArbiter.h"
+#include "protocol/Parser.h"
+#include "engine/RealTimeArbiter.h"
 
 TEST_SUITE("RealTimeArbiter::advance") {
 

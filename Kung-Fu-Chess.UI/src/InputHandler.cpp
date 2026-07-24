@@ -1,7 +1,7 @@
 #include "InputHandler.h"
 
 #include "BoardMapper.h"
-#include "Command.h"
+#include "protocol/Command.h"
 #include "UIConstants.h"
 
 #include <opencv2/opencv.hpp>

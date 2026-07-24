@@ -4,10 +4,10 @@
 #include <string>
 
 #include "Constants.h"
-#include "GameEngine.h"
-#include "GameServer.h"
-#include "Parser.h"
-#include "Position.h"
+#include "engine/GameEngine.h"
+#include "server/GameServer.h"
+#include "protocol/Parser.h"
+#include "board/Position.h"
 
 namespace {
 

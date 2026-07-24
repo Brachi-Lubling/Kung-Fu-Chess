@@ -2,10 +2,10 @@
 
 #include <nlohmann/json.hpp>
 
-#include "AuthCommand.h"
-#include "Command.h"
-#include "GameSnapshotJson.h"
-#include "LobbyCommand.h"
+#include "auth/AuthCommand.h"
+#include "protocol/Command.h"
+#include "protocol/GameSnapshotJson.h"
+#include "lobby/LobbyCommand.h"
 
 WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port, const std::string& path) {
     client_.init_asio();

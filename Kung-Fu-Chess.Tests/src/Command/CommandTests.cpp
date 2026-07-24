@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "Command.h"
+#include "protocol/Command.h"
 
 TEST_SUITE("Command") {
 

@@ -1,5 +1,5 @@
 #include "Constants.h"
-#include "GameServer.h"
+#include "server/GameServer.h"
 
 #include <atomic>
 #include <chrono>
