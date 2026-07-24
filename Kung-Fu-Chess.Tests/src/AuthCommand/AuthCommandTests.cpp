@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "AuthCommand.h"
+#include "auth/AuthCommand.h"
 
 TEST_SUITE("AuthCommand") {
 

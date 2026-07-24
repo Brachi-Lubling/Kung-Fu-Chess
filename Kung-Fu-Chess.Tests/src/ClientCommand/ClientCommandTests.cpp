@@ -3,10 +3,10 @@
 #include <sstream>
 #include <string>
 
-#include "ClientCommand.h"
-#include "Controller.h"
-#include "GameEngine.h"
-#include "Parser.h"
+#include "protocol/ClientCommand.h"
+#include "engine/Controller.h"
+#include "engine/GameEngine.h"
+#include "protocol/Parser.h"
 
 namespace {
 

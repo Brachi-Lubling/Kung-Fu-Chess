@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "Types.h"
+#include "board/Types.h"
 
 TEST_SUITE("Cell::is_on_cooldown") {
 

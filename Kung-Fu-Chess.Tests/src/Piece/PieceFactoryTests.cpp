@@ -1,13 +1,13 @@
 #include "ThirdParty/doctest.h"
 
-#include "Bishop.h"
-#include "Board.h"
-#include "King.h"
-#include "Knight.h"
-#include "Pawn.h"
-#include "PieceFactory.h"
-#include "Queen.h"
-#include "Rook.h"
+#include "pieces/Bishop.h"
+#include "board/Board.h"
+#include "pieces/King.h"
+#include "pieces/Knight.h"
+#include "pieces/Pawn.h"
+#include "pieces/PieceFactory.h"
+#include "pieces/Queen.h"
+#include "pieces/Rook.h"
 
 TEST_SUITE("PieceFactory::get_piece") {
 

@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-#include "Board.h"
-#include "Parser.h"
+#include "board/Board.h"
+#include "protocol/Parser.h"
 
 namespace {
 

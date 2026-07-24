@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
@@ -15,97 +15,97 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\Board.cpp">
+    <ClCompile Include="src\board\Board.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\GameEngine.cpp">
+    <ClCompile Include="src\engine\GameEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Parser.cpp">
+    <ClCompile Include="src\protocol\Parser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\TokenUtils.cpp">
+    <ClCompile Include="src\protocol\TokenUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\RoomCodeGenerator.cpp">
+    <ClCompile Include="src\lobby\RoomCodeGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Piece.cpp">
+    <ClCompile Include="src\pieces\Piece.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\King.cpp">
+    <ClCompile Include="src\pieces\King.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Queen.cpp">
+    <ClCompile Include="src\pieces\Queen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Rook.cpp">
+    <ClCompile Include="src\pieces\Rook.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Bishop.cpp">
+    <ClCompile Include="src\pieces\Bishop.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Knight.cpp">
+    <ClCompile Include="src\pieces\Knight.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Pawn.cpp">
+    <ClCompile Include="src\pieces\Pawn.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\PieceFactory.cpp">
+    <ClCompile Include="src\pieces\PieceFactory.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Controller.cpp">
+    <ClCompile Include="src\engine\Controller.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\RealTimeArbiter.cpp">
+    <ClCompile Include="src\engine\RealTimeArbiter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\RuleEngine.cpp">
+    <ClCompile Include="src\board\RuleEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\GameSnapshotJson.cpp">
+    <ClCompile Include="src\protocol\GameSnapshotJson.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\ClientCommand.cpp">
+    <ClCompile Include="src\protocol\ClientCommand.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\GameServer.cpp">
+    <ClCompile Include="src\server\GameServer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\GameRoom.cpp">
+    <ClCompile Include="src\server\GameRoom.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\MatchmakingQueue.cpp">
+    <ClCompile Include="src\lobby\MatchmakingQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Command.cpp">
+    <ClCompile Include="src\protocol\Command.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\AuthCommand.cpp">
+    <ClCompile Include="src\auth\AuthCommand.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\LobbyCommand.cpp">
+    <ClCompile Include="src\lobby\LobbyCommand.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\AuthReply.cpp">
+    <ClCompile Include="src\auth\AuthReply.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\LobbyReply.cpp">
+    <ClCompile Include="src\lobby\LobbyReply.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\AuthCommandProcessor.cpp">
+    <ClCompile Include="src\auth\AuthCommandProcessor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\BCryptAlgorithmHandle.cpp">
+    <ClCompile Include="src\auth\BCryptAlgorithmHandle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\BCryptHashHandle.cpp">
+    <ClCompile Include="src\auth\BCryptHashHandle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\PasswordHasher.cpp">
+    <ClCompile Include="src\auth\PasswordHasher.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\AccountStore.cpp">
+    <ClCompile Include="src\auth\AccountStore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="$(ThirdPartyDir)\sqlite\sqlite3.c">
@@ -113,109 +113,109 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\Board.h">
+    <ClInclude Include="include\board\Board.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\GameEngine.h">
+    <ClInclude Include="include\engine\GameEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\GameSnapshot.h">
+    <ClInclude Include="include\engine\GameSnapshot.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Parser.h">
+    <ClInclude Include="include\protocol\Parser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\TokenUtils.h">
+    <ClInclude Include="include\protocol\TokenUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\RoomCodeGenerator.h">
+    <ClInclude Include="include\lobby\RoomCodeGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Piece.h">
+    <ClInclude Include="include\pieces\Piece.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\King.h">
+    <ClInclude Include="include\pieces\King.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Queen.h">
+    <ClInclude Include="include\pieces\Queen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Rook.h">
+    <ClInclude Include="include\pieces\Rook.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Bishop.h">
+    <ClInclude Include="include\pieces\Bishop.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Knight.h">
+    <ClInclude Include="include\pieces\Knight.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Pawn.h">
+    <ClInclude Include="include\pieces\Pawn.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\PieceFactory.h">
+    <ClInclude Include="include\pieces\PieceFactory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Types.h">
+    <ClInclude Include="include\board\Types.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\Constants.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Controller.h">
+    <ClInclude Include="include\engine\Controller.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Position.h">
+    <ClInclude Include="include\board\Position.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\RealTimeArbiter.h">
+    <ClInclude Include="include\engine\RealTimeArbiter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\RuleEngine.h">
+    <ClInclude Include="include\board\RuleEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\GameSnapshotJson.h">
+    <ClInclude Include="include\protocol\GameSnapshotJson.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\ClientCommand.h">
+    <ClInclude Include="include\protocol\ClientCommand.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\GameServer.h">
+    <ClInclude Include="include\server\GameServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\GameRoom.h">
+    <ClInclude Include="include\server\GameRoom.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\MatchmakingQueue.h">
+    <ClInclude Include="include\lobby\MatchmakingQueue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Command.h">
+    <ClInclude Include="include\protocol\Command.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\AuthCommand.h">
+    <ClInclude Include="include\auth\AuthCommand.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\LobbyCommand.h">
+    <ClInclude Include="include\lobby\LobbyCommand.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\AuthReply.h">
+    <ClInclude Include="include\auth\AuthReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\LobbyReply.h">
+    <ClInclude Include="include\lobby\LobbyReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\AuthCommandProcessor.h">
+    <ClInclude Include="include\auth\AuthCommandProcessor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\BCryptAlgorithmHandle.h">
+    <ClInclude Include="include\auth\BCryptAlgorithmHandle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\BCryptHashHandle.h">
+    <ClInclude Include="include\auth\BCryptHashHandle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\PasswordHasher.h">
+    <ClInclude Include="include\auth\PasswordHasher.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\AccountStore.h">
+    <ClInclude Include="include\auth\AccountStore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

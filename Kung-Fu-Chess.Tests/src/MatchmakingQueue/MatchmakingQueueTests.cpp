@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "MatchmakingQueue.h"
+#include "lobby/MatchmakingQueue.h"
 
 TEST_SUITE("MatchmakingQueue::enqueue") {
 

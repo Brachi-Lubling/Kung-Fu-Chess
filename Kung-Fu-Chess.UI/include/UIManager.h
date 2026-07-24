@@ -1,10 +1,10 @@
 #pragma once
 
-#include "GameSnapshot.h"
+#include "engine/GameSnapshot.h"
 #include "ImageCache.h"
 #include "Img.h"
 #include "PieceAnimator.h"
-#include "Position.h"
+#include "board/Position.h"
 
 #include <opencv2/opencv.hpp>
 #include <cstddef>

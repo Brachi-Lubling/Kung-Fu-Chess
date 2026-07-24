@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "TokenUtils.h"
+#include "protocol/TokenUtils.h"
 
 TEST_SUITE("TokenUtils::tokenize") {
 

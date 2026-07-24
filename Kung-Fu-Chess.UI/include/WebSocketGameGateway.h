@@ -1,9 +1,9 @@
 #pragma once
 
-#include "AuthReply.h"
+#include "auth/AuthReply.h"
 #include "GameGateway.h"
-#include "GameSnapshot.h"
-#include "LobbyReply.h"
+#include "engine/GameSnapshot.h"
+#include "lobby/LobbyReply.h"
 
 #include <atomic>
 #include <cstdint>

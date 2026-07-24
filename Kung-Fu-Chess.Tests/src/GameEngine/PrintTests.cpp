@@ -2,9 +2,9 @@
 
 #include <sstream>
 
-#include "Controller.h"
-#include "GameEngine.h"
-#include "Parser.h"
+#include "engine/Controller.h"
+#include "engine/GameEngine.h"
+#include "protocol/Parser.h"
 
 namespace {
 

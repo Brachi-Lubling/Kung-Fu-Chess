@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "PasswordHasher.h"
+#include "auth/PasswordHasher.h"
 
 TEST_SUITE("PasswordHasher") {
 

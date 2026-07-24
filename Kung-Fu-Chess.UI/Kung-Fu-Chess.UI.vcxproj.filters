@@ -54,22 +54,22 @@
     <ClCompile Include="src\WebSocketGameGateway.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\TokenUtils.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthCommand.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthReply.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyCommand.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCommand.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyReply.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -113,31 +113,31 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Constants.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameSnapshot.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Position.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Position.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Types.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\board\Types.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\TokenUtils.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommand.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthReply.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyCommand.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCommand.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyReply.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
   </ItemGroup>

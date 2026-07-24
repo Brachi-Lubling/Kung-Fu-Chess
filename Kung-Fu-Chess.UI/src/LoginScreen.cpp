@@ -1,6 +1,6 @@
 #include "LoginScreen.h"
 
-#include "AuthCommand.h"
+#include "auth/AuthCommand.h"
 #include "UIConstants.h"
 #include "WebSocketGameGateway.h"
 

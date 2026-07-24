@@ -1,10 +1,10 @@
 #include "ThirdParty/doctest.h"
 
-#include "Board.h"
+#include "board/Board.h"
 #include "Constants.h"
-#include "GameEngine.h"
-#include "Parser.h"
-#include "Position.h"
+#include "engine/GameEngine.h"
+#include "protocol/Parser.h"
+#include "board/Position.h"
 
 TEST_SUITE("GameEngine::snapshot") {
 
