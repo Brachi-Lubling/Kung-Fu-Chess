@@ -12,46 +12,12 @@ public:
 
 protected:
     bool legal_if_shape_matches(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const;
-};
 
-class King : public Piece {
-public:
-    bool is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-};
+    static int abs_diff(int a, int b);
 
-class Queen : public Piece {
-public:
-    bool is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-};
-
-class Rook : public Piece {
-public:
-    bool is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-};
-
-class Bishop : public Piece {
-public:
-    bool is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-};
-
-class Knight : public Piece {
-public:
-    bool is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool can_pass_through_units() const override;
-};
-
-class Pawn : public Piece {
-public:
-    bool is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-    bool has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const override;
-};
-
-class PieceFactory {
-public:
-    static const Piece& get_piece(PieceType type);
+    // A straight line means aligned on exactly one axis (dx==0 xor dy==0); a diagonal
+    // line means equal, nonzero displacement on both axes. Shared by Rook/Bishop/Queen,
+    // each of whose has_blockers/is_available_move both need the same shape check.
+    static bool is_straight_line(int dx, int dy);
+    static bool is_diagonal_line(int dx, int dy);
 };

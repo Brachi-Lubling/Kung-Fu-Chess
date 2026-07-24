@@ -7,9 +7,9 @@
 
 #include <bcrypt.h>
 
-namespace {
+#include "Constants.h"
 
-constexpr int kCodeLength = 6;
+namespace {
 
 // Excludes 0/O, 1/I/L to avoid visually-ambiguous codes.
 constexpr char kAlphabet[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -18,7 +18,7 @@ constexpr std::size_t kAlphabetSize = sizeof(kAlphabet) - 1; // exclude the trai
 } // namespace
 
 std::string RoomCodeGenerator::generate() {
-    std::array<UCHAR, kCodeLength> random_bytes{};
+    std::array<UCHAR, constants::kRoomCodeLength> random_bytes{};
 
     const NTSTATUS status = BCryptGenRandom(nullptr, random_bytes.data(), static_cast<ULONG>(random_bytes.size()),
                                               BCRYPT_USE_SYSTEM_PREFERRED_RNG);
@@ -30,7 +30,7 @@ std::string RoomCodeGenerator::generate() {
     // characters (256 % 31 != 0), but that's acceptable for a non-cryptographic,
     // human-typed room code.
     std::string code;
-    code.reserve(kCodeLength);
+    code.reserve(constants::kRoomCodeLength);
     for (const UCHAR byte : random_bytes) {
         code += kAlphabet[byte % kAlphabetSize];
     }

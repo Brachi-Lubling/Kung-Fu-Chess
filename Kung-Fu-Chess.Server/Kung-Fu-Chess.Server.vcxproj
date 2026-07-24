@@ -95,6 +95,27 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Piece.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\King.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Queen.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Rook.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Bishop.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Knight.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Pawn.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\PieceFactory.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\RuleEngine.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -169,6 +190,13 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\GameEngine.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameSnapshot.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Piece.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\King.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\Queen.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\Rook.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\Bishop.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\Knight.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\Pawn.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\PieceFactory.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\RuleEngine.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\RealTimeArbiter.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Position.h" />

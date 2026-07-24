@@ -7,25 +7,44 @@
 // to_json/from_json declared in a header included before the call site, in the type's
 // namespace (global here) - they don't need to live beside the struct definition.
 
+#include <stdexcept>
+#include <string>
+
 #include <nlohmann/json.hpp>
 
 #include "GameSnapshot.h"
 #include "Position.h"
+#include "TokenUtils.h"
 #include "Types.h"
 
-NLOHMANN_JSON_SERIALIZE_ENUM(Color, {
-    { Color::w, "w" },
-    { Color::b, "b" },
-})
+// Color/PieceType JSON encoding goes through TokenUtils - the single source of truth for
+// the wire letters, shared with the text protocol's Parser/LobbyReply - rather than
+// NLOHMANN_JSON_SERIALIZE_ENUM's own independent letter table.
+inline void to_json(nlohmann::json& j, const Color& color) {
+    j = std::string(1, TokenUtils::char_from_color(color));
+}
 
-NLOHMANN_JSON_SERIALIZE_ENUM(PieceType, {
-    { PieceType::K, "K" },
-    { PieceType::Q, "Q" },
-    { PieceType::R, "R" },
-    { PieceType::B, "B" },
-    { PieceType::N, "N" },
-    { PieceType::P, "P" },
-})
+inline void from_json(const nlohmann::json& j, Color& color) {
+    const std::string letter = j.get<std::string>();
+    std::optional<Color> parsed = (letter.size() == 1) ? TokenUtils::color_from_char(letter[0]) : std::nullopt;
+    if (!parsed.has_value()) {
+        throw std::runtime_error("Invalid Color JSON value: " + letter);
+    }
+    color = *parsed;
+}
+
+inline void to_json(nlohmann::json& j, const PieceType& type) {
+    j = std::string(1, TokenUtils::char_from_piece_type(type));
+}
+
+inline void from_json(const nlohmann::json& j, PieceType& type) {
+    const std::string letter = j.get<std::string>();
+    std::optional<PieceType> parsed = (letter.size() == 1) ? TokenUtils::piece_type_from_char(letter[0]) : std::nullopt;
+    if (!parsed.has_value()) {
+        throw std::runtime_error("Invalid PieceType JSON value: " + letter);
+    }
+    type = *parsed;
+}
 
 NLOHMANN_JSON_SERIALIZE_ENUM(PieceState, {
     { PieceState::idle, "idle" },

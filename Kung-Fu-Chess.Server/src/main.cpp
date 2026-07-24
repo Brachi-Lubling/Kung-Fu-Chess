@@ -30,7 +30,7 @@ int main() {
     std::cout << "Listening on port " << server.port() << "...\n";
 
     while (!shutdown_requested) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(constants::kShutdownPollMs));
     }
 
     std::cout << "Shutting down...\n";

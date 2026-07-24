@@ -9,10 +9,9 @@
 
 #include "BCryptAlgorithmHandle.h"
 #include "BCryptHashHandle.h"
+#include "Constants.h"
 
 namespace {
-
-constexpr int kSaltBytes = 16;
 
 std::string to_hex(const std::vector<UCHAR>& bytes) {
     static const char kHexDigits[] = "0123456789abcdef";
@@ -42,7 +41,7 @@ DWORD get_dword_property(BCRYPT_ALG_HANDLE algorithm, LPCWSTR property) {
 } // namespace
 
 std::string PasswordHasher::generate_salt() {
-    std::vector<UCHAR> salt_bytes(kSaltBytes);
+    std::vector<UCHAR> salt_bytes(constants::kPasswordSaltBytes);
 
     const NTSTATUS status = BCryptGenRandom(nullptr, salt_bytes.data(), static_cast<ULONG>(salt_bytes.size()),
                                               BCRYPT_USE_SYSTEM_PREFERRED_RNG);
@@ -54,13 +53,13 @@ std::string PasswordHasher::generate_salt() {
 }
 
 std::string PasswordHasher::hash(const std::string& password, const std::string& salt) {
-    AlgorithmHandle algorithm(BCRYPT_SHA256_ALGORITHM);
+    BCryptAlgorithmHandle algorithm(BCRYPT_SHA256_ALGORITHM);
 
     const DWORD object_length = get_dword_property(algorithm.get(), BCRYPT_OBJECT_LENGTH);
     const DWORD hash_length = get_dword_property(algorithm.get(), BCRYPT_HASH_LENGTH);
 
     std::vector<UCHAR> hash_object(object_length);
-    HashHandle hash_handle(algorithm.get(), hash_object);
+    BCryptHashHandle hash_handle(algorithm.get(), hash_object);
 
     const std::string salted = salt + password;
     NTSTATUS status = BCryptHashData(hash_handle.get(), reinterpret_cast<PUCHAR>(const_cast<char*>(salted.data())),

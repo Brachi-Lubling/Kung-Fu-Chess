@@ -1,18 +1,8 @@
 #include "Parser.h"
 
 #include <sstream>
-#include <unordered_map>
 
 #include "TokenUtils.h"
-
-namespace {
-
-const std::unordered_map<char, PieceType> kPieceTypesByLetter{
-    { 'K', PieceType::K }, { 'Q', PieceType::Q }, { 'R', PieceType::R },
-    { 'B', PieceType::B }, { 'N', PieceType::N }, { 'P', PieceType::P },
-};
-
-} // namespace
 
 // Parses a two-character token, such as "wK", into a Cell.
 Cell Parser::parse_token(const std::string& token) {
@@ -20,19 +10,13 @@ Cell Parser::parse_token(const std::string& token) {
         throw ParseError("UNKNOWN_TOKEN");
     }
 
-    Color color;
-    switch (token[0]) {
-        case 'w': color = Color::w; break;
-        case 'b': color = Color::b; break;
-        default: throw ParseError("UNKNOWN_TOKEN");
-    }
-
-    auto it = kPieceTypesByLetter.find(token[1]);
-    if (it == kPieceTypesByLetter.end()) {
+    std::optional<Color> color = TokenUtils::color_from_char(token[0]);
+    std::optional<PieceType> type = TokenUtils::piece_type_from_char(token[1]);
+    if (!color.has_value() || !type.has_value()) {
         throw ParseError("UNKNOWN_TOKEN");
     }
 
-    return Cell{ color, it->second };
+    return Cell{ *color, *type };
 }
 
 // Parses board text into a Board: blank lines are skipped, and every

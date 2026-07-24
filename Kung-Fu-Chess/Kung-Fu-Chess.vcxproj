@@ -144,6 +144,13 @@
     <ClCompile Include="src\RoomCodeGenerator.cpp" />
     <ClCompile Include="src\GameEngine.cpp" />
     <ClCompile Include="src\Piece.cpp" />
+    <ClCompile Include="src\King.cpp" />
+    <ClCompile Include="src\Queen.cpp" />
+    <ClCompile Include="src\Rook.cpp" />
+    <ClCompile Include="src\Bishop.cpp" />
+    <ClCompile Include="src\Knight.cpp" />
+    <ClCompile Include="src\Pawn.cpp" />
+    <ClCompile Include="src\PieceFactory.cpp" />
     <ClCompile Include="src\RuleEngine.cpp" />
     <ClCompile Include="src\RealTimeArbiter.cpp" />
     <ClCompile Include="src\Controller.cpp" />
@@ -179,6 +186,13 @@
     <ClInclude Include="include\GameEngine.h" />
     <ClInclude Include="include\GameSnapshot.h" />
     <ClInclude Include="include\Piece.h" />
+    <ClInclude Include="include\King.h" />
+    <ClInclude Include="include\Queen.h" />
+    <ClInclude Include="include\Rook.h" />
+    <ClInclude Include="include\Bishop.h" />
+    <ClInclude Include="include\Knight.h" />
+    <ClInclude Include="include\Pawn.h" />
+    <ClInclude Include="include\PieceFactory.h" />
     <ClInclude Include="include\RuleEngine.h" />
     <ClInclude Include="include\RealTimeArbiter.h" />
     <ClInclude Include="include\Position.h" />

@@ -57,6 +57,15 @@ GameRoom& GameServer::get_or_create_room(const std::string& room_id) {
     return *it->second;
 }
 
+GameServer::ConnectionMap::iterator GameServer::find_connection_by_account(int account_id) {
+    for (auto it = connection_info_.begin(); it != connection_info_.end(); ++it) {
+        if (it->second.account_id == account_id) {
+            return it;
+        }
+    }
+    return connection_info_.end();
+}
+
 void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& info) {
     const int account_id = *info.account_id;
     matchmaking_.enqueue(account_id);
@@ -77,21 +86,19 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& in
     info.color = match->color;
     send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
 
-    // The previously-waiting connection just got paired too; find it (by account_id --
-    // same linear scan broadcast() already uses) and deliver its own matched reply.
+    // The previously-waiting connection just got paired too; find it and deliver its own
+    // matched reply.
     const int other_account_id = *waiting_account_id_;
     waiting_account_id_.reset();
     std::optional<Match> other_match = matchmaking_.poll(other_account_id);
     if (!other_match) {
         return; // shouldn't happen: enqueue() above paired the two waiters atomically
     }
-    for (auto& [other_hdl, other_info] : connection_info_) {
-        if (other_info.account_id == other_account_id) {
-            other_info.room_id = other_match->room_code;
-            other_info.color = other_match->color;
-            send_to(other_hdl, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
-            break;
-        }
+    auto other_it = find_connection_by_account(other_account_id);
+    if (other_it != connection_info_.end()) {
+        other_it->second.room_id = other_match->room_code;
+        other_it->second.color = other_match->color;
+        send_to(other_it->first, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
     }
 }
 
@@ -244,15 +251,16 @@ void GameServer::stop() {
 }
 
 void GameServer::run_tick_loop() {
-    // sleep_until against an absolute deadline (rather than repeated sleep_for(kTickMs))
-    // avoids compounding drift from the OS timer's coarse resolution, keeping the
-    // virtual clock from lagging behind wall-clock time over many iterations.
+    // sleep_until against an absolute deadline (rather than repeated
+    // sleep_for(constants::kServerTickMs)) avoids compounding drift from the OS timer's
+    // coarse resolution, keeping the virtual clock from lagging behind wall-clock time
+    // over many iterations.
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
         try {
-            tick(kTickMs);
+            tick(constants::kServerTickMs);
         } catch (const std::exception&) {
-            // Stop rather than retry into the same failure every kTickMs;
+            // Stop rather than retry into the same failure every tick;
             // pre-thread, an exception from tick() would have reached the caller.
             running_ = false;
             break;
@@ -264,16 +272,14 @@ void GameServer::run_tick_loop() {
         // sends further down.
         {
             std::lock_guard<std::mutex> lock(mutex_);
-            matchmaking_.tick(kTickMs);
+            matchmaking_.tick(constants::kServerTickMs);
             if (waiting_account_id_) {
                 std::optional<long long> waiting_ms = matchmaking_.waiting_ms(*waiting_account_id_);
                 if (waiting_ms && *waiting_ms >= constants::kMatchmakingTimeoutSeconds * 1000LL) {
                     matchmaking_.cancel(*waiting_account_id_);
-                    for (const auto& [hdl, info] : connection_info_) {
-                        if (info.account_id == waiting_account_id_) {
-                            send_to(hdl, LobbyReply::timeout().to_line());
-                            break;
-                        }
+                    auto waiting_it = find_connection_by_account(*waiting_account_id_);
+                    if (waiting_it != connection_info_.end()) {
+                        send_to(waiting_it->first, LobbyReply::timeout().to_line());
                     }
                     waiting_account_id_.reset();
                 }
@@ -300,7 +306,7 @@ void GameServer::run_tick_loop() {
             }
         }
 
-        next_deadline += std::chrono::milliseconds(kTickMs);
+        next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
         std::this_thread::sleep_until(next_deadline);
     }
 }

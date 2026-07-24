@@ -15,4 +15,9 @@ namespace constants {
     inline constexpr int kMatchmakingTimeoutSeconds = 20;
     // Relative to the server's working directory; created on first run if absent.
     inline const std::string kAccountsDbPath = "accounts.db";
+
+    inline constexpr int kServerTickMs = 16;
+    inline constexpr int kPasswordSaltBytes = 16;
+    inline constexpr int kRoomCodeLength = 6;
+    inline constexpr int kShutdownPollMs = 100;
 }

@@ -4,19 +4,15 @@
 
 namespace {
 
-// Matches TokenUtils::token_from_cell's Color letter convention (Color::w -> 'w').
 std::string color_to_token(Color color) {
-    return (color == Color::w) ? "w" : "b";
+    return std::string(1, TokenUtils::char_from_color(color));
 }
 
 std::optional<Color> color_from_token(const std::string& token) {
-    if (token == "w") {
-        return Color::w;
+    if (token.size() != 1) {
+        return std::nullopt;
     }
-    if (token == "b") {
-        return Color::b;
-    }
-    return std::nullopt;
+    return TokenUtils::color_from_char(token[0]);
 }
 
 std::string occupied_to_token(bool occupied) {
