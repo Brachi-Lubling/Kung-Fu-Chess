@@ -59,16 +59,53 @@ Img UIManager::render_login(const std::string& username, std::size_t password_le
     const int canvas_h = constants::kBoardHeight * constants::kCellSizePx + ui_constants::kFileLabelMarginPx;
     Img frame = Img::blank(canvas_w, canvas_h, ui_constants::kPanelBackgroundColor);
 
-    draw_login_field(frame, ui_constants::kLoginUsernameBoxRect, username, username_field_active);
-    draw_login_field(frame, ui_constants::kLoginPasswordBoxRect, std::string(password_length, '*'),
-                      !username_field_active);
+    draw_text_field(frame, ui_constants::kLoginUsernameBoxRect, username, username_field_active);
+    draw_text_field(frame, ui_constants::kLoginPasswordBoxRect, std::string(password_length, '*'),
+                     !username_field_active);
 
-    draw_login_button(frame, ui_constants::kLoginButtonRect, "Login");
-    draw_login_button(frame, ui_constants::kRegisterButtonRect, "Register");
+    draw_button(frame, ui_constants::kLoginButtonRect, "Login");
+    draw_button(frame, ui_constants::kRegisterButtonRect, "Register");
 
     if (!error_message.empty()) {
         frame.put_text(error_message, ui_constants::kLoginUsernameBoxRect.x, ui_constants::kLoginErrorY,
                         ui_constants::kLoginFontSize, ui_constants::kGameOverColor);
+    }
+
+    return frame;
+}
+
+Img UIManager::render_lobby(LobbySubScreen screen, const std::string& room_code,
+                             const std::string& error_message) const {
+    // Same canvas footprint as render_login()/render(), so the window never
+    // resizes when switching between the login, lobby, and game screens.
+    const int canvas_w = ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx;
+    const int canvas_h = constants::kBoardHeight * constants::kCellSizePx + ui_constants::kFileLabelMarginPx;
+    Img frame = Img::blank(canvas_w, canvas_h, ui_constants::kPanelBackgroundColor);
+
+    switch (screen) {
+        case LobbySubScreen::choice:
+            draw_button(frame, ui_constants::kLobbyPlayButtonRect, "Play");
+            draw_button(frame, ui_constants::kLobbyWatchButtonRect, "Watch");
+            break;
+        case LobbySubScreen::searching: {
+            const std::string text = "Searching for an opponent...";
+            int baseline = 0;
+            cv::Size text_size = cv::getTextSize(text, cv::FONT_HERSHEY_SIMPLEX, ui_constants::kLoginFontSize,
+                                                  /*thickness=*/1, &baseline);
+            frame.put_text(text, (canvas_w - text_size.width) / 2, ui_constants::kLobbyPlayButtonRect.y,
+                            ui_constants::kLoginFontSize, ui_constants::kTextColor);
+            break;
+        }
+        case LobbySubScreen::watch_entry:
+            draw_text_field(frame, ui_constants::kWatchRoomCodeBoxRect, room_code, /*active=*/true);
+            draw_button(frame, ui_constants::kWatchJoinButtonRect, "Join");
+            draw_button(frame, ui_constants::kWatchBackButtonRect, "Back");
+
+            if (!error_message.empty()) {
+                frame.put_text(error_message, ui_constants::kWatchRoomCodeBoxRect.x, ui_constants::kWatchErrorY,
+                                ui_constants::kLoginFontSize, ui_constants::kGameOverColor);
+            }
+            break;
     }
 
     return frame;
@@ -113,7 +150,7 @@ void UIManager::draw_selection_highlight(Img& frame, Position selected_cell) con
                           ui_constants::kSelectionColor, ui_constants::kSelectionThickness);
 }
 
-void UIManager::draw_login_field(Img& frame, const cv::Rect& box, const std::string& text, bool active) const {
+void UIManager::draw_text_field(Img& frame, const cv::Rect& box, const std::string& text, bool active) const {
     // Active field gets the same accent color/thickness as the board's
     // selection highlight; inactive fields get a plain black outline.
     const cv::Scalar border_color = active ? ui_constants::kSelectionColor : ui_constants::kTextColor;
@@ -124,7 +161,7 @@ void UIManager::draw_login_field(Img& frame, const cv::Rect& box, const std::str
                     ui_constants::kLoginFontSize, ui_constants::kTextColor);
 }
 
-void UIManager::draw_login_button(Img& frame, const cv::Rect& box, const std::string& label) const {
+void UIManager::draw_button(Img& frame, const cv::Rect& box, const std::string& label) const {
     frame.draw_rectangle(box.x, box.y, box.width, box.height, ui_constants::kTextColor);
 
     int baseline = 0;

@@ -54,6 +54,7 @@ inline const cv::Rect kLobbyWatchButtonRect(552, 600, 140, 40);
 inline const cv::Rect kWatchRoomCodeBoxRect(392, 660, 300, 40);
 inline const cv::Rect kWatchJoinButtonRect(392, 720, 140, 40);
 inline const cv::Rect kWatchBackButtonRect(552, 720, 140, 40);
+inline constexpr int kWatchErrorY = 800; // below the Join/Back row (720 + 40 tall)
 
 // ---- Colors (BGRA) ----
 inline const cv::Scalar kPanelBackgroundColor(255, 255, 255, 255);
