@@ -5,7 +5,7 @@
 #include <cstddef>
 
 #include "Board.h"
-#include "Piece.h"
+#include "PieceFactory.h"
 #include <Position.h>
 
 class RealTimeArbiter {

@@ -1,6 +1,12 @@
 #include "ThirdParty/doctest.h"
 
-#include "Piece.h"
+#include "Bishop.h"
+#include "King.h"
+#include "Knight.h"
+#include "Pawn.h"
+#include "PieceFactory.h"
+#include "Queen.h"
+#include "Rook.h"
 
 TEST_SUITE("Piece::can_pass_through_units") {
 

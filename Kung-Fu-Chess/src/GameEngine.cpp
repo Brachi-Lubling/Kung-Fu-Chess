@@ -4,7 +4,7 @@
 #include <unordered_map>
 
 #include "Parser.h"
-#include "Piece.h"
+#include "PieceFactory.h"
 
 namespace {
 

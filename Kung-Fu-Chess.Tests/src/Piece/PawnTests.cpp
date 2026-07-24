@@ -1,7 +1,7 @@
 #include "ThirdParty/doctest.h"
 
 #include "Board.h"
-#include "Piece.h"
+#include "Pawn.h"
 
 TEST_SUITE("Piece::Pawn") {
 

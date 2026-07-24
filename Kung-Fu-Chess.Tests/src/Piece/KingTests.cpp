@@ -1,7 +1,7 @@
 #include "ThirdParty/doctest.h"
 
 #include "Board.h"
-#include "Piece.h"
+#include "King.h"
 
 namespace {
 

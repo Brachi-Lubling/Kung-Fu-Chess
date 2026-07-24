@@ -1,17 +1,8 @@
 #include "Piece.h"
 
 #include <cstdlib>
-#include <unordered_map>
 
 #include "RuleEngine.h"
-
-namespace {
-
-int abs_diff(int a, int b) {
-    return std::abs(a - b);
-}
-
-} // namespace
 
 bool Piece::legal_if_shape_matches(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
     if (has_blockers(start_x, start_y, dest_x, dest_y, board)) {
@@ -20,157 +11,14 @@ bool Piece::legal_if_shape_matches(int start_x, int start_y, int dest_x, int des
     return !RuleEngine::captures_own_color(start_x, start_y, dest_x, dest_y, board);
 }
 
-bool King::has_blockers(int, int, int, int, const Board&) const {
-    return false; // a king only ever moves one cell; nothing can be "between"
+int Piece::abs_diff(int a, int b) {
+    return std::abs(a - b);
 }
 
-bool King::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    if (!((dx != 0 || dy != 0) && dx <= 1 && dy <= 1)) {
-        return false;
-    }
-    return legal_if_shape_matches(start_x, start_y, dest_x, dest_y, board);
+bool Piece::is_straight_line(int dx, int dy) {
+    return (dx == 0) != (dy == 0);
 }
 
-bool Rook::has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    if ((dx == 0) == (dy == 0)) {
-        return false; // not a straight line; blocking is undefined
-    }
-    return !RuleEngine::is_path_clear(start_x, start_y, dest_x, dest_y, board);
-}
-
-bool Rook::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    if ((dx == 0) == (dy == 0)) {
-        return false; // no movement, or not aligned on a single axis
-    }
-    return legal_if_shape_matches(start_x, start_y, dest_x, dest_y, board);
-}
-
-bool Bishop::has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    if (dx == 0 || dx != dy) {
-        return false; // not a diagonal; blocking is undefined
-    }
-    return !RuleEngine::is_path_clear(start_x, start_y, dest_x, dest_y, board);
-}
-
-bool Bishop::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    if (dx == 0 || dx != dy) {
-        return false;
-    }
-    return legal_if_shape_matches(start_x, start_y, dest_x, dest_y, board);
-}
-
-bool Queen::has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    bool straight = (dx == 0) != (dy == 0);
-    bool diagonal = (dx == dy) && dx != 0;
-    if (!straight && !diagonal) {
-        return false; // not a straight or diagonal line; blocking is undefined
-    }
-    return !RuleEngine::is_path_clear(start_x, start_y, dest_x, dest_y, board);
-}
-
-bool Queen::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    bool straight = (dx == 0) != (dy == 0);
-    bool diagonal = (dx == dy) && dx != 0;
-    if (!straight && !diagonal) {
-        return false;
-    }
-    return legal_if_shape_matches(start_x, start_y, dest_x, dest_y, board);
-}
-
-bool Knight::has_blockers(int, int, int, int, const Board&) const {
-    return false; // knights jump over any piece in between
-}
-
-bool Knight::can_pass_through_units() const {
-    return true;
-}
-
-bool Knight::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    int dx = abs_diff(start_x, dest_x);
-    int dy = abs_diff(start_y, dest_y);
-    if (!((dx == 1 && dy == 2) || (dx == 2 && dy == 1))) {
-        return false;
-    }
-    return legal_if_shape_matches(start_x, start_y, dest_x, dest_y, board);
-}
-
-namespace {
-
-// A pawn's home row, from which it may open with a two-cell move: one cell
-// in front of white's own back rank, one cell in front of black's.
-int pawn_start_row(Color color, const Board& board) {
-    return color == Color::w ? board.get_height() - 2 : 1;
-}
-
-} // namespace
-
-bool Pawn::has_blockers(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    std::optional<Cell> start_cell = board.get_at(start_x, start_y);
-    if (!start_cell.has_value()) {
-        return false;
-    }
-
-    int forward = (start_cell->color == Color::w) ? -1 : 1;
-    if (dest_x != start_x || dest_y != start_y + 2 * forward || start_y != pawn_start_row(start_cell->color, board)) {
-        return false;
-    }
-
-    return board.get_at(start_x, start_y + forward).has_value();
-}
-
-bool Pawn::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {
-    std::optional<Cell> start_cell = board.get_at(start_x, start_y);
-    if (!start_cell.has_value()) {
-        return false;
-    }
-
-    int dx = dest_x - start_x;
-    int dy = dest_y - start_y;
-    int forward = (start_cell->color == Color::w) ? -1 : 1; // white moves up (-y), black moves down (+y)
-
-    std::optional<Cell> dest_cell = board.get_at(dest_x, dest_y);
-
-    if (dx == 0 && dy == forward) {
-        return !dest_cell.has_value();
-    }
-
-    if (dx == 0 && dy == 2 * forward && start_y == pawn_start_row(start_cell->color, board)) {
-        return !dest_cell.has_value() && !has_blockers(start_x, start_y, dest_x, dest_y, board);
-    }
-
-    if (std::abs(dx) == 1 && dy == forward) {
-        return dest_cell.has_value() && dest_cell->color != start_cell->color;
-    }
-
-    return false;
-}
-
-const Piece& PieceFactory::get_piece(PieceType type) {
-    static King king;
-    static Queen queen;
-    static Rook rook;
-    static Bishop bishop;
-    static Knight knight;
-    static Pawn pawn;
-
-    static const std::unordered_map<PieceType, const Piece*> kPieces{
-        { PieceType::K, &king }, { PieceType::Q, &queen }, { PieceType::R, &rook },
-        { PieceType::B, &bishop }, { PieceType::N, &knight }, { PieceType::P, &pawn },
-    };
-
-    return *kPieces.at(type);
+bool Piece::is_diagonal_line(int dx, int dy) {
+    return dx != 0 && dx == dy;
 }

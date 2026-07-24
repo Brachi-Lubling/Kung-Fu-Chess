@@ -32,6 +32,27 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Piece.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\King.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Queen.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Rook.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Bishop.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Knight.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\Pawn.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\PieceFactory.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\RuleEngine.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
@@ -92,6 +113,27 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\Piece.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\King.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Queen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Rook.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Bishop.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Knight.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\Pawn.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\PieceFactory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\RuleEngine.h">
