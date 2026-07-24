@@ -5,6 +5,7 @@
 #include "AuthCommand.h"
 #include "Command.h"
 #include "GameSnapshotJson.h"
+#include "LobbyCommand.h"
 
 WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port, const std::string& path) {
     client_.init_asio();
@@ -19,11 +20,19 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
         const std::string& payload = msg->get_payload();
 
         // AuthReply::from_line only ever matches a strict "auth_ok ..."/"auth_fail ..."
-        // prefix, which a JSON snapshot payload (starting with '{') can never satisfy, so
-        // trying it first is safe and never misfires on a GameSnapshot broadcast.
+        // prefix, and LobbyReply::from_line only ever matches a strict
+        // "lobby_..." prefix -- disjoint from each other and from a JSON snapshot
+        // payload (starting with '{'), so trying both first (in either order) is safe
+        // and never misfires on a GameSnapshot broadcast.
         if (std::optional<AuthReply> reply = AuthReply::from_line(payload)) {
             std::lock_guard<std::mutex> lock(auth_mutex_);
             latest_auth_reply_ = std::move(reply);
+            return;
+        }
+
+        if (std::optional<LobbyReply> reply = LobbyReply::from_line(payload)) {
+            std::lock_guard<std::mutex> lock(lobby_mutex_);
+            latest_lobby_reply_ = std::move(reply);
             return;
         }
 
@@ -89,6 +98,17 @@ void WebSocketGameGateway::send_auth(const AuthCommand& command) {
     });
 }
 
+void WebSocketGameGateway::send_lobby(const LobbyCommand& command) {
+    if (!connected_) {
+        return;
+    }
+
+    client_.get_io_service().post([this, line = command.to_line()]() {
+        websocketpp::lib::error_code ec;
+        client_.send(hdl_, line, websocketpp::frame::opcode::text, ec);
+    });
+}
+
 bool WebSocketGameGateway::is_connected() const {
     return connected_;
 }
@@ -101,4 +121,9 @@ std::optional<GameSnapshot> WebSocketGameGateway::latest_snapshot() const {
 std::optional<AuthReply> WebSocketGameGateway::latest_auth_reply() const {
     std::lock_guard<std::mutex> lock(auth_mutex_);
     return latest_auth_reply_;
+}
+
+std::optional<LobbyReply> WebSocketGameGateway::latest_lobby_reply() const {
+    std::lock_guard<std::mutex> lock(lobby_mutex_);
+    return latest_lobby_reply_;
 }

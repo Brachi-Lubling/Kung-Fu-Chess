@@ -10,8 +10,10 @@
 #include "AuthCommand.h"
 #include "AuthCommandProcessor.h"
 #include "AuthReply.h"
+#include "Constants.h"
 #include "GameSnapshotJson.h"
-#include "RoomIdUtils.h"
+#include "LobbyCommand.h"
+#include "LobbyReply.h"
 
 GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path) {
@@ -55,6 +57,70 @@ GameRoom& GameServer::get_or_create_room(const std::string& room_id) {
     return *it->second;
 }
 
+void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& info) {
+    const int account_id = *info.account_id;
+    matchmaking_.enqueue(account_id);
+    std::optional<Match> match = matchmaking_.poll(account_id);
+    if (!match) {
+        // Still (or newly) the sole waiter; enqueue() above either created that slot or
+        // just refreshed its wait-clock.
+        waiting_account_id_ = account_id;
+        send_to(hdl, LobbyReply::searching().to_line());
+        return;
+    }
+
+    // This connection was the 2nd arrival: enqueue() above paired it with whoever was
+    // already waiting. Pre-create the room so it's ready the instant either side's next
+    // message references it.
+    get_or_create_room(match->room_code);
+    info.room_id = match->room_code;
+    info.color = match->color;
+    send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
+
+    // The previously-waiting connection just got paired too; find it (by account_id --
+    // same linear scan broadcast() already uses) and deliver its own matched reply.
+    const int other_account_id = *waiting_account_id_;
+    waiting_account_id_.reset();
+    std::optional<Match> other_match = matchmaking_.poll(other_account_id);
+    if (!other_match) {
+        return; // shouldn't happen: enqueue() above paired the two waiters atomically
+    }
+    for (auto& [other_hdl, other_info] : connection_info_) {
+        if (other_info.account_id == other_account_id) {
+            other_info.room_id = other_match->room_code;
+            other_info.color = other_match->color;
+            send_to(other_hdl, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
+            break;
+        }
+    }
+}
+
+void GameServer::handle_watch(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& room_code) {
+    auto room_it = rooms_.find(room_code);
+    if (room_it == rooms_.end()) {
+        send_to(hdl, LobbyReply::watch_fail("room_not_found").to_line());
+        return;
+    }
+
+    // A spectator: room assigned, color left std::nullopt.
+    info.room_id = room_code;
+
+    bool white_occupied = false;
+    bool black_occupied = false;
+    for (const auto& entry : connection_info_) {
+        const ConnectionInfo& other_info = entry.second;
+        if (other_info.room_id != room_code) {
+            continue;
+        }
+        if (other_info.color == Color::w) {
+            white_occupied = true;
+        } else if (other_info.color == Color::b) {
+            black_occupied = true;
+        }
+    }
+    send_to(hdl, LobbyReply::watch_joined(room_code, white_occupied, black_occupied).to_line());
+}
+
 void GameServer::start(uint16_t port) {
     if (running_.exchange(true)) {
         return;
@@ -66,19 +132,11 @@ void GameServer::start(uint16_t port) {
     ws_server_.set_error_channels(websocketpp::log::elevel::none);
 
     ws_server_.set_open_handler([this](websocketpp::connection_hdl hdl) {
-        std::optional<std::string> room_id = RoomIdUtils::from_resource(ws_server_.get_con_from_hdl(hdl)->get_resource());
-        if (!room_id) {
-            // No room to route to; leave the connection open but untracked,
-            // same "malformed input is silently ignored" policy as elsewhere.
-            return;
-        }
         std::lock_guard<std::mutex> lock(mutex_);
-        // Still creates the room up front (so it exists to tick/broadcast to
-        // even before anyone logs in), but no longer claims a seat in it;
-        // that now happens on successful login (see the message handler
-        // below), so color/account_id both start unset.
-        get_or_create_room(*room_id);
-        connection_info_[hdl] = ConnectionInfo{ *room_id, std::nullopt, std::nullopt };
+        // Every connection is tracked from the moment it opens, but starts out
+        // roomless; a lobby command (see the message handler below) is what
+        // assigns room_id/color, once this connection has also logged in.
+        connection_info_[hdl] = ConnectionInfo{ std::nullopt, std::nullopt, std::nullopt };
     });
     ws_server_.set_close_handler([this](websocketpp::connection_hdl hdl) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -92,28 +150,44 @@ void GameServer::start(uint16_t port) {
             // "drop silently" policy as any other unrouted/malformed input.
             return;
         }
+        ConnectionInfo& info = it->second;
 
         std::optional<AuthCommand> auth_command = AuthCommand::from_line(msg->get_payload());
         if (auth_command) {
-            if (it->second.account_id.has_value()) {
+            if (info.account_id.has_value()) {
                 send_to(hdl, AuthReply::fail("already_logged_in").to_line());
                 return;
             }
             AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
             send_to(hdl, reply.to_line());
             if (reply.kind() == AuthReply::Kind::ok) {
-                it->second.account_id = reply.account_id();
-                it->second.color = get_or_create_room(it->second.room_id).claim_seat();
+                info.account_id = reply.account_id();
             }
             return;
         }
 
-        if (!it->second.account_id.has_value()) {
-            // Not logged in yet; same "ignore unauthorized input" policy used
+        if (info.account_id.has_value() && !info.room_id.has_value()) {
+            std::optional<LobbyCommand> lobby_command = LobbyCommand::from_line(msg->get_payload());
+            if (lobby_command) {
+                switch (lobby_command->kind()) {
+                    case LobbyCommand::Kind::play:
+                        handle_play(hdl, info);
+                        break;
+                    case LobbyCommand::Kind::watch:
+                        handle_watch(hdl, info, *lobby_command->room_code());
+                        break;
+                }
+                return;
+            }
+        }
+
+        if (!info.account_id.has_value() || !info.room_id.has_value()) {
+            // Not logged in yet, or logged in but hasn't chosen play/watch yet (e.g. a
+            // stray game command); same "ignore unauthorized input" policy used
             // everywhere else.
             return;
         }
-        get_or_create_room(it->second.room_id).apply_command(msg->get_payload(), it->second.color);
+        get_or_create_room(*info.room_id).apply_command(msg->get_payload(), info.color);
     });
 
     ws_server_.listen(port);
@@ -182,6 +256,28 @@ void GameServer::run_tick_loop() {
             // pre-thread, an exception from tick() would have reached the caller.
             running_ = false;
             break;
+        }
+
+        // Advances matchmaking_'s wait-clock and, if the sole waiter has been waiting
+        // past the timeout, cancels it and notifies its connection -- a short, self-
+        // contained lock scope (like the one below), not held across the blocking
+        // sends further down.
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            matchmaking_.tick(kTickMs);
+            if (waiting_account_id_) {
+                std::optional<long long> waiting_ms = matchmaking_.waiting_ms(*waiting_account_id_);
+                if (waiting_ms && *waiting_ms >= constants::kMatchmakingTimeoutSeconds * 1000LL) {
+                    matchmaking_.cancel(*waiting_account_id_);
+                    for (const auto& [hdl, info] : connection_info_) {
+                        if (info.account_id == waiting_account_id_) {
+                            send_to(hdl, LobbyReply::timeout().to_line());
+                            break;
+                        }
+                    }
+                    waiting_account_id_.reset();
+                }
+            }
         }
 
         // Snapshot which rooms currently exist first (without holding

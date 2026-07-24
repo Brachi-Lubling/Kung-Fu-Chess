@@ -21,6 +21,8 @@
 #include "Command.h"
 #include "GameServer.h"
 #include "GameSnapshotJson.h"
+#include "LobbyCommand.h"
+#include "LobbyReply.h"
 #include "Parser.h"
 #include "Position.h"
 #include "WebSocketGameGateway.h"
@@ -145,10 +147,25 @@ Board make_board() {
     });
 }
 
-// The room these tests connect the gateway to; must match the room id
-// derived from kRoomPath (see RoomIdUtils::from_resource).
-const std::string kRoomId = "room1";
-const std::string kRoomPath = "/" + kRoomId;
+// The room the GameServer-backed tests below watch; upper-case to match
+// LobbyCommand::watch's own normalization, same convention as
+// GameServerBroadcastTests.cpp's own kRoomId.
+const std::string kRoomId = "ROOM1";
+
+// Registers+logs in gateway under username, then sends a "watch room_code" lobby command
+// and requires a successful watch_joined reply; the gateway-based equivalent of
+// GameServerBroadcastTests.cpp's own login_and_watch helper for its TestClient. Caller
+// must already have waited for gateway.is_connected(). Fails the calling test via REQUIRE
+// on timeout or an unexpected reply kind.
+void login_and_watch(WebSocketGameGateway& gateway, const std::string& username, const std::string& room_code) {
+    gateway.send_auth(AuthCommand::register_account(username, "secret"));
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
+    REQUIRE(gateway.latest_auth_reply()->kind() == AuthReply::Kind::ok);
+
+    gateway.send_lobby(LobbyCommand::watch(room_code));
+    REQUIRE(wait_until([&] { return gateway.latest_lobby_reply().has_value(); }));
+    REQUIRE(gateway.latest_lobby_reply()->kind() == LobbyReply::Kind::watch_joined);
+}
 
 } // namespace
 
@@ -239,7 +256,11 @@ TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
 TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
     GameServer server(":memory:", make_board);
     server.start(0);
-    WebSocketGameGateway gateway("localhost", server.port(), kRoomPath);
+    server.apply_command(kRoomId, "print board"); // ignored, but creates the room
+
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+    login_and_watch(gateway, "watcher", kRoomId);
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 
@@ -255,7 +276,11 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
 TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
     GameServer server(":memory:", make_board);
     server.start(0);
-    WebSocketGameGateway gateway("localhost", server.port(), kRoomPath);
+    server.apply_command(kRoomId, "print board"); // ignored, but creates the room
+
+    WebSocketGameGateway gateway("localhost", server.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+    login_and_watch(gateway, "watcher", kRoomId);
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 

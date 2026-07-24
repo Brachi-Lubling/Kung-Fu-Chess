@@ -63,6 +63,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
       <Filter>Engine\Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyCommand.cpp">
+      <Filter>Engine\Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
+      <Filter>Engine\Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Img.h">
@@ -120,6 +126,12 @@
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h">
+      <Filter>Engine\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyCommand.h">
+      <Filter>Engine\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h">
       <Filter>Engine\Header Files</Filter>
     </ClInclude>
   </ItemGroup>

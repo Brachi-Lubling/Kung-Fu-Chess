@@ -119,13 +119,22 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\RoomCodeGenerator.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\MatchmakingQueue.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommand.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyCommand.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\AuthReply.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\AuthCommandProcessor.cpp">
@@ -169,9 +178,12 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\GameServer.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameRoom.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\MatchmakingQueue.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommand.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthReply.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\AuthCommandProcessor.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\BCryptAlgorithmHandle.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\BCryptHashHandle.h" />

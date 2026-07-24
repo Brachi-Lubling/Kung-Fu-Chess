@@ -56,7 +56,16 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\Command.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
+    <ClCompile Include="..\Kung-Fu-Chess\src\RoomCodeGenerator.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\MatchmakingQueue.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyCommand.cpp">
+      <Filter>Engine Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\LobbyReply.cpp">
       <Filter>Engine Sources</Filter>
     </ClCompile>
   </ItemGroup>
@@ -112,7 +121,16 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Command.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h">
+    <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\MatchmakingQueue.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyCommand.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\LobbyReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

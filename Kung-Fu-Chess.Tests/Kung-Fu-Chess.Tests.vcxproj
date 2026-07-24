@@ -175,7 +175,6 @@
     <ClCompile Include="src\AuthReply\AuthReplyTests.cpp" />
     <ClCompile Include="src\LobbyReply\LobbyReplyTests.cpp" />
     <ClCompile Include="src\TokenUtils\TokenUtilsTests.cpp" />
-    <ClCompile Include="src\RoomIdUtils\RoomIdUtilsTests.cpp" />
     <ClCompile Include="src\RoomCodeGenerator\RoomCodeGeneratorTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerLifecycleTests.cpp" />
@@ -193,9 +192,6 @@
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\TokenUtils.cpp">
-      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\RoomCodeGenerator.cpp">
@@ -282,7 +278,6 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\Types.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Parser.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h" />
-    <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\GameEngine.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\Piece.h" />

@@ -23,16 +23,3 @@ GameSnapshot GameRoom::snapshot() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return controller_.snapshot();
 }
-
-std::optional<Color> GameRoom::claim_seat() {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (!white_claimed_) {
-        white_claimed_ = true;
-        return Color::w;
-    }
-    if (!black_claimed_) {
-        black_claimed_ = true;
-        return Color::b;
-    }
-    return std::nullopt;
-}

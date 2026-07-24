@@ -13,6 +13,7 @@ namespace constants {
     inline constexpr uint16_t kServerPort = 9002;
     inline const std::string kDefaultRoomId = "lobby";
     inline constexpr int kStartingRating = 1200;
+    inline constexpr int kMatchmakingTimeoutSeconds = 20;
     // Relative to the server's working directory; created on first run if absent.
     inline const std::string kAccountsDbPath = "accounts.db";
 }

@@ -141,7 +141,6 @@
     <ClCompile Include="src\Board.cpp" />
     <ClCompile Include="src\Parser.cpp" />
     <ClCompile Include="src\TokenUtils.cpp" />
-    <ClCompile Include="src\RoomIdUtils.cpp" />
     <ClCompile Include="src\RoomCodeGenerator.cpp" />
     <ClCompile Include="src\GameEngine.cpp" />
     <ClCompile Include="src\Piece.cpp" />
@@ -176,7 +175,6 @@
     <ClInclude Include="include\Types.h" />
     <ClInclude Include="include\Parser.h" />
     <ClInclude Include="include\TokenUtils.h" />
-    <ClInclude Include="include\RoomIdUtils.h" />
     <ClInclude Include="include\RoomCodeGenerator.h" />
     <ClInclude Include="include\GameEngine.h" />
     <ClInclude Include="include\GameSnapshot.h" />

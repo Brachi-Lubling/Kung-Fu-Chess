@@ -27,9 +27,6 @@
     <ClCompile Include="src\TokenUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\RoomIdUtils.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\RoomCodeGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -108,9 +105,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\TokenUtils.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\RoomIdUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\RoomCodeGenerator.h">

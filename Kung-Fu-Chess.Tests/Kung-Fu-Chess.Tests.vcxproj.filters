@@ -58,9 +58,6 @@
     <Filter Include="TokenUtils">
       <UniqueIdentifier>{0d1cca0d-f5f5-4ff4-8fd4-d4e4e5f60719}</UniqueIdentifier>
     </Filter>
-    <Filter Include="RoomIdUtils">
-      <UniqueIdentifier>{1e2dcb1e-0606-4005-9e05-e5f5f6071820}</UniqueIdentifier>
-    </Filter>
     <Filter Include="RoomCodeGenerator">
       <UniqueIdentifier>{2e3dcc2f-1717-4116-af16-f606071829b2}</UniqueIdentifier>
     </Filter>
@@ -247,12 +244,6 @@
     <ClCompile Include="src\TokenUtils\TokenUtilsTests.cpp">
       <Filter>TokenUtils</Filter>
     </ClCompile>
-    <ClCompile Include="src\RoomIdUtils\RoomIdUtilsTests.cpp">
-      <Filter>RoomIdUtils</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\RoomCodeGenerator\RoomCodeGeneratorTests.cpp">
       <Filter>RoomCodeGenerator</Filter>
     </ClCompile>
@@ -301,9 +292,6 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\TokenUtils.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h">
