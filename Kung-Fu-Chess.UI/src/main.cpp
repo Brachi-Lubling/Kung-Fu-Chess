@@ -3,7 +3,10 @@
 #include "GameSnapshot.h"
 #include "ImageCache.h"
 #include "InputHandler.h"
+#include "LobbyReply.h"
+#include "LobbyScreen.h"
 #include "LoginScreen.h"
+#include "Types.h"
 #include "UIConstants.h"
 #include "UIManager.h"
 #include "WebSocketGameGateway.h"
@@ -21,7 +24,19 @@ namespace {
 // simulation's dt, which is measured separately from the real clock below.
 constexpr int kPollMs = 1;
 
-enum class UIState { LoggingIn, InGame };
+enum class UIState { LoggingIn, Lobby, InGame };
+
+// LobbyScreen::Screen and UIManager::LobbySubScreen are deliberately separate
+// enums (see UIManager.h) -- map explicitly rather than relying on their
+// underlying values happening to line up.
+UIManager::LobbySubScreen to_lobby_sub_screen(LobbyScreen::Screen screen) {
+    switch (screen) {
+        case LobbyScreen::Screen::choice: return UIManager::LobbySubScreen::choice;
+        case LobbyScreen::Screen::searching: return UIManager::LobbySubScreen::searching;
+        case LobbyScreen::Screen::watch_entry: return UIManager::LobbySubScreen::watch_entry;
+    }
+    return UIManager::LobbySubScreen::choice;
+}
 
 } // namespace
 
@@ -29,19 +44,20 @@ int main() {
     ImageCache images;
     UIManager ui(images, "assets/images/board.png");
 
-    // WebSocketGameGateway builds "ws://host:port" + path verbatim, so path must
-    // carry its own leading '/' -- constants::kDefaultRoomId is the bare room id
-    // (matching RoomIdUtils::from_resource's semantics), not a URL path.
-    WebSocketGameGateway gateway("localhost", constants::kServerPort, "/" + constants::kDefaultRoomId);
+    // Room routing is no longer URL-path based -- the room is assigned later via the
+    // lobby protocol (LobbyCommand/LobbyReply) instead of the connection's WS resource.
+    WebSocketGameGateway gateway("localhost", constants::kServerPort);
 
     const std::string window_name = "Kung Fu Chess";
     cv::namedWindow(window_name);
 
     LoginScreen login_screen(gateway, window_name);
 
-    // Empty until login succeeds: InputHandler's cv::setMouseCallback registration
-    // must not steal the window's mouse events away from LoginScreen's own callback
-    // while the LoggingIn state is still active.
+    // Empty until login succeeds, mirroring LoginScreen's own on-demand construction:
+    // only one of {LoginScreen, LobbyScreen, InputHandler}'s cv::setMouseCallback
+    // registrations is ever live, so the next one must not be built until the state
+    // transition that hands it the window's mouse events.
+    std::optional<LobbyScreen> lobby_screen;
     std::optional<InputHandler> input;
 
     // Rendered until the first broadcast ever arrives (and, briefly, on early frames
@@ -51,6 +67,8 @@ int main() {
 
     UIState state = UIState::LoggingIn;
     int rating = 0;
+    std::optional<std::string> room_code;
+    std::optional<Color> my_color;
 
     auto last_tick = std::chrono::steady_clock::now();
     while (true) {
@@ -63,8 +81,8 @@ int main() {
             if (reply) {
                 if (reply->kind() == AuthReply::Kind::ok) {
                     rating = *reply->rating();
-                    state = UIState::InGame;
-                    input.emplace(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
+                    state = UIState::Lobby;
+                    lobby_screen.emplace(gateway, window_name);
                 } else {
                     const std::string& reason = *reply->reason();
                     std::string message = reason == "bad_credentials" ? "Invalid username or password."
@@ -87,6 +105,44 @@ int main() {
             if (key != -1) {
                 login_screen.handle_key(key);
             }
+        } else if (state == UIState::Lobby) {
+            std::optional<LobbyReply> reply = gateway.latest_lobby_reply();
+            if (reply) {
+                switch (reply->kind()) {
+                    case LobbyReply::Kind::matched:
+                        room_code = *reply->room_code();
+                        my_color = *reply->color();
+                        state = UIState::InGame;
+                        input.emplace(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
+                        break;
+                    case LobbyReply::Kind::watch_joined:
+                        room_code = *reply->room_code();
+                        my_color = std::nullopt; // spectator
+                        state = UIState::InGame;
+                        input.emplace(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
+                        break;
+                    case LobbyReply::Kind::watch_fail:
+                        lobby_screen->show_error(*reply->reason());
+                        break;
+                    case LobbyReply::Kind::timeout:
+                        lobby_screen->back_to_choice();
+                        break;
+                    case LobbyReply::Kind::searching:
+                        break; // LobbyScreen already moved itself to `searching` on click
+                }
+            }
+
+            Img frame = ui.render_lobby(to_lobby_sub_screen(lobby_screen->screen()), lobby_screen->room_code(),
+                                         lobby_screen->error_message());
+            cv::imshow(window_name, frame.get_mat());
+
+            int key = cv::waitKey(kPollMs);
+            if (key == 27) { // Esc quits
+                break;
+            }
+            if (key != -1) {
+                lobby_screen->handle_key(key);
+            }
         } else {
             // Once a first snapshot has arrived, it keeps rendering (frozen, if the
             // connection later drops) rather than reverting to the placeholder.
@@ -98,6 +154,11 @@ int main() {
             // and the "Not connected" overlay (board's top-left).
             frame.put_text("Rating: " + std::to_string(rating),
                             ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx - 160, 30,
+                            ui_constants::kScoreFontSize, ui_constants::kTextColor);
+
+            const std::string role = my_color ? (*my_color == Color::w ? "White" : "Black") : "Spectator";
+            frame.put_text("Room: " + *room_code + " | You are: " + role,
+                            ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx - 160, 55,
                             ui_constants::kScoreFontSize, ui_constants::kTextColor);
 
             if (!gateway.is_connected()) {
