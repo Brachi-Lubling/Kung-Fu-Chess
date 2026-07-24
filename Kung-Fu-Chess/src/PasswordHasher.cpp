@@ -9,10 +9,9 @@
 
 #include "BCryptAlgorithmHandle.h"
 #include "BCryptHashHandle.h"
+#include "Constants.h"
 
 namespace {
-
-constexpr int kSaltBytes = 16;
 
 std::string to_hex(const std::vector<UCHAR>& bytes) {
     static const char kHexDigits[] = "0123456789abcdef";
@@ -42,7 +41,7 @@ DWORD get_dword_property(BCRYPT_ALG_HANDLE algorithm, LPCWSTR property) {
 } // namespace
 
 std::string PasswordHasher::generate_salt() {
-    std::vector<UCHAR> salt_bytes(kSaltBytes);
+    std::vector<UCHAR> salt_bytes(constants::kPasswordSaltBytes);
 
     const NTSTATUS status = BCryptGenRandom(nullptr, salt_bytes.data(), static_cast<ULONG>(salt_bytes.size()),
                                               BCRYPT_USE_SYSTEM_PREFERRED_RNG);

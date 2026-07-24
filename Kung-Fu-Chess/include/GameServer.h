@@ -21,6 +21,7 @@
 #pragma warning(pop)
 
 #include "AccountStore.h"
+#include "Constants.h"
 #include "GameEngine.h"
 #include "GameRoom.h"
 #include "GameSnapshot.h"
@@ -43,8 +44,6 @@
 // GameServer.
 class GameServer {
 public:
-    static constexpr int kTickMs = 16;
-
     using BoardFactory = std::function<Board()>;
 
     // accounts_db_path is required (no default): a real server must always be told a

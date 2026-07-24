@@ -244,15 +244,16 @@ void GameServer::stop() {
 }
 
 void GameServer::run_tick_loop() {
-    // sleep_until against an absolute deadline (rather than repeated sleep_for(kTickMs))
-    // avoids compounding drift from the OS timer's coarse resolution, keeping the
-    // virtual clock from lagging behind wall-clock time over many iterations.
+    // sleep_until against an absolute deadline (rather than repeated
+    // sleep_for(constants::kServerTickMs)) avoids compounding drift from the OS timer's
+    // coarse resolution, keeping the virtual clock from lagging behind wall-clock time
+    // over many iterations.
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
         try {
-            tick(kTickMs);
+            tick(constants::kServerTickMs);
         } catch (const std::exception&) {
-            // Stop rather than retry into the same failure every kTickMs;
+            // Stop rather than retry into the same failure every tick;
             // pre-thread, an exception from tick() would have reached the caller.
             running_ = false;
             break;
@@ -264,7 +265,7 @@ void GameServer::run_tick_loop() {
         // sends further down.
         {
             std::lock_guard<std::mutex> lock(mutex_);
-            matchmaking_.tick(kTickMs);
+            matchmaking_.tick(constants::kServerTickMs);
             if (waiting_account_id_) {
                 std::optional<long long> waiting_ms = matchmaking_.waiting_ms(*waiting_account_id_);
                 if (waiting_ms && *waiting_ms >= constants::kMatchmakingTimeoutSeconds * 1000LL) {
@@ -300,7 +301,7 @@ void GameServer::run_tick_loop() {
             }
         }
 
-        next_deadline += std::chrono::milliseconds(kTickMs);
+        next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
         std::this_thread::sleep_until(next_deadline);
     }
 }
