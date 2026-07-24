@@ -52,6 +52,9 @@
     <Filter Include="RoomIdUtils">
       <UniqueIdentifier>{1e2dcb1e-0606-4005-9e05-e5f5f6071820}</UniqueIdentifier>
     </Filter>
+    <Filter Include="RoomCodeGenerator">
+      <UniqueIdentifier>{2e3dcc2f-1717-4116-af16-f606071829b2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="PasswordHasher">
       <UniqueIdentifier>{2f3edc2f-1717-4116-af16-f606071829a1}</UniqueIdentifier>
     </Filter>
@@ -223,6 +226,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\RoomIdUtils.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="src\RoomCodeGenerator\RoomCodeGeneratorTests.cpp">
+      <Filter>RoomCodeGenerator</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\RoomCodeGenerator.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp">
       <Filter>PasswordHasher</Filter>
     </ClCompile>
@@ -268,6 +277,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\RoomIdUtils.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\RoomCodeGenerator.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\GameEngine.h">
