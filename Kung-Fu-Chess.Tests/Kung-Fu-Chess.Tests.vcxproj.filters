@@ -37,6 +37,9 @@
     <Filter Include="RoomRegistry">
       <UniqueIdentifier>{3c4d5e6f-7081-4c9d-ae1f-2a3b4c5d6e7f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ConnectionRegistry">
+      <UniqueIdentifier>{4d5e6f70-8192-4d0e-bf20-3b4c5d6e7f80}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MatchmakingQueue">
       <UniqueIdentifier>{2b3c4d5e-6f70-4b8c-9d0e-1f2a3b4c5d6e}</UniqueIdentifier>
     </Filter>
@@ -229,6 +232,12 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\server\RoomRegistry.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="src\ConnectionRegistry\ConnectionRegistryTests.cpp">
+      <Filter>ConnectionRegistry</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\server\ConnectionRegistry.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp">
       <Filter>MatchmakingQueue</Filter>
     </ClCompile>
@@ -370,6 +379,9 @@
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\server\RoomRegistry.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Kung-Fu-Chess\include\server\ConnectionRegistry.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h">
