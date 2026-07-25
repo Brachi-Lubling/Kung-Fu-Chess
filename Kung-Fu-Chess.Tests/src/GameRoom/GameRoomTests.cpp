@@ -189,6 +189,55 @@ TEST_CASE("two independently constructed rooms never interfere with each other's
 
 }
 
+TEST_SUITE("GameRoom::apply_command(ConnectionId)") {
+
+TEST_CASE("a well-formed click line selects the piece at that cell on behalf of the member's color") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.apply_command(1, "click 0 2"); // (0,2) = wR
+
+    CHECK(room.snapshot().selected_w == Position{ 0, 2 });
+}
+
+TEST_CASE("a spectator member's command is silently ignored, leaving the selection unchanged") {
+    GameRoom room(make_board());
+    room.add_member(2, std::nullopt, 10);
+
+    room.apply_command(2, "click 0 2"); // (0,2) = wR
+
+    CHECK(room.snapshot().selected_w == std::nullopt);
+}
+
+TEST_CASE("an id that was never a member is silently dropped, same as a spectator") {
+    GameRoom room(make_board());
+
+    room.apply_command(999, "click 0 2"); // (0,2) = wR
+
+    CHECK(room.snapshot().selected_w == std::nullopt);
+}
+
+TEST_CASE("a member acts only through its own color, leaving the other color's selection unchanged") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::b, 10);
+
+    room.apply_command(1, "click 0 0"); // (0,0) = bR
+
+    CHECK(room.snapshot().selected_b == Position{ 0, 0 });
+    CHECK(room.snapshot().selected_w == std::nullopt);
+}
+
+TEST_CASE("an unknown command line is silently ignored, leaving the selection unchanged") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.apply_command(1, "foo 1 2");
+
+    CHECK(room.snapshot().selected_w == std::nullopt);
+}
+
+}
+
 TEST_SUITE("GameRoom::seat_occupancy") {
 
 TEST_CASE("a freshly constructed room has no seats occupied") {
