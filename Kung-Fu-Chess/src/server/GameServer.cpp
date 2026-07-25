@@ -189,7 +189,7 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
     if (!info.account_id.has_value() || !info.room_id.has_value()) {
         return;
     }
-    get_or_create_room(*info.room_id).apply_command(line, info.color);
+    get_or_create_room(*info.room_id).apply_command(hdl_to_id_.at(hdl), line);
 }
 
 bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line) {
