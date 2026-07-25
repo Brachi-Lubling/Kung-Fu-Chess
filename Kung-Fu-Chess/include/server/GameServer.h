@@ -23,7 +23,6 @@
 #include "auth/AccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
-#include "server/ConnectionId.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
 #include "lobby/MatchmakingQueue.h"

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -10,7 +11,8 @@
 #include "engine/GameEngine.h"
 #include "engine/GameSnapshot.h"
 #include "board/Types.h"
-#include "server/ConnectionId.h"
+
+using ConnectionId = uint64_t;
 
 // A connection currently attached to a GameRoom, player or spectator.
 struct Member {
