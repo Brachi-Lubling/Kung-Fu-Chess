@@ -12,12 +12,11 @@
 #include "auth/AuthReply.h"
 #include "Constants.h"
 #include "protocol/GameSnapshotJson.h"
-#include "lobby/LobbyCommand.h"
-#include "lobby/LobbyReply.h"
 
 GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path),
-      rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_) {
+      rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
+      lobby_(rooms_, connections_, [this](websocketpp::connection_hdl hdl, const std::string& line) { send_to(hdl, line); }) {
 }
 
 GameServer::~GameServer() {
@@ -43,49 +42,6 @@ std::optional<GameSnapshot> GameServer::snapshot(const std::string& room_id) con
         return std::nullopt;
     }
     return room->snapshot();
-}
-
-void GameServer::handle_play(websocketpp::connection_hdl hdl, int account_id) {
-    std::lock_guard<std::mutex> lock(matchmaking_mutex_);
-    matchmaking_.enqueue(account_id);
-    std::optional<Match> match = matchmaking_.poll(account_id);
-    if (!match) {
-        waiting_account_id_ = account_id;
-        send_to(hdl, LobbyReply::searching().to_line());
-        return;
-    }
-
-    GameRoom& room = rooms_.get_or_create(match->room_code);
-    connections_.set_room_id(hdl, match->room_code);
-    room.add_member(connections_.find(hdl)->id, match->color, account_id);
-    send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
-
-    const int other_account_id = *waiting_account_id_;
-    waiting_account_id_.reset();
-    std::optional<Match> other_match = matchmaking_.poll(other_account_id);
-    if (!other_match) {
-        return;
-    }
-    std::optional<websocketpp::connection_hdl> other_hdl = connections_.hdl_for_account(other_account_id);
-    if (other_hdl) {
-        connections_.set_room_id(*other_hdl, other_match->room_code);
-        room.add_member(connections_.find(*other_hdl)->id, other_match->color, other_account_id);
-        send_to(*other_hdl, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
-    }
-}
-
-void GameServer::handle_watch(websocketpp::connection_hdl hdl, int account_id, const std::string& room_code) {
-    GameRoom* room = rooms_.find(room_code);
-    if (!room) {
-        send_to(hdl, LobbyReply::watch_fail("room_not_found").to_line());
-        return;
-    }
-
-    connections_.set_room_id(hdl, room_code);
-    room->add_member(connections_.find(hdl)->id, std::nullopt, account_id);
-
-    SeatOccupancy occupancy = room->seat_occupancy();
-    send_to(hdl, LobbyReply::watch_joined(room_code, occupancy.white_occupied, occupancy.black_occupied).to_line());
 }
 
 void GameServer::start(uint16_t port) {
@@ -153,7 +109,7 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
         return;
     }
     if (conn->session.account_id.has_value() && !conn->session.room_id.has_value() &&
-        try_handle_lobby(hdl, *conn->session.account_id, line)) {
+        lobby_.try_handle(hdl, *conn->session.account_id, line)) {
         return;
     }
     if (!conn->session.account_id.has_value() || !conn->session.room_id.has_value()) {
@@ -175,22 +131,6 @@ bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, bool already_l
     send_to(hdl, reply.to_line());
     if (reply.kind() == AuthReply::Kind::ok) {
         connections_.set_account_id(hdl, *reply.account_id());
-    }
-    return true;
-}
-
-bool GameServer::try_handle_lobby(websocketpp::connection_hdl hdl, int account_id, const std::string& line) {
-    std::optional<LobbyCommand> lobby_command = LobbyCommand::from_line(line);
-    if (!lobby_command) {
-        return false;
-    }
-    switch (lobby_command->kind()) {
-        case LobbyCommand::Kind::play:
-            handle_play(hdl, account_id);
-            break;
-        case LobbyCommand::Kind::watch:
-            handle_watch(hdl, account_id, *lobby_command->room_code());
-            break;
     }
     return true;
 }
@@ -251,21 +191,7 @@ void GameServer::run_partition_tick_loop(size_t partition_index) {
 void GameServer::run_matchmaking_loop() {
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
-        {
-            std::lock_guard<std::mutex> lock(matchmaking_mutex_);
-            matchmaking_.tick(constants::kServerTickMs);
-            if (waiting_account_id_) {
-                std::optional<long long> waiting_ms = matchmaking_.waiting_ms(*waiting_account_id_);
-                if (waiting_ms && *waiting_ms >= constants::kMatchmakingTimeoutSeconds * 1000LL) {
-                    matchmaking_.cancel(*waiting_account_id_);
-                    std::optional<websocketpp::connection_hdl> waiting_hdl = connections_.hdl_for_account(*waiting_account_id_);
-                    if (waiting_hdl) {
-                        send_to(*waiting_hdl, LobbyReply::timeout().to_line());
-                    }
-                    waiting_account_id_.reset();
-                }
-            }
-        }
+        lobby_.tick(constants::kServerTickMs);
 
         next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
         std::this_thread::sleep_until(next_deadline);

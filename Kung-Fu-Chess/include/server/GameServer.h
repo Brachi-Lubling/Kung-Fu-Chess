@@ -21,28 +21,22 @@
 #include "auth/AccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
+#include "lobby/LobbyCoordinator.h"
 #include "server/ConnectionRegistry.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
-#include "lobby/MatchmakingQueue.h"
 #include "protocol/Parser.h"
 #include "server/RoomRegistry.h"
 #include "board/Types.h"
 
-// Router over N independent GameRooms, one per room_id, plus a real
-// WebSocket transport. A connection starts out roomless; it must
-// authenticate (see AuthCommand/AuthReply) and then send a lobby intent (see
-// LobbyCommand) -- "play" to be paired by matchmaking_ into a new room with a
-// server-assigned color, or "watch <code>" to join an existing room as a
-// color-less spectator -- before it's routed to any room. Once assigned, a
-// connection's inbound text messages forward to that room's apply_command
-// (same malformed-input policy as ClientCommand::apply) on behalf of its
-// assigned color, and it receives that room's JSON snapshot broadcast after
-// every tick. connections_ (a ConnectionRegistry) and rooms_ (a RoomRegistry)
-// each manage their own locking internally; matchmaking_mutex_ is the only
-// lock GameServer still owns itself, guarding matchmaking_/waiting_account_id_
-// (the one piece of state genuinely shared between the io thread and the
-// matchmaking thread).
+// Owns the WebSocket transport and is the sole place that wires a real
+// connection event -- open, close, message, or a scheduled tick -- to
+// whichever collaborator owns the state needed to handle it. Holds no domain
+// state of its own: sessions live in connections_ (a ConnectionRegistry),
+// rooms in rooms_ (a RoomRegistry), and lobby/matchmaking coordination in
+// lobby_ (a LobbyCoordinator) -- each manages its own locking internally, so
+// GameServer needs no lock of its own.
+
 class GameServer {
 public:
     using BoardFactory = std::function<Board()>;
@@ -92,8 +86,8 @@ private:
     // N of these running on N threads never contend over room state.
     void run_partition_tick_loop(size_t partition_index);
 
-    // Periodically ticks matchmaking_'s wait-clock and times out the sole waiter
-    // past kMatchmakingTimeoutSeconds. Runs on its own thread since this is
+    // Periodically ticks lobby_'s matchmaking wait-clock and times out the sole
+    // waiter past kMatchmakingTimeoutSeconds. Runs on its own thread since this is
     // session-level state, unrelated to any specific room.
     void run_matchmaking_loop();
 
@@ -107,20 +101,6 @@ private:
 
     using WsServer = websocketpp::server<websocketpp::config::asio>;
 
-    // Applies a "play" LobbyCommand for hdl (already authenticated as account_id):
-    // enqueues its account into matchmaking_, and either pairs it with the
-    // previously-waiting connection (assigning both a room and a color, and
-    // replying "matched" to both) or records it as the new sole waiter (replying
-    // "searching"). Locks matchmaking_mutex_ itself.
-    void handle_play(websocketpp::connection_hdl hdl, int account_id);
-
-    // Applies a "watch <room_code>" LobbyCommand for hdl (already authenticated as
-    // account_id). room_code is looked up but never created (a spectator can't
-    // fabricate a room by typing a wrong code); on a hit, hdl's session is assigned
-    // that room with no color (spectator) and hdl is replied to with the room's
-    // current seat occupancy. Touches no matchmaking state, so needs no lock.
-    void handle_watch(websocketpp::connection_hdl hdl, int account_id, const std::string& room_code);
-
     // One-time ws_server_ setup (asio init, log channels). Called from start(), before
     // any handler is installed.
     void configure_ws_server();
@@ -132,9 +112,9 @@ private:
     void on_close(websocketpp::connection_hdl hdl);
 
     // Routes one inbound line for hdl: auth commands (see AuthCommand), then --
-    // if authenticated and still roomless -- lobby commands (see LobbyCommand),
-    // then, once account_id and room_id are both set, forwards the line as-is
-    // to that room's apply_command.
+    // if authenticated and still roomless -- lobby commands (see LobbyCommand, via
+    // lobby_), then, once account_id and room_id are both set, forwards the line
+    // as-is to that room's apply_command.
     void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
 
     // If line parses as an AuthCommand, applies it (replying ok/fail, and recording
@@ -142,31 +122,17 @@ private:
     // false, doing nothing, if line isn't an auth command.
     bool try_handle_auth(websocketpp::connection_hdl hdl, bool already_logged_in, const std::string& line);
 
-    // If line parses as a LobbyCommand, dispatches it to handle_play/handle_watch
-    // and returns true. Returns false, doing nothing, if line isn't a lobby command.
-    bool try_handle_lobby(websocketpp::connection_hdl hdl, int account_id, const std::string& line);
-
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
     AccountStore accounts_;
 
     RoomRegistry rooms_;
     ConnectionRegistry connections_;
+    LobbyCoordinator lobby_;
     std::vector<std::thread> tick_threads_;
     std::thread matchmaking_thread_;
     std::thread io_thread_;
     std::atomic<bool> running_{ false };
-
-    // Guards matchmaking_/waiting_account_id_ -- the only state still genuinely
-    // shared between the io thread (handle_play) and the matchmaking thread
-    // (run_matchmaking_loop).
-    mutable std::mutex matchmaking_mutex_;
-    MatchmakingQueue matchmaking_;
-    // The account_id of the sole "play" waiter server-wide, if any -- mirrors
-    // MatchmakingQueue::waiting_'s own "always 0 or 1" invariant, since a 2nd enqueue()
-    // always immediately pairs. Needed to find that connection again (via
-    // connections_) once a 2nd player arrives or the wait times out.
-    std::optional<int> waiting_account_id_;
 
     WsServer ws_server_;
 
