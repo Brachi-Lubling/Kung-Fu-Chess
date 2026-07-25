@@ -116,6 +116,7 @@ void GameServer::start(uint16_t port) {
 
     io_thread_ = std::thread([this] { ws_server_.run(); });
     tick_thread_ = std::thread(&GameServer::run_tick_loop, this);
+    matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
 }
 
 void GameServer::configure_ws_server() {
@@ -234,6 +235,9 @@ void GameServer::stop() {
     if (tick_thread_.joinable()) {
         tick_thread_.join();
     }
+    if (matchmaking_thread_.joinable()) {
+        matchmaking_thread_.join();
+    }
     if (io_thread_.joinable()) {
         io_thread_.join();
     }
@@ -249,6 +253,28 @@ void GameServer::run_tick_loop() {
             break;
         }
 
+        std::vector<std::string> room_ids;
+        for (size_t p = 0; p < rooms_.partition_count(); ++p) {
+            for (const RoomRegistry::Entry& entry : rooms_.rooms_in_partition(p)) {
+                room_ids.push_back(entry.room_id);
+            }
+        }
+        for (const std::string& room_id : room_ids) {
+            std::optional<GameSnapshot> snap = snapshot(room_id);
+            if (snap) {
+                nlohmann::json json = *snap;
+                broadcast(room_id, json.dump());
+            }
+        }
+
+        next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
+        std::this_thread::sleep_until(next_deadline);
+    }
+}
+
+void GameServer::run_matchmaking_loop() {
+    auto next_deadline = std::chrono::steady_clock::now();
+    while (running_) {
         {
             std::lock_guard<std::mutex> lock(session_mutex_);
             matchmaking_.tick(constants::kServerTickMs);
@@ -262,20 +288,6 @@ void GameServer::run_tick_loop() {
                     }
                     waiting_account_id_.reset();
                 }
-            }
-        }
-
-        std::vector<std::string> room_ids;
-        for (size_t p = 0; p < rooms_.partition_count(); ++p) {
-            for (const RoomRegistry::Entry& entry : rooms_.rooms_in_partition(p)) {
-                room_ids.push_back(entry.room_id);
-            }
-        }
-        for (const std::string& room_id : room_ids) {
-            std::optional<GameSnapshot> snap = snapshot(room_id);
-            if (snap) {
-                nlohmann::json json = *snap;
-                broadcast(room_id, json.dump());
             }
         }
 

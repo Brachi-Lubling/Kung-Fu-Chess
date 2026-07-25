@@ -90,6 +90,11 @@ public:
 private:
     void run_tick_loop();
 
+    // Periodically ticks matchmaking_'s wait-clock and times out the sole waiter
+    // past kMatchmakingTimeoutSeconds. Runs on its own thread since this is
+    // session-level state, unrelated to any specific room.
+    void run_matchmaking_loop();
+
     // Sends payload to every currently-open connection routed to room_id.
     void broadcast(const std::string& room_id, const std::string& payload);
 
@@ -162,6 +167,7 @@ private:
     RoomRegistry rooms_;
     mutable std::mutex session_mutex_;
     std::thread tick_thread_;
+    std::thread matchmaking_thread_;
     std::thread io_thread_;
     std::atomic<bool> running_{ false };
 
