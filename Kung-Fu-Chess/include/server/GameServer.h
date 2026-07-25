@@ -3,12 +3,10 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
-#include <map>
 #include <mutex>
 #include <optional>
 #include <string>
 #include <thread>
-#include <unordered_map>
 #include <vector>
 
 // websocketpp's handshake helpers (md5/sha1/frame) trip MSVC's C4267 under
@@ -23,6 +21,7 @@
 #include "auth/AccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
+#include "server/ConnectionRegistry.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
 #include "lobby/MatchmakingQueue.h"
@@ -39,12 +38,11 @@
 // connection's inbound text messages forward to that room's apply_command
 // (same malformed-input policy as ClientCommand::apply) on behalf of its
 // assigned color, and it receives that room's JSON snapshot broadcast after
-// every tick. session_mutex_ guards connection_info_ (the WebSocket
-// transport-level state), hdl_to_id_/id_to_hdl_, and
-// matchmaking_/waiting_account_id_ -- the pre-room, session-level state --
-// so the tick thread, the io thread, and a caller thread can safely share
-// one GameServer. rooms_ (a RoomRegistry) manages its own locking internally,
-// per room partition, and needs no external lock.
+// every tick. connections_ (a ConnectionRegistry) and rooms_ (a RoomRegistry)
+// each manage their own locking internally; matchmaking_mutex_ is the only
+// lock GameServer still owns itself, guarding matchmaking_/waiting_account_id_
+// (the one piece of state genuinely shared between the io thread and the
+// matchmaking thread).
 class GameServer {
 public:
     using BoardFactory = std::function<Board()>;
@@ -102,41 +100,26 @@ private:
     // Sends payload to every currently-open connection routed to room_id.
     void broadcast(const std::string& room_id, const std::string& payload);
 
-    // Sends payload to a single connection. Safe to call with or without holding
-    // session_mutex_ -- touches only ws_server_, which locks its own per-connection
-    // write state internally.
+    // Sends payload to a single connection. Safe to call from any thread --
+    // touches only ws_server_, which locks its own per-connection write state
+    // internally.
     void send_to(websocketpp::connection_hdl hdl, const std::string& payload);
 
     using WsServer = websocketpp::server<websocketpp::config::asio>;
 
-    // Per-connection state. room_id is std::nullopt until a lobby command (see
-    // LobbyCommand) assigns it -- either a matched "play" or a successful "watch".
-    // account_id is std::nullopt until this connection authenticates (see
-    // AuthCommand/AuthReply).
-    struct Session {
-        std::optional<std::string> room_id;
-        std::optional<int> account_id;
-    };
-
-    using ConnectionMap = std::map<websocketpp::connection_hdl, Session, std::owner_less<websocketpp::connection_hdl>>;
-
-    // Returns an iterator to the open connection whose Session::account_id is
-    // account_id, or connection_info_.end() if none is currently open. Caller must
-    // already hold session_mutex_.
-    ConnectionMap::iterator find_connection_by_account(int account_id);
-
-    // Applies a "play" LobbyCommand for hdl (info is its own, not-yet-room-assigned
-    // Session): enqueues its account into matchmaking_, and either pairs it with
-    // the previously-waiting connection (assigning both a room and a color, and
+    // Applies a "play" LobbyCommand for hdl (already authenticated as account_id):
+    // enqueues its account into matchmaking_, and either pairs it with the
+    // previously-waiting connection (assigning both a room and a color, and
     // replying "matched" to both) or records it as the new sole waiter (replying
-    // "searching"). Caller must already hold session_mutex_.
-    void handle_play(websocketpp::connection_hdl hdl, Session& info);
+    // "searching"). Locks matchmaking_mutex_ itself.
+    void handle_play(websocketpp::connection_hdl hdl, int account_id);
 
-    // Applies a "watch <room_code>" LobbyCommand for hdl. room_code is looked up but
-    // never created (a spectator can't fabricate a room by typing a wrong code); on a
-    // hit, info is assigned that room with no color (spectator) and hdl is replied to
-    // with the room's current seat occupancy. Caller must already hold session_mutex_.
-    void handle_watch(websocketpp::connection_hdl hdl, Session& info, const std::string& room_code);
+    // Applies a "watch <room_code>" LobbyCommand for hdl (already authenticated as
+    // account_id). room_code is looked up but never created (a spectator can't
+    // fabricate a room by typing a wrong code); on a hit, hdl's session is assigned
+    // that room with no color (spectator) and hdl is replied to with the room's
+    // current seat occupancy. Touches no matchmaking state, so needs no lock.
+    void handle_watch(websocketpp::connection_hdl hdl, int account_id, const std::string& room_code);
 
     // One-time ws_server_ setup (asio init, log channels). Called from start(), before
     // any handler is installed.
@@ -154,46 +137,38 @@ private:
     // to that room's apply_command.
     void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
 
-    // If line parses as an AuthCommand, applies it (replying ok/fail, and setting
-    // info.account_id on success) and returns true. Returns false, doing nothing,
-    // if line isn't an auth command. Caller must already hold session_mutex_.
-    bool try_handle_auth(websocketpp::connection_hdl hdl, Session& info, const std::string& line);
+    // If line parses as an AuthCommand, applies it (replying ok/fail, and recording
+    // the new account_id in connections_ on success) and returns true. Returns
+    // false, doing nothing, if line isn't an auth command.
+    bool try_handle_auth(websocketpp::connection_hdl hdl, bool already_logged_in, const std::string& line);
 
     // If line parses as a LobbyCommand, dispatches it to handle_play/handle_watch
     // and returns true. Returns false, doing nothing, if line isn't a lobby command.
-    // Caller must already hold session_mutex_.
-    bool try_handle_lobby(websocketpp::connection_hdl hdl, Session& info, const std::string& line);
+    bool try_handle_lobby(websocketpp::connection_hdl hdl, int account_id, const std::string& line);
 
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
     AccountStore accounts_;
 
     RoomRegistry rooms_;
-    mutable std::mutex session_mutex_;
+    ConnectionRegistry connections_;
     std::vector<std::thread> tick_threads_;
     std::thread matchmaking_thread_;
     std::thread io_thread_;
     std::atomic<bool> running_{ false };
 
+    // Guards matchmaking_/waiting_account_id_ -- the only state still genuinely
+    // shared between the io thread (handle_play) and the matchmaking thread
+    // (run_matchmaking_loop).
+    mutable std::mutex matchmaking_mutex_;
     MatchmakingQueue matchmaking_;
     // The account_id of the sole "play" waiter server-wide, if any -- mirrors
     // MatchmakingQueue::waiting_'s own "always 0 or 1" invariant, since a 2nd enqueue()
-    // always immediately pairs. Needed to find that connection again (by account_id;
-    // see connection_info_) once a 2nd player arrives or the wait times out.
+    // always immediately pairs. Needed to find that connection again (via
+    // connections_) once a 2nd player arrives or the wait times out.
     std::optional<int> waiting_account_id_;
 
     WsServer ws_server_;
-    // Each open connection's state (see Session above), keyed by
-    // handle. Every connection is tracked here from the moment it opens.
-    ConnectionMap connection_info_;
-
-    // Translate between the transport-level connection_hdl and the ConnectionId
-    // that GameRoom/RoomRegistry-adjacent code (broadcast target resolution,
-    // on_message's apply_command routing) uses. Populated in on_open/on_close
-    // alongside connection_info_.
-    std::map<websocketpp::connection_hdl, ConnectionId, std::owner_less<websocketpp::connection_hdl>> hdl_to_id_;
-    std::unordered_map<ConnectionId, websocketpp::connection_hdl> id_to_hdl_;
-    ConnectionId next_connection_id_{ 0 };
 
     uint16_t port_{ 0 };
     bool started_{ false };
