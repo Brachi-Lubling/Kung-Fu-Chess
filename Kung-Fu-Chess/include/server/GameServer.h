@@ -179,9 +179,10 @@ private:
     // handle. Every connection is tracked here from the moment it opens.
     ConnectionMap connection_info_;
 
-    // Populated in on_open/on_close alongside connection_info_; not yet read
-    // anywhere -- the bridge to GameRoom-owned membership, wired up in a
-    // later step.
+    // Populated in on_open/on_close alongside connection_info_; the bridge to
+    // GameRoom-owned membership (see handle_play/handle_watch/on_close),
+    // which connection_info_ still stays authoritative for until a later step
+    // switches reads over.
     std::map<websocketpp::connection_hdl, ConnectionId, std::owner_less<websocketpp::connection_hdl>> hdl_to_id_;
     std::unordered_map<ConnectionId, websocketpp::connection_hdl> id_to_hdl_;
     ConnectionId next_connection_id_{ 0 };

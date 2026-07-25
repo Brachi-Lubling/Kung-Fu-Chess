@@ -72,21 +72,23 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& in
         return;
     }
 
-    get_or_create_room(match->room_code);
+    GameRoom& room = get_or_create_room(match->room_code);
     info.room_id = match->room_code;
     info.color = match->color;
+    room.add_member(hdl_to_id_.at(hdl), match->color, account_id);
     send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
 
     const int other_account_id = *waiting_account_id_;
     waiting_account_id_.reset();
     std::optional<Match> other_match = matchmaking_.poll(other_account_id);
     if (!other_match) {
-        return; 
+        return;
     }
     auto other_it = find_connection_by_account(other_account_id);
     if (other_it != connection_info_.end()) {
         other_it->second.room_id = other_match->room_code;
         other_it->second.color = other_match->color;
+        room.add_member(hdl_to_id_.at(other_it->first), other_match->color, *other_it->second.account_id);
         send_to(other_it->first, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
     }
 }
@@ -99,6 +101,7 @@ void GameServer::handle_watch(websocketpp::connection_hdl hdl, ConnectionInfo& i
     }
 
     info.room_id = room_code;
+    room_it->second->add_member(hdl_to_id_.at(hdl), std::nullopt, *info.account_id);
 
     bool white_occupied = false;
     bool black_occupied = false;
@@ -162,11 +165,21 @@ void GameServer::on_open(websocketpp::connection_hdl hdl) {
 
 void GameServer::on_close(websocketpp::connection_hdl hdl) {
     std::lock_guard<std::mutex> lock(mutex_);
+    auto info_it = connection_info_.find(hdl);
+    std::optional<std::string> room_id = info_it != connection_info_.end() ? info_it->second.room_id : std::nullopt;
+
+    auto id_it = hdl_to_id_.find(hdl);
+    if (room_id && id_it != hdl_to_id_.end()) {
+        auto room_it = rooms_.find(*room_id);
+        if (room_it != rooms_.end()) {
+            room_it->second->remove_member(id_it->second);
+        }
+    }
+
     connection_info_.erase(hdl);
-    auto it = hdl_to_id_.find(hdl);
-    if (it != hdl_to_id_.end()) {
-        id_to_hdl_.erase(it->second);
-        hdl_to_id_.erase(it);
+    if (id_it != hdl_to_id_.end()) {
+        id_to_hdl_.erase(id_it->second);
+        hdl_to_id_.erase(id_it);
     }
 }
 
