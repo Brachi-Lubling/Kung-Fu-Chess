@@ -12,6 +12,17 @@ void GameRoom::tick(int milliseconds) {
 
 void GameRoom::apply_command(const std::string& line, std::optional<Color> acting_color) {
     std::lock_guard<std::mutex> lock(mutex_);
+    apply_command_locked(line, acting_color);
+}
+
+void GameRoom::apply_command(ConnectionId id, const std::string& line) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = members_.find(id);
+    std::optional<Color> acting_color = (it != members_.end()) ? it->second.color : std::nullopt;
+    apply_command_locked(line, acting_color);
+}
+
+void GameRoom::apply_command_locked(const std::string& line, std::optional<Color> acting_color) {
     if (!acting_color) {
         // Spectator: no seat, no command.
         return;

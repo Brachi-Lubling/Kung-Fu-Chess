@@ -42,6 +42,12 @@ public:
     // watch), in which case the line is dropped without being applied at all.
     void apply_command(const std::string& line, std::optional<Color> acting_color);
 
+    // Applies line on behalf of whichever member id is, looked up in this room's own
+    // membership. Same spectator-drop policy as the color-based overload -- an id
+    // that isn't currently a member (never added, or already removed) is treated the
+    // same as a spectator: no color to act as, so the line is dropped.
+    void apply_command(ConnectionId id, const std::string& line);
+
     GameSnapshot snapshot() const;
 
     // Adds id as a member with the given color/account_id, or overwrites its
@@ -58,6 +64,9 @@ public:
     SeatOccupancy seat_occupancy() const;
 
 private:
+    // Caller must already hold mutex_.
+    void apply_command_locked(const std::string& line, std::optional<Color> acting_color);
+
     Controller controller_;
     mutable std::mutex mutex_;
     std::unordered_map<ConnectionId, Member> members_;
