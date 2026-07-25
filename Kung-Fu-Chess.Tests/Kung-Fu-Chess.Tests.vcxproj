@@ -183,6 +183,7 @@
     <ClCompile Include="src\RoomRegistry\RoomRegistryTests.cpp" />
     <ClCompile Include="src\ConnectionRegistry\ConnectionRegistryTests.cpp" />
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp" />
+    <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp" />
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp" />
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp" />
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp" />
@@ -259,6 +260,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\lobby\MatchmakingQueue.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCoordinator.cpp">
+      <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
       <ObjectFileName>$(IntDir)Source\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -330,6 +334,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\server\RoomRegistry.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\server\ConnectionRegistry.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCoordinator.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCommand.h" />
