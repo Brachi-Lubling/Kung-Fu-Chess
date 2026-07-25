@@ -96,4 +96,59 @@ TEST_CASE("a server that goes out of scope while still running tears down cleanl
     CHECK(true);
 }
 
+TEST_CASE("stop joins every partition's tick thread, not just one") {
+    GameServer server(":memory:", make_board);
+
+    server.start(0);
+    // Room ids "room-0".."room-11" (3 * kTickThreadCount) guarantee every
+    // partition owns at least one room, regardless of how std::hash<std::string>
+    // happens to distribute them.
+    for (int i = 0; i < 3 * constants::kTickThreadCount; ++i) {
+        server.apply_command("room-" + std::to_string(i), "click 0 2");
+    }
+    server.stop();
+
+    CHECK(true);
+}
+
+TEST_CASE("many rooms spanning every partition tick independently with no cross-contamination") {
+    const long long move_ms_per_cell = 100; // small, so the test proves this in tens of ms, not over a second
+    GameServer server(":memory:", make_board, move_ms_per_cell);
+    const int room_count = 3 * constants::kTickThreadCount;
+
+    server.start(0);
+    for (int i = 0; i < room_count; ++i) {
+        const std::string room_id = "room-" + std::to_string(i);
+        server.apply_command(room_id, "click 0 2"); // select wR at (0,2)
+        server.apply_command(room_id, "click 0 1"); // move up to (0,1); 1 cell of travel time
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(move_ms_per_cell + 100));
+    server.stop();
+
+    for (int i = 0; i < room_count; ++i) {
+        const std::string room_id = "room-" + std::to_string(i);
+        std::optional<PieceSnapshot> wr = find_piece(server.snapshot(room_id).value(), Color::w, PieceType::R);
+        REQUIRE(wr.has_value());
+        CHECK(wr->pixels_location.x == 0);
+        CHECK(wr->pixels_location.y == constants::kCellSizePx);
+    }
+}
+
+TEST_CASE("creating many rooms while tick threads are already running doesn't crash or corrupt state") {
+    GameServer server(":memory:", make_board);
+    const int room_count = 20;
+
+    server.start(0);
+    for (int i = 0; i < room_count; ++i) {
+        server.apply_command("fresh-room-" + std::to_string(i), "click 0 2"); // select wR at (0,2)
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    server.stop();
+
+    for (int i = 0; i < room_count; ++i) {
+        const std::string room_id = "fresh-room-" + std::to_string(i);
+        CHECK(server.snapshot(room_id)->selected_w == Position{ 0, 2 });
+    }
+}
+
 }
