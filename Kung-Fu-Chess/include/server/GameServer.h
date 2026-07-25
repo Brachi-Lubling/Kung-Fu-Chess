@@ -91,7 +91,9 @@ private:
     // Sends payload to every currently-open connection routed to room_id.
     void broadcast(const std::string& room_id, const std::string& payload);
 
-    // Sends payload to a single connection. Caller must already hold mutex_.
+    // Sends payload to a single connection. Safe to call with or without holding
+    // mutex_ -- touches only ws_server_, which locks its own per-connection write
+    // state internally.
     void send_to(websocketpp::connection_hdl hdl, const std::string& payload);
 
     // Looks up room_id in rooms_, creating it via board_factory_ if absent.
