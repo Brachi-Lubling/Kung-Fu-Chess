@@ -23,7 +23,7 @@ GameRoom& RoomRegistry::get_or_create(const std::string& room_id) {
     return *it->second;
 }
 
-GameRoom* RoomRegistry::find(const std::string& room_id) {
+GameRoom* RoomRegistry::find(const std::string& room_id) const {
     Partition& partition = *partitions_[partition_for(room_id)];
     std::lock_guard<std::mutex> lock(partition.mutex);
     auto it = partition.rooms.find(room_id);

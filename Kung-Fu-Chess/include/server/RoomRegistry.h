@@ -32,7 +32,7 @@ public:
 
     // Returns room_id's room, or nullptr if it doesn't exist yet. Never creates.
     // Locks only room_id's own partition, briefly.
-    GameRoom* find(const std::string& room_id);
+    GameRoom* find(const std::string& room_id) const;
 
     struct Entry {
         std::string room_id;

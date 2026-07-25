@@ -16,7 +16,8 @@
 #include "lobby/LobbyReply.h"
 
 GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell)
-    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path) {
+    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path),
+      rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_) {
 }
 
 GameServer::~GameServer() {
@@ -24,33 +25,24 @@ GameServer::~GameServer() {
 }
 
 void GameServer::tick(int milliseconds) {
-    std::lock_guard<std::mutex> lock(mutex_);
-    for (auto& [room_id, room] : rooms_) {
-        room->tick(milliseconds);
+    for (size_t p = 0; p < rooms_.partition_count(); ++p) {
+        for (const RoomRegistry::Entry& entry : rooms_.rooms_in_partition(p)) {
+            entry.room->tick(milliseconds);
+        }
     }
 }
 
 void GameServer::apply_command(const std::string& room_id, const std::string& line, Color acting_color) {
-    std::lock_guard<std::mutex> lock(mutex_);
-    GameRoom& room = get_or_create_room(room_id);
+    GameRoom& room = rooms_.get_or_create(room_id);
     room.apply_command(line, acting_color);
 }
 
 std::optional<GameSnapshot> GameServer::snapshot(const std::string& room_id) const {
-    std::lock_guard<std::mutex> lock(mutex_);
-    auto it = rooms_.find(room_id);
-    if (it == rooms_.end()) {
+    GameRoom* room = rooms_.find(room_id);
+    if (!room) {
         return std::nullopt;
     }
-    return it->second->snapshot();
-}
-
-GameRoom& GameServer::get_or_create_room(const std::string& room_id) {
-    auto it = rooms_.find(room_id);
-    if (it == rooms_.end()) {
-        it = rooms_.emplace(room_id, std::make_unique<GameRoom>(board_factory_(), move_ms_per_cell_)).first;
-    }
-    return *it->second;
+    return room->snapshot();
 }
 
 GameServer::ConnectionMap::iterator GameServer::find_connection_by_account(int account_id) {
@@ -72,7 +64,7 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, Session& info) {
         return;
     }
 
-    GameRoom& room = get_or_create_room(match->room_code);
+    GameRoom& room = rooms_.get_or_create(match->room_code);
     info.room_id = match->room_code;
     room.add_member(hdl_to_id_.at(hdl), match->color, account_id);
     send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
@@ -92,16 +84,16 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, Session& info) {
 }
 
 void GameServer::handle_watch(websocketpp::connection_hdl hdl, Session& info, const std::string& room_code) {
-    auto room_it = rooms_.find(room_code);
-    if (room_it == rooms_.end()) {
+    GameRoom* room = rooms_.find(room_code);
+    if (!room) {
         send_to(hdl, LobbyReply::watch_fail("room_not_found").to_line());
         return;
     }
 
     info.room_id = room_code;
-    room_it->second->add_member(hdl_to_id_.at(hdl), std::nullopt, *info.account_id);
+    room->add_member(hdl_to_id_.at(hdl), std::nullopt, *info.account_id);
 
-    SeatOccupancy occupancy = room_it->second->seat_occupancy();
+    SeatOccupancy occupancy = room->seat_occupancy();
     send_to(hdl, LobbyReply::watch_joined(room_code, occupancy.white_occupied, occupancy.black_occupied).to_line());
 }
 
@@ -142,7 +134,7 @@ void GameServer::install_handlers() {
 }
 
 void GameServer::on_open(websocketpp::connection_hdl hdl) {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(session_mutex_);
     connection_info_[hdl] = Session{ std::nullopt, std::nullopt };
     const ConnectionId id = next_connection_id_++;
     hdl_to_id_[hdl] = id;
@@ -150,15 +142,15 @@ void GameServer::on_open(websocketpp::connection_hdl hdl) {
 }
 
 void GameServer::on_close(websocketpp::connection_hdl hdl) {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(session_mutex_);
     auto info_it = connection_info_.find(hdl);
     std::optional<std::string> room_id = info_it != connection_info_.end() ? info_it->second.room_id : std::nullopt;
 
     auto id_it = hdl_to_id_.find(hdl);
     if (room_id && id_it != hdl_to_id_.end()) {
-        auto room_it = rooms_.find(*room_id);
-        if (room_it != rooms_.end()) {
-            room_it->second->remove_member(id_it->second);
+        GameRoom* room = rooms_.find(*room_id);
+        if (room) {
+            room->remove_member(id_it->second);
         }
     }
 
@@ -170,7 +162,7 @@ void GameServer::on_close(websocketpp::connection_hdl hdl) {
 }
 
 void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(session_mutex_);
     auto it = connection_info_.find(hdl);
     if (it == connection_info_.end()) {
         return;
@@ -187,7 +179,7 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
     if (!info.account_id.has_value() || !info.room_id.has_value()) {
         return;
     }
-    get_or_create_room(*info.room_id).apply_command(hdl_to_id_.at(hdl), line);
+    rooms_.get_or_create(*info.room_id).apply_command(hdl_to_id_.at(hdl), line);
 }
 
 bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, Session& info, const std::string& line) {
@@ -258,7 +250,7 @@ void GameServer::run_tick_loop() {
         }
 
         {
-            std::lock_guard<std::mutex> lock(mutex_);
+            std::lock_guard<std::mutex> lock(session_mutex_);
             matchmaking_.tick(constants::kServerTickMs);
             if (waiting_account_id_) {
                 std::optional<long long> waiting_ms = matchmaking_.waiting_ms(*waiting_account_id_);
@@ -274,11 +266,9 @@ void GameServer::run_tick_loop() {
         }
 
         std::vector<std::string> room_ids;
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            room_ids.reserve(rooms_.size());
-            for (const auto& [room_id, room] : rooms_) {
-                room_ids.push_back(room_id);
+        for (size_t p = 0; p < rooms_.partition_count(); ++p) {
+            for (const RoomRegistry::Entry& entry : rooms_.rooms_in_partition(p)) {
+                room_ids.push_back(entry.room_id);
             }
         }
         for (const std::string& room_id : room_ids) {
@@ -295,14 +285,15 @@ void GameServer::run_tick_loop() {
 }
 
 void GameServer::broadcast(const std::string& room_id, const std::string& payload) {
+    GameRoom* room = rooms_.find(room_id);
+    if (!room) {
+        return;
+    }
+    std::vector<Member> members = room->members();
     std::vector<websocketpp::connection_hdl> targets;
     {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto room_it = rooms_.find(room_id);
-        if (room_it == rooms_.end()) {
-            return;
-        }
-        for (const Member& member : room_it->second->members()) {
+        std::lock_guard<std::mutex> lock(session_mutex_);
+        for (const Member& member : members) {
             auto hdl_it = id_to_hdl_.find(member.id);
             if (hdl_it != id_to_hdl_.end()) {
                 targets.push_back(hdl_it->second);
