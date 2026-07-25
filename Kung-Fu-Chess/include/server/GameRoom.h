@@ -3,11 +3,27 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 #include "engine/Controller.h"
 #include "engine/GameEngine.h"
 #include "engine/GameSnapshot.h"
 #include "board/Types.h"
+#include "server/ConnectionId.h"
+
+// A connection currently attached to a GameRoom, player or spectator.
+struct Member {
+    ConnectionId id;
+    std::optional<Color> color; // nullopt = spectator
+    int account_id;
+};
+
+// Which color seats are currently taken.
+struct SeatOccupancy {
+    bool white_occupied;
+    bool black_occupied;
+};
 
 // Owns exactly one game's state (a Controller) behind its own mutex, so
 // GameServer can hold one GameRoom per room without any of them sharing
@@ -28,7 +44,21 @@ public:
 
     GameSnapshot snapshot() const;
 
+    // Adds id as a member with the given color/account_id, or overwrites its
+    // color/account_id in place if id is already a member.
+    void add_member(ConnectionId id, std::optional<Color> color, int account_id);
+
+    // Removes id from the room; a no-op if id isn't currently a member.
+    void remove_member(ConnectionId id);
+
+    // Snapshot of every current member, players and spectators alike.
+    std::vector<Member> members() const;
+
+    // Which color seats are currently taken by a member.
+    SeatOccupancy seat_occupancy() const;
+
 private:
     Controller controller_;
     mutable std::mutex mutex_;
+    std::unordered_map<ConnectionId, Member> members_;
 };

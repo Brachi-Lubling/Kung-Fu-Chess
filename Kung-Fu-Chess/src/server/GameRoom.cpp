@@ -23,3 +23,36 @@ GameSnapshot GameRoom::snapshot() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return controller_.snapshot();
 }
+
+void GameRoom::add_member(ConnectionId id, std::optional<Color> color, int account_id) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    members_[id] = Member{ id, color, account_id };
+}
+
+void GameRoom::remove_member(ConnectionId id) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    members_.erase(id);
+}
+
+std::vector<Member> GameRoom::members() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::vector<Member> result;
+    result.reserve(members_.size());
+    for (const auto& [id, member] : members_) {
+        result.push_back(member);
+    }
+    return result;
+}
+
+SeatOccupancy GameRoom::seat_occupancy() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    SeatOccupancy occupancy{ false, false };
+    for (const auto& [id, member] : members_) {
+        if (member.color == Color::w) {
+            occupancy.white_occupied = true;
+        } else if (member.color == Color::b) {
+            occupancy.black_occupied = true;
+        }
+    }
+    return occupancy;
+}
