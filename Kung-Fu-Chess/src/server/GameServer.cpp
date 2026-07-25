@@ -62,7 +62,7 @@ GameServer::ConnectionMap::iterator GameServer::find_connection_by_account(int a
     return connection_info_.end();
 }
 
-void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& info) {
+void GameServer::handle_play(websocketpp::connection_hdl hdl, Session& info) {
     const int account_id = *info.account_id;
     matchmaking_.enqueue(account_id);
     std::optional<Match> match = matchmaking_.poll(account_id);
@@ -74,7 +74,6 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& in
 
     GameRoom& room = get_or_create_room(match->room_code);
     info.room_id = match->room_code;
-    info.color = match->color;
     room.add_member(hdl_to_id_.at(hdl), match->color, account_id);
     send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
 
@@ -87,13 +86,12 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& in
     auto other_it = find_connection_by_account(other_account_id);
     if (other_it != connection_info_.end()) {
         other_it->second.room_id = other_match->room_code;
-        other_it->second.color = other_match->color;
         room.add_member(hdl_to_id_.at(other_it->first), other_match->color, *other_it->second.account_id);
         send_to(other_it->first, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
     }
 }
 
-void GameServer::handle_watch(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& room_code) {
+void GameServer::handle_watch(websocketpp::connection_hdl hdl, Session& info, const std::string& room_code) {
     auto room_it = rooms_.find(room_code);
     if (room_it == rooms_.end()) {
         send_to(hdl, LobbyReply::watch_fail("room_not_found").to_line());
@@ -145,7 +143,7 @@ void GameServer::install_handlers() {
 
 void GameServer::on_open(websocketpp::connection_hdl hdl) {
     std::lock_guard<std::mutex> lock(mutex_);
-    connection_info_[hdl] = ConnectionInfo{ std::nullopt, std::nullopt, std::nullopt };
+    connection_info_[hdl] = Session{ std::nullopt, std::nullopt };
     const ConnectionId id = next_connection_id_++;
     hdl_to_id_[hdl] = id;
     id_to_hdl_[id] = hdl;
@@ -177,7 +175,7 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
     if (it == connection_info_.end()) {
         return;
     }
-    ConnectionInfo& info = it->second;
+    Session& info = it->second;
     const std::string& line = msg->get_payload();
 
     if (try_handle_auth(hdl, info, line)) {
@@ -192,7 +190,7 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
     get_or_create_room(*info.room_id).apply_command(hdl_to_id_.at(hdl), line);
 }
 
-bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line) {
+bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, Session& info, const std::string& line) {
     std::optional<AuthCommand> auth_command = AuthCommand::from_line(line);
     if (!auth_command) {
         return false;
@@ -209,7 +207,7 @@ bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, ConnectionInfo
     return true;
 }
 
-bool GameServer::try_handle_lobby(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line) {
+bool GameServer::try_handle_lobby(websocketpp::connection_hdl hdl, Session& info, const std::string& line) {
     std::optional<LobbyCommand> lobby_command = LobbyCommand::from_line(line);
     if (!lobby_command) {
         return false;
