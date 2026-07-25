@@ -140,6 +140,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\server\RoomRegistry.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\server\ConnectionRegistry.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -209,6 +212,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\server\GameServer.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\server\GameRoom.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\server\RoomRegistry.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\server\ConnectionRegistry.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\RoomCodeGenerator.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h" />
