@@ -84,6 +84,9 @@
     <ClCompile Include="src\lobby\MatchmakingQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\lobby\LobbyCoordinator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\protocol\Command.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -195,6 +198,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\server\ConnectionRegistry.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lobby\LobbyCoordinator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\lobby\MatchmakingQueue.h">

@@ -152,6 +152,9 @@
     <ClCompile Include="..\Kung-Fu-Chess\src\lobby\MatchmakingQueue.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCoordinator.cpp">
+      <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthCommand.cpp">
       <ObjectFileName>$(IntDir)Engine\%(Filename).obj</ObjectFileName>
     </ClCompile>
@@ -216,6 +219,7 @@
     <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\RoomCodeGenerator.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h" />
+    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCoordinator.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCommand.h" />
     <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthReply.h" />
