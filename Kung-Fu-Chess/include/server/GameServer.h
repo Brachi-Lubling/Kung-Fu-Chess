@@ -131,6 +131,32 @@ private:
     // with the room's current seat occupancy. Caller must already hold mutex_.
     void handle_watch(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& room_code);
 
+    // One-time ws_server_ setup (asio init, log channels). Called from start(), before
+    // any handler is installed.
+    void configure_ws_server();
+
+    // Wires ws_server_'s open/close/message handlers to on_open/on_close/on_message.
+    void install_handlers();
+
+    void on_open(websocketpp::connection_hdl hdl);
+    void on_close(websocketpp::connection_hdl hdl);
+
+    // Routes one inbound line for hdl: auth commands (see AuthCommand), then --
+    // if authenticated and still roomless -- lobby commands (see LobbyCommand),
+    // then, once account_id and room_id are both set, forwards the line as-is
+    // to that room's apply_command.
+    void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
+
+    // If line parses as an AuthCommand, applies it (replying ok/fail, and setting
+    // info.account_id on success) and returns true. Returns false, doing nothing,
+    // if line isn't an auth command. Caller must already hold mutex_.
+    bool try_handle_auth(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line);
+
+    // If line parses as a LobbyCommand, dispatches it to handle_play/handle_watch
+    // and returns true. Returns false, doing nothing, if line isn't a lobby command.
+    // Caller must already hold mutex_.
+    bool try_handle_lobby(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line);
+
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
     AccountStore accounts_;

@@ -32,16 +32,12 @@ void GameServer::tick(int milliseconds) {
 
 void GameServer::apply_command(const std::string& room_id, const std::string& line, Color acting_color) {
     std::lock_guard<std::mutex> lock(mutex_);
-    // A command is an intentional action that should bring a room into
-    // existence (mirroring the future WS-open-creates-a-room behavior),
-    // unlike snapshot()'s read-only "no such room" semantics below.
     GameRoom& room = get_or_create_room(room_id);
     room.apply_command(line, acting_color);
 }
 
 std::optional<GameSnapshot> GameServer::snapshot(const std::string& room_id) const {
     std::lock_guard<std::mutex> lock(mutex_);
-    // A read-only query never fabricates a room, unlike apply_command above.
     auto it = rooms_.find(room_id);
     if (it == rooms_.end()) {
         return std::nullopt;
@@ -71,28 +67,21 @@ void GameServer::handle_play(websocketpp::connection_hdl hdl, ConnectionInfo& in
     matchmaking_.enqueue(account_id);
     std::optional<Match> match = matchmaking_.poll(account_id);
     if (!match) {
-        // Still (or newly) the sole waiter; enqueue() above either created that slot or
-        // just refreshed its wait-clock.
         waiting_account_id_ = account_id;
         send_to(hdl, LobbyReply::searching().to_line());
         return;
     }
 
-    // This connection was the 2nd arrival: enqueue() above paired it with whoever was
-    // already waiting. Pre-create the room so it's ready the instant either side's next
-    // message references it.
     get_or_create_room(match->room_code);
     info.room_id = match->room_code;
     info.color = match->color;
     send_to(hdl, LobbyReply::matched(match->room_code, match->color).to_line());
 
-    // The previously-waiting connection just got paired too; find it and deliver its own
-    // matched reply.
     const int other_account_id = *waiting_account_id_;
     waiting_account_id_.reset();
     std::optional<Match> other_match = matchmaking_.poll(other_account_id);
     if (!other_match) {
-        return; // shouldn't happen: enqueue() above paired the two waiters atomically
+        return; 
     }
     auto other_it = find_connection_by_account(other_account_id);
     if (other_it != connection_info_.end()) {
@@ -109,7 +98,6 @@ void GameServer::handle_watch(websocketpp::connection_hdl hdl, ConnectionInfo& i
         return;
     }
 
-    // A spectator: room assigned, color left std::nullopt.
     info.room_id = room_code;
 
     bool white_occupied = false;
@@ -133,69 +121,8 @@ void GameServer::start(uint16_t port) {
         return;
     }
 
-    ws_server_.init_asio();
-    ws_server_.set_access_channels(websocketpp::log::alevel::none);
-    ws_server_.clear_access_channels(websocketpp::log::alevel::all);
-    ws_server_.set_error_channels(websocketpp::log::elevel::none);
-
-    ws_server_.set_open_handler([this](websocketpp::connection_hdl hdl) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        // Every connection is tracked from the moment it opens, but starts out
-        // roomless; a lobby command (see the message handler below) is what
-        // assigns room_id/color, once this connection has also logged in.
-        connection_info_[hdl] = ConnectionInfo{ std::nullopt, std::nullopt, std::nullopt };
-    });
-    ws_server_.set_close_handler([this](websocketpp::connection_hdl hdl) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        connection_info_.erase(hdl);
-    });
-    ws_server_.set_message_handler([this](websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = connection_info_.find(hdl);
-        if (it == connection_info_.end()) {
-            // Shouldn't normally happen (open fires before any message); same
-            // "drop silently" policy as any other unrouted/malformed input.
-            return;
-        }
-        ConnectionInfo& info = it->second;
-
-        std::optional<AuthCommand> auth_command = AuthCommand::from_line(msg->get_payload());
-        if (auth_command) {
-            if (info.account_id.has_value()) {
-                send_to(hdl, AuthReply::fail("already_logged_in").to_line());
-                return;
-            }
-            AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
-            send_to(hdl, reply.to_line());
-            if (reply.kind() == AuthReply::Kind::ok) {
-                info.account_id = reply.account_id();
-            }
-            return;
-        }
-
-        if (info.account_id.has_value() && !info.room_id.has_value()) {
-            std::optional<LobbyCommand> lobby_command = LobbyCommand::from_line(msg->get_payload());
-            if (lobby_command) {
-                switch (lobby_command->kind()) {
-                    case LobbyCommand::Kind::play:
-                        handle_play(hdl, info);
-                        break;
-                    case LobbyCommand::Kind::watch:
-                        handle_watch(hdl, info, *lobby_command->room_code());
-                        break;
-                }
-                return;
-            }
-        }
-
-        if (!info.account_id.has_value() || !info.room_id.has_value()) {
-            // Not logged in yet, or logged in but hasn't chosen play/watch yet (e.g. a
-            // stray game command); same "ignore unauthorized input" policy used
-            // everywhere else.
-            return;
-        }
-        get_or_create_room(*info.room_id).apply_command(msg->get_payload(), info.color);
-    });
+    configure_ws_server();
+    install_handlers();
 
     ws_server_.listen(port);
     ws_server_.start_accept();
@@ -203,14 +130,90 @@ void GameServer::start(uint16_t port) {
 
     websocketpp::lib::asio::error_code ec;
     auto endpoint = ws_server_.get_local_endpoint(ec);
-    // Should never fail right after a successful listen(); an assert is more
-    // honest here than silently handing back the OS-assign sentinel (0) as
-    // if it were the real bound port.
     assert(!ec && "GameServer::start: get_local_endpoint failed after listen()");
     port_ = ec ? port : endpoint.port();
 
     io_thread_ = std::thread([this] { ws_server_.run(); });
     tick_thread_ = std::thread(&GameServer::run_tick_loop, this);
+}
+
+void GameServer::configure_ws_server() {
+    ws_server_.init_asio();
+    ws_server_.set_access_channels(websocketpp::log::alevel::none);
+    ws_server_.clear_access_channels(websocketpp::log::alevel::all);
+    ws_server_.set_error_channels(websocketpp::log::elevel::none);
+}
+
+void GameServer::install_handlers() {
+    ws_server_.set_open_handler([this](websocketpp::connection_hdl hdl) { on_open(hdl); });
+    ws_server_.set_close_handler([this](websocketpp::connection_hdl hdl) { on_close(hdl); });
+    ws_server_.set_message_handler([this](websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
+        on_message(hdl, msg);
+    });
+}
+
+void GameServer::on_open(websocketpp::connection_hdl hdl) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    connection_info_[hdl] = ConnectionInfo{ std::nullopt, std::nullopt, std::nullopt };
+}
+
+void GameServer::on_close(websocketpp::connection_hdl hdl) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    connection_info_.erase(hdl);
+}
+
+void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = connection_info_.find(hdl);
+    if (it == connection_info_.end()) {
+        return;
+    }
+    ConnectionInfo& info = it->second;
+    const std::string& line = msg->get_payload();
+
+    if (try_handle_auth(hdl, info, line)) {
+        return;
+    }
+    if (info.account_id.has_value() && !info.room_id.has_value() && try_handle_lobby(hdl, info, line)) {
+        return;
+    }
+    if (!info.account_id.has_value() || !info.room_id.has_value()) {
+        return;
+    }
+    get_or_create_room(*info.room_id).apply_command(line, info.color);
+}
+
+bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line) {
+    std::optional<AuthCommand> auth_command = AuthCommand::from_line(line);
+    if (!auth_command) {
+        return false;
+    }
+    if (info.account_id.has_value()) {
+        send_to(hdl, AuthReply::fail("already_logged_in").to_line());
+        return true;
+    }
+    AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
+    send_to(hdl, reply.to_line());
+    if (reply.kind() == AuthReply::Kind::ok) {
+        info.account_id = reply.account_id();
+    }
+    return true;
+}
+
+bool GameServer::try_handle_lobby(websocketpp::connection_hdl hdl, ConnectionInfo& info, const std::string& line) {
+    std::optional<LobbyCommand> lobby_command = LobbyCommand::from_line(line);
+    if (!lobby_command) {
+        return false;
+    }
+    switch (lobby_command->kind()) {
+        case LobbyCommand::Kind::play:
+            handle_play(hdl, info);
+            break;
+        case LobbyCommand::Kind::watch:
+            handle_watch(hdl, info, *lobby_command->room_code());
+            break;
+    }
+    return true;
 }
 
 uint16_t GameServer::port() const {
@@ -221,19 +224,6 @@ void GameServer::stop() {
     running_ = false;
 
     if (started_) {
-        // stop_listening()/stop() mutate transport state (the acceptor, the
-        // io_service itself) that io_thread_ concurrently touches via its
-        // perpetually-outstanding async_accept; calling them directly from
-        // this (foreign) thread would race that. Posting onto ws_server_'s
-        // own io_service runs them serialized with everything else already
-        // scheduled there instead. ws_server_.stop() makes run() return, so
-        // io_thread_ exits on its own once this handler completes.
-        //
-        // This is an abrupt teardown, not a graceful WS close handshake:
-        // stop() halts the io_service before any close frame we might queue
-        // here could actually be written, so connected clients just see the
-        // TCP connection drop. Nothing in this codebase distinguishes that
-        // from a clean close yet, so there's no handshake-draining logic.
         ws_server_.get_io_service().post([this]() {
             websocketpp::lib::error_code ec;
             ws_server_.stop_listening(ec);
@@ -251,25 +241,15 @@ void GameServer::stop() {
 }
 
 void GameServer::run_tick_loop() {
-    // sleep_until against an absolute deadline (rather than repeated
-    // sleep_for(constants::kServerTickMs)) avoids compounding drift from the OS timer's
-    // coarse resolution, keeping the virtual clock from lagging behind wall-clock time
-    // over many iterations.
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
         try {
             tick(constants::kServerTickMs);
         } catch (const std::exception&) {
-            // Stop rather than retry into the same failure every tick;
-            // pre-thread, an exception from tick() would have reached the caller.
             running_ = false;
             break;
         }
 
-        // Advances matchmaking_'s wait-clock and, if the sole waiter has been waiting
-        // past the timeout, cancels it and notifies its connection -- a short, self-
-        // contained lock scope (like the one below), not held across the blocking
-        // sends further down.
         {
             std::lock_guard<std::mutex> lock(mutex_);
             matchmaking_.tick(constants::kServerTickMs);
@@ -286,10 +266,6 @@ void GameServer::run_tick_loop() {
             }
         }
 
-        // Snapshot which rooms currently exist first (without holding
-        // mutex_ across snapshot()/broadcast(), which each take it
-        // themselves) so a room created mid-tick just waits for the next
-        // iteration rather than racing this one.
         std::vector<std::string> room_ids;
         {
             std::lock_guard<std::mutex> lock(mutex_);
