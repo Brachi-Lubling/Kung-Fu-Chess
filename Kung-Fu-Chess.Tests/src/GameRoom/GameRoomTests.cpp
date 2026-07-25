@@ -27,6 +27,15 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
     return std::nullopt;
 }
 
+std::optional<Member> find_member(const std::vector<Member>& members, ConnectionId id) {
+    for (const Member& member : members) {
+        if (member.id == id) {
+            return member;
+        }
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 TEST_SUITE("GameRoom") {
@@ -85,6 +94,163 @@ TEST_CASE("two independently constructed rooms never interfere with each other's
 
     CHECK(room_a.snapshot().selected_w == Position{ 0, 2 });
     CHECK(room_b.snapshot().selected_w == std::nullopt);
+}
+
+}
+
+TEST_SUITE("GameRoom::members") {
+
+TEST_CASE("a freshly constructed room has no members") {
+    GameRoom room(make_board());
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("adding a member with a color makes it appear in members()") {
+    GameRoom room(make_board());
+
+    room.add_member(1, Color::w, 42);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 1);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 42);
+}
+
+TEST_CASE("adding a spectator (std::nullopt color) makes it appear in members() with no color") {
+    GameRoom room(make_board());
+
+    room.add_member(2, std::nullopt, 7);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].color == std::nullopt);
+    CHECK(members[0].account_id == 7);
+}
+
+TEST_CASE("adding two distinct members makes both appear in members()") {
+    GameRoom room(make_board());
+
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 2);
+
+    std::optional<Member> white = find_member(members, 1);
+    REQUIRE(white.has_value());
+    CHECK(white->color == Color::w);
+    CHECK(white->account_id == 10);
+
+    std::optional<Member> black = find_member(members, 2);
+    REQUIRE(black.has_value());
+    CHECK(black->color == Color::b);
+    CHECK(black->account_id == 20);
+}
+
+TEST_CASE("adding a member with an id already in use overwrites it in place, not a duplicate") {
+    GameRoom room(make_board());
+
+    room.add_member(1, Color::w, 10);
+    room.add_member(1, std::nullopt, 99);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].color == std::nullopt);
+    CHECK(members[0].account_id == 99);
+}
+
+TEST_CASE("removing a member makes it disappear from members()") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.remove_member(1);
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("removing an id that was never a member is a no-op") {
+    GameRoom room(make_board());
+
+    room.remove_member(999);
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("two independently constructed rooms never interfere with each other's membership") {
+    GameRoom room_a(make_board());
+    GameRoom room_b(make_board());
+
+    room_a.add_member(1, Color::w, 10);
+
+    CHECK(room_b.members().empty());
+}
+
+}
+
+TEST_SUITE("GameRoom::seat_occupancy") {
+
+TEST_CASE("a freshly constructed room has no seats occupied") {
+    GameRoom room(make_board());
+
+    SeatOccupancy occupancy = room.seat_occupancy();
+
+    CHECK_FALSE(occupancy.white_occupied);
+    CHECK_FALSE(occupancy.black_occupied);
+}
+
+TEST_CASE("a member seated as white occupies only the white seat") {
+    GameRoom room(make_board());
+
+    room.add_member(1, Color::w, 10);
+
+    SeatOccupancy occupancy = room.seat_occupancy();
+    CHECK(occupancy.white_occupied);
+    CHECK_FALSE(occupancy.black_occupied);
+}
+
+TEST_CASE("a member seated as black occupies only the black seat") {
+    GameRoom room(make_board());
+
+    room.add_member(1, Color::b, 10);
+
+    SeatOccupancy occupancy = room.seat_occupancy();
+    CHECK_FALSE(occupancy.white_occupied);
+    CHECK(occupancy.black_occupied);
+}
+
+TEST_CASE("a spectator occupies no seat") {
+    GameRoom room(make_board());
+
+    room.add_member(1, std::nullopt, 10);
+
+    SeatOccupancy occupancy = room.seat_occupancy();
+    CHECK_FALSE(occupancy.white_occupied);
+    CHECK_FALSE(occupancy.black_occupied);
+}
+
+TEST_CASE("one member of each color occupies both seats") {
+    GameRoom room(make_board());
+
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    SeatOccupancy occupancy = room.seat_occupancy();
+    CHECK(occupancy.white_occupied);
+    CHECK(occupancy.black_occupied);
+}
+
+TEST_CASE("removing the white member frees only the white seat") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.remove_member(1);
+
+    SeatOccupancy occupancy = room.seat_occupancy();
+    CHECK_FALSE(occupancy.white_occupied);
+    CHECK(occupancy.black_occupied);
 }
 
 }
