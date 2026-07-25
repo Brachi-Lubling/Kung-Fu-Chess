@@ -23,6 +23,7 @@
 #include "auth/AccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
+#include "server/ConnectionId.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
 #include "lobby/MatchmakingQueue.h"
@@ -178,6 +179,14 @@ private:
     // Each open connection's state (see ConnectionInfo above), keyed by
     // handle. Every connection is tracked here from the moment it opens.
     ConnectionMap connection_info_;
+
+    // Populated in on_open/on_close alongside connection_info_; not yet read
+    // anywhere -- the bridge to GameRoom-owned membership, wired up in a
+    // later step.
+    std::map<websocketpp::connection_hdl, ConnectionId, std::owner_less<websocketpp::connection_hdl>> hdl_to_id_;
+    std::unordered_map<ConnectionId, websocketpp::connection_hdl> id_to_hdl_;
+    ConnectionId next_connection_id_{ 0 };
+
     uint16_t port_{ 0 };
     bool started_{ false };
 };

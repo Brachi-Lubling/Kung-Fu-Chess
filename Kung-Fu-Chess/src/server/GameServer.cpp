@@ -155,11 +155,19 @@ void GameServer::install_handlers() {
 void GameServer::on_open(websocketpp::connection_hdl hdl) {
     std::lock_guard<std::mutex> lock(mutex_);
     connection_info_[hdl] = ConnectionInfo{ std::nullopt, std::nullopt, std::nullopt };
+    const ConnectionId id = next_connection_id_++;
+    hdl_to_id_[hdl] = id;
+    id_to_hdl_[id] = hdl;
 }
 
 void GameServer::on_close(websocketpp::connection_hdl hdl) {
     std::lock_guard<std::mutex> lock(mutex_);
     connection_info_.erase(hdl);
+    auto it = hdl_to_id_.find(hdl);
+    if (it != hdl_to_id_.end()) {
+        id_to_hdl_.erase(it->second);
+        hdl_to_id_.erase(it);
+    }
 }
 
 void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
