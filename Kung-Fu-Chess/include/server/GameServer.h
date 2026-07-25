@@ -9,6 +9,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <vector>
 
 // websocketpp's handshake helpers (md5/sha1/frame) trip MSVC's C4267 under
 // our warning level; not our code to fix, so silence it just for the vendor
@@ -88,7 +89,10 @@ public:
     void stop();
 
 private:
-    void run_tick_loop();
+    // Every kServerTickMs, ticks, snapshots, and broadcasts only the rooms rooms_
+    // currently assigns to partition_index -- never touches any other partition, so
+    // N of these running on N threads never contend over room state.
+    void run_partition_tick_loop(size_t partition_index);
 
     // Periodically ticks matchmaking_'s wait-clock and times out the sole waiter
     // past kMatchmakingTimeoutSeconds. Runs on its own thread since this is
@@ -166,7 +170,7 @@ private:
 
     RoomRegistry rooms_;
     mutable std::mutex session_mutex_;
-    std::thread tick_thread_;
+    std::vector<std::thread> tick_threads_;
     std::thread matchmaking_thread_;
     std::thread io_thread_;
     std::atomic<bool> running_{ false };

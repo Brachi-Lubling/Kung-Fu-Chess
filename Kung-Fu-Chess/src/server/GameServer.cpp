@@ -115,7 +115,10 @@ void GameServer::start(uint16_t port) {
     port_ = ec ? port : endpoint.port();
 
     io_thread_ = std::thread([this] { ws_server_.run(); });
-    tick_thread_ = std::thread(&GameServer::run_tick_loop, this);
+    tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
+    for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
+        tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
+    }
     matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
 }
 
@@ -232,8 +235,10 @@ void GameServer::stop() {
         started_ = false;
     }
 
-    if (tick_thread_.joinable()) {
-        tick_thread_.join();
+    for (std::thread& thread : tick_threads_) {
+        if (thread.joinable()) {
+            thread.join();
+        }
     }
     if (matchmaking_thread_.joinable()) {
         matchmaking_thread_.join();
@@ -243,28 +248,23 @@ void GameServer::stop() {
     }
 }
 
-void GameServer::run_tick_loop() {
+void GameServer::run_partition_tick_loop(size_t partition_index) {
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
+        std::vector<RoomRegistry::Entry> entries = rooms_.rooms_in_partition(partition_index);
         try {
-            tick(constants::kServerTickMs);
+            for (const RoomRegistry::Entry& entry : entries) {
+                entry.room->tick(constants::kServerTickMs);
+            }
         } catch (const std::exception&) {
             running_ = false;
             break;
         }
 
-        std::vector<std::string> room_ids;
-        for (size_t p = 0; p < rooms_.partition_count(); ++p) {
-            for (const RoomRegistry::Entry& entry : rooms_.rooms_in_partition(p)) {
-                room_ids.push_back(entry.room_id);
-            }
-        }
-        for (const std::string& room_id : room_ids) {
-            std::optional<GameSnapshot> snap = snapshot(room_id);
-            if (snap) {
-                nlohmann::json json = *snap;
-                broadcast(room_id, json.dump());
-            }
+        for (const RoomRegistry::Entry& entry : entries) {
+            GameSnapshot snap = entry.room->snapshot();
+            nlohmann::json json = snap;
+            broadcast(entry.room_id, json.dump());
         }
 
         next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
