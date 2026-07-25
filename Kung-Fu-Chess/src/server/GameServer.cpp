@@ -310,11 +310,16 @@ void GameServer::run_tick_loop() {
 
 void GameServer::broadcast(const std::string& room_id, const std::string& payload) {
     std::lock_guard<std::mutex> lock(mutex_);
-    for (const auto& [hdl, info] : connection_info_) {
-        if (info.room_id != room_id) {
+    auto room_it = rooms_.find(room_id);
+    if (room_it == rooms_.end()) {
+        return;
+    }
+    for (const Member& member : room_it->second->members()) {
+        auto hdl_it = id_to_hdl_.find(member.id);
+        if (hdl_it == id_to_hdl_.end()) {
             continue;
         }
-        send_to(hdl, payload);
+        send_to(hdl_it->second, payload);
     }
 }
 
