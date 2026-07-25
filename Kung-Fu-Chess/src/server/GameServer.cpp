@@ -103,20 +103,8 @@ void GameServer::handle_watch(websocketpp::connection_hdl hdl, ConnectionInfo& i
     info.room_id = room_code;
     room_it->second->add_member(hdl_to_id_.at(hdl), std::nullopt, *info.account_id);
 
-    bool white_occupied = false;
-    bool black_occupied = false;
-    for (const auto& entry : connection_info_) {
-        const ConnectionInfo& other_info = entry.second;
-        if (other_info.room_id != room_code) {
-            continue;
-        }
-        if (other_info.color == Color::w) {
-            white_occupied = true;
-        } else if (other_info.color == Color::b) {
-            black_occupied = true;
-        }
-    }
-    send_to(hdl, LobbyReply::watch_joined(room_code, white_occupied, black_occupied).to_line());
+    SeatOccupancy occupancy = room_it->second->seat_occupancy();
+    send_to(hdl, LobbyReply::watch_joined(room_code, occupancy.white_occupied, occupancy.black_occupied).to_line());
 }
 
 void GameServer::start(uint16_t port) {
