@@ -28,10 +28,14 @@
 class GameServer {
 public:
     using BoardFactory = std::function<Board()>;
+    using RoomTicker = std::function<void(const std::string& room_id, GameRoom& room, int milliseconds)>;
 
     explicit GameServer(std::string accounts_db_path,
                          BoardFactory board_factory = &Parser::standard_starting_board,
-                         long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell);
+                         long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell,
+                         RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {
+                             room.tick(milliseconds);
+                         });
     ~GameServer();
 
     void tick(int milliseconds);
@@ -48,6 +52,8 @@ public:
 
 private:
     void run_partition_tick_loop(size_t partition_index);
+
+    void tick_and_publish_room(const RoomRegistry::Entry& entry);
 
     void run_matchmaking_loop();
 
@@ -70,6 +76,7 @@ private:
 
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
+    RoomTicker room_ticker_;
     AccountStore accounts_;
 
     RoomRegistry rooms_;

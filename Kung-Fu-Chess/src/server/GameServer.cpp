@@ -3,6 +3,7 @@
 #include <cassert>
 #include <chrono>
 #include <exception>
+#include <iostream>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -13,8 +14,10 @@
 #include "Constants.h"
 #include "protocol/GameSnapshotJson.h"
 
-GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell)
-    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path),
+GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell,
+                        RoomTicker room_ticker)
+    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
+      room_ticker_(std::move(room_ticker)), accounts_(accounts_db_path),
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(rooms_, connections_, [this](websocketpp::connection_hdl hdl, const std::string& line) { send_to(hdl, line); }) {
 }
@@ -168,23 +171,25 @@ void GameServer::run_partition_tick_loop(size_t partition_index) {
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
         std::vector<RoomRegistry::Entry> entries = rooms_.rooms_in_partition(partition_index);
-        try {
-            for (const RoomRegistry::Entry& entry : entries) {
-                entry.room->tick(constants::kServerTickMs);
-            }
-        } catch (const std::exception&) {
-            running_ = false;
-            break;
-        }
-
         for (const RoomRegistry::Entry& entry : entries) {
-            GameSnapshot snap = entry.room->snapshot();
-            nlohmann::json json = snap;
-            broadcast(entry.room_id, json.dump());
+            tick_and_publish_room(entry);
         }
 
         next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
         std::this_thread::sleep_until(next_deadline);
+    }
+}
+
+void GameServer::tick_and_publish_room(const RoomRegistry::Entry& entry) {
+    try {
+        room_ticker_(entry.room_id, *entry.room, constants::kServerTickMs);
+        GameSnapshot snap = entry.room->snapshot();
+        nlohmann::json json = snap;
+        broadcast(entry.room_id, json.dump());
+    } catch (const std::exception& e) {
+        std::cerr << "GameServer: tick threw in room '" << entry.room_id << "': " << e.what() << '\n';
+    } catch (...) {
+        std::cerr << "GameServer: tick threw unknown exception in room '" << entry.room_id << "'" << '\n';
     }
 }
 
