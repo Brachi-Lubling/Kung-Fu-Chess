@@ -5,7 +5,6 @@
 
 TEST_SUITE("Piece::Pawn") {
 
-// ---- direction of travel -----------------------------------------------------
 
 TEST_CASE("a white pawn moves upward, toward decreasing y") {
     Pawn pawn;
@@ -35,7 +34,6 @@ TEST_CASE("a black pawn cannot move upward") {
     CHECK_FALSE(pawn.is_available_move(4, 4, 4, 3, board));
 }
 
-// ---- two-cell moves from the home row -------------------------------------------
 
 TEST_CASE("a white pawn on its home row can move two cells forward") {
     Pawn pawn;
@@ -89,7 +87,6 @@ TEST_CASE("a two-cell move sideways or on the diagonal is illegal") {
     CHECK_FALSE(pawn.is_available_move(4, 6, 6, 4, board));
 }
 
-// ---- has_blockers on the two-cell move -------------------------------------------
 
 TEST_CASE("has_blockers is true for a two-cell move with a piece in the way") {
     Pawn pawn;
@@ -106,7 +103,6 @@ TEST_CASE("has_blockers is false for a two-cell move with a clear path") {
     CHECK_FALSE(pawn.has_blockers(4, 6, 4, 4, board));
 }
 
-// ---- diagonal captures ---------------------------------------------------------
 
 TEST_CASE("a white pawn captures an enemy piece diagonally forward") {
     Pawn pawn;
@@ -139,7 +135,6 @@ TEST_CASE("a diagonal move onto a piece of the same color is illegal") {
     CHECK_FALSE(pawn.is_available_move(4, 4, 5, 3, board));
 }
 
-// ---- capturing straight ahead is illegal ----------------------------------------
 
 TEST_CASE("a pawn cannot capture a piece directly ahead of it") {
     Pawn pawn;
@@ -149,7 +144,6 @@ TEST_CASE("a pawn cannot capture a piece directly ahead of it") {
     CHECK_FALSE(pawn.is_available_move(4, 4, 4, 3, board));
 }
 
-// ---- has_blockers -----------------------------------------------------------
 
 TEST_CASE("has_blockers returns false for a normal one-cell move") {
     Pawn pawn;

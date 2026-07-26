@@ -29,7 +29,6 @@ void Controller::click(Position cell, Color acting_color) {
         return;
     }
 
-    // Starting a fresh selection: only take if the clicked piece is acting_color's own.
     if (clicked_cell_is_selectable && clicked_color == acting_color) {
         selected_for(acting_color) = cell;
     }
@@ -56,7 +55,6 @@ void Controller::print(std::ostream& out) const {
     engine_.print(out);
 }
 
-// Overlays the controller-owned selection cursor onto the engine's snapshot; GameEngine has no concept of UI selection.
 GameSnapshot Controller::snapshot() const {
     GameSnapshot snap = engine_.snapshot();
     snap.selected_w = selected_w_;

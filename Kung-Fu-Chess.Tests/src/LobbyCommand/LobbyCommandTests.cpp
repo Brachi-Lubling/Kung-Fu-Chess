@@ -37,7 +37,6 @@ TEST_CASE("commands differing in room code are not equal") {
     CHECK_FALSE(LobbyCommand::watch("AB234C") == LobbyCommand::watch("XY987Z"));
 }
 
-// ---- wire encoding ----------------------------------------------------------
 
 TEST_CASE("to_line encodes play/watch") {
     CHECK(LobbyCommand::play().to_line() == "play");

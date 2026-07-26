@@ -44,7 +44,6 @@ public:
 
     bool advance(int milliseconds);
 
-    // Every piece removed from the board via capture, in order (promotions don't count).
     const std::vector<Cell>& captured_pieces() const { return captured_pieces_; }
 
 private:

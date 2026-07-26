@@ -5,7 +5,6 @@
 
 class GraphicsComponent {
 public:
-    // frame_paths non-empty, frame_duration_ms > 0, else throws std::invalid_argument.
     GraphicsComponent(std::vector<std::string> frame_paths, int frame_duration_ms);
 
     void update(int dt_ms);

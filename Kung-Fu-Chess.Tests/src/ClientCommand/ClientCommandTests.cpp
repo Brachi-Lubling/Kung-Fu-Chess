@@ -24,14 +24,14 @@ std::string board_of(const Controller& controller) {
     return oss.str();
 }
 
-} // namespace
+}
 
 TEST_SUITE("ClientCommand::apply") {
 
 TEST_CASE("a click line selects the clicked cell") {
     Controller controller(make_board());
 
-    ClientCommand::apply(controller, "click 0 0", Color::b); // (0,0) = bR
+    ClientCommand::apply(controller, "click 0 0", Color::b);
 
     REQUIRE(controller.has_selection(Color::b));
     CHECK(controller.selected(Color::b)->x == 0);
@@ -60,8 +60,8 @@ TEST_CASE("a deselect line cancels the active selection") {
 
 TEST_CASE("a wait line is ignored") {
     Controller controller(make_board());
-    ClientCommand::apply(controller, "click 0 0", Color::b); // select bR at (0,0)
-    ClientCommand::apply(controller, "click 0 1", Color::b); // schedule move to (0,1)
+    ClientCommand::apply(controller, "click 0 0", Color::b);
+    ClientCommand::apply(controller, "click 0 1", Color::b);
 
     ClientCommand::apply(controller, "wait " + std::to_string(GameEngine::kDefaultMoveMsPerCell), Color::b);
 
@@ -99,12 +99,11 @@ TEST_CASE("malformed input is ignored without throwing") {
     CHECK_FALSE(controller.has_selection(Color::w));
 }
 
-// ---- acting color scopes the command (see ControllerTests for the underlying selection behavior) ----
 
 TEST_CASE("a click line applies to the passed acting color, independent of any other color's state") {
     Controller controller(make_board());
 
-    ClientCommand::apply(controller, "click 0 0", Color::b); // (0,0) = bR
+    ClientCommand::apply(controller, "click 0 0", Color::b);
 
     CHECK(controller.has_selection(Color::b));
     CHECK_FALSE(controller.has_selection(Color::w));
@@ -113,7 +112,7 @@ TEST_CASE("a click line applies to the passed acting color, independent of any o
 TEST_CASE("a click line for a color that doesn't own the clicked piece is silently dropped") {
     Controller controller(make_board());
 
-    ClientCommand::apply(controller, "click 0 0", Color::w); // (0,0) = bR; not white's piece
+    ClientCommand::apply(controller, "click 0 0", Color::w);
 
     CHECK_FALSE(controller.has_selection(Color::w));
 }

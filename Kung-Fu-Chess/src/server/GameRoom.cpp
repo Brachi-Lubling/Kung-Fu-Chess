@@ -24,7 +24,6 @@ void GameRoom::apply_command(ConnectionId id, const std::string& line) {
 
 void GameRoom::apply_command_locked(const std::string& line, std::optional<Color> acting_color) {
     if (!acting_color) {
-        // Spectator: no seat, no command.
         return;
     }
     ClientCommand::apply(controller_, line, *acting_color);

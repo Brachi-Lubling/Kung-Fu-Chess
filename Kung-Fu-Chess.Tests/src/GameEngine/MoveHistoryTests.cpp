@@ -13,7 +13,7 @@ Board make_board() {
     });
 }
 
-} // namespace
+}
 
 TEST_SUITE("GameEngine::move_history") {
 
@@ -24,7 +24,7 @@ TEST_CASE("history starts empty") {
 
 TEST_CASE("a successful move appends a record with the piece's type, color, source, and destination") {
     GameEngine engine(make_board());
-    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 0, 1 })); // bR down one cell
+    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 0, 1 }));
 
     REQUIRE(engine.move_history().size() == 1);
     const MoveRecord& record = engine.move_history()[0];
@@ -36,7 +36,7 @@ TEST_CASE("a successful move appends a record with the piece's type, color, sour
 
 TEST_CASE("an illegal move is not appended") {
     GameEngine engine(make_board());
-    CHECK_FALSE(engine.request_move(Position{ 0, 0 }, Position{ 1, 1 })); // diagonal; illegal for a rook
+    CHECK_FALSE(engine.request_move(Position{ 0, 0 }, Position{ 1, 1 }));
 
     CHECK(engine.move_history().empty());
 }
@@ -50,8 +50,8 @@ TEST_CASE("a jump is not appended") {
 
 TEST_CASE("multiple successful moves are appended in order") {
     GameEngine engine(make_board());
-    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 0, 1 })); // bR down one cell
-    REQUIRE(engine.request_move(Position{ 2, 2 }, Position{ 0, 1 })); // wN's L-shaped move; (0,1) is still empty on the board until bR's move settles
+    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 0, 1 }));
+    REQUIRE(engine.request_move(Position{ 2, 2 }, Position{ 0, 1 }));
 
     REQUIRE(engine.move_history().size() == 2);
     CHECK(engine.move_history()[0].source == Position{ 0, 0 });

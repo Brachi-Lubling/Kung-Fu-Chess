@@ -9,15 +9,13 @@
 
 namespace {
 
-// A fresh, not-yet-existing path under the system temp directory, unique per call (via
-// a per-process counter) so concurrent test runs never collide.
 std::filesystem::path unique_temp_db_path() {
     static std::atomic<int> counter{ 0 };
     return std::filesystem::temp_directory_path() /
            ("kfc_account_store_test_" + std::to_string(counter++) + ".sqlite3");
 }
 
-} // namespace
+}
 
 TEST_SUITE("AccountStore") {
 

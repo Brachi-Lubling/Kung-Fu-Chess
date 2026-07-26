@@ -16,8 +16,6 @@ void InputHandler::on_mouse(int event, int x, int y, int flags, void* userdata) 
 }
 
 void InputHandler::handle_event(int event, int x, int y) {
-    // A click left of the board (panel + rank-label margin) becomes a
-    // negative board x, which BoardMapper treats as outside the board.
     int board_x = x - ui_constants::kBoardOffsetX;
     std::optional<Position> cell = BoardMapper::pixel_to_cell(board_x, y, board_width_, board_height_);
 
@@ -25,7 +23,7 @@ void InputHandler::handle_event(int event, int x, int y) {
         if (cell.has_value()) {
             gateway_.send(Command::click(cell->x, cell->y));
         } else {
-            gateway_.send(Command::deselect()); // clicking outside the board cancels the selection
+            gateway_.send(Command::deselect());
         }
     } else if (event == cv::EVENT_RBUTTONDOWN && cell.has_value()) {
         gateway_.send(Command::jump(cell->x, cell->y));

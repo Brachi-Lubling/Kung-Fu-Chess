@@ -12,7 +12,7 @@ TEST_CASE("a pixel position serializes to an x/y object") {
     CHECK(actual == json{ { "x", 120 }, { "y", 40 } });
 }
 
-} // TEST_SUITE
+}
 
 TEST_SUITE("PixelPosition::from_json") {
 
@@ -34,4 +34,4 @@ TEST_CASE("a hand-written x/y object parses into a pixel position") {
     CHECK(result.y == 15);
 }
 
-} // TEST_SUITE
+}

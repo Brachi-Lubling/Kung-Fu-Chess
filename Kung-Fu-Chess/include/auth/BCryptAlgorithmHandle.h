@@ -4,7 +4,6 @@
 
 #include <bcrypt.h>
 
-// Owns a BCRYPT_ALG_HANDLE for the lifetime of the wrapper.
 class BCryptAlgorithmHandle {
 public:
     explicit BCryptAlgorithmHandle(LPCWSTR algorithm_id);

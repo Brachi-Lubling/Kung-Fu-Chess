@@ -9,13 +9,11 @@
 
 namespace {
 
-// account_id is a fresh row's rowid, which SQLite hands back as a 64-bit value; the
-// schema's INTEGER PRIMARY KEY column never needs more than an int for this project.
 int last_insert_id(sqlite3* db) {
     return static_cast<int>(sqlite3_last_insert_rowid(db));
 }
 
-} // namespace
+}
 
 AccountStore::AccountStore(const std::string& db_path) : db_(nullptr) {
     if (sqlite3_open(db_path.c_str(), &db_) != SQLITE_OK) {
@@ -66,7 +64,6 @@ std::optional<int> AccountStore::create_account(const std::string& username, con
     sqlite3_finalize(statement);
 
     if (step_result == SQLITE_CONSTRAINT) {
-        // Username already taken (UNIQUE violation).
         return std::nullopt;
     }
     if (step_result != SQLITE_DONE) {

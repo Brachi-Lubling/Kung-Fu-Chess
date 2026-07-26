@@ -23,5 +23,5 @@ AuthReply AuthCommandProcessor::apply(AccountStore& accounts, const AuthCommand&
             return AuthReply::ok(*account_id, accounts.rating(*account_id));
         }
     }
-    return AuthReply::fail("bad_credentials"); // unreachable; silences a missing-return warning
+    return AuthReply::fail("bad_credentials");
 }

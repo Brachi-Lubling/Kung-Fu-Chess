@@ -6,12 +6,12 @@ enum class Color {
 };
 
 enum class PieceType {
-    K, // King
-    Q, // Queen
-    R, // Rook
-    B, // Bishop
-    N, // Knight
-    P  // Pawn
+    K,
+    Q,
+    R,
+    B,
+    N,
+    P
 };
 
 struct Cell {

@@ -31,7 +31,7 @@ std::optional<size_t> partition_holding(RoomRegistry& registry, const std::strin
     return std::nullopt;
 }
 
-} // namespace
+}
 
 TEST_SUITE("RoomRegistry::get_or_create") {
 
@@ -47,7 +47,7 @@ TEST_CASE("creating a room for a new room_id returns a room whose snapshot match
 
 TEST_CASE("calling get_or_create twice for the same room_id returns the same room instance") {
     RoomRegistry registry(1, make_board);
-    registry.get_or_create("A").apply_command("click 0 2", Color::w); // (0,2) = wR
+    registry.get_or_create("A").apply_command("click 0 2", Color::w);
 
     GameRoom& room = registry.get_or_create("A");
 
@@ -56,7 +56,7 @@ TEST_CASE("calling get_or_create twice for the same room_id returns the same roo
 
 TEST_CASE("two different room_ids get independent rooms") {
     RoomRegistry registry(1, make_board);
-    registry.get_or_create("A").apply_command("click 0 2", Color::w); // (0,2) = wR
+    registry.get_or_create("A").apply_command("click 0 2", Color::w);
 
     GameRoom& room_b = registry.get_or_create("B");
 
@@ -75,7 +75,7 @@ TEST_CASE("find on a room_id never created returns nullptr") {
 
 TEST_CASE("find after get_or_create returns the same room") {
     RoomRegistry registry(1, make_board);
-    registry.get_or_create("A").apply_command("click 0 2", Color::w); // (0,2) = wR
+    registry.get_or_create("A").apply_command("click 0 2", Color::w);
 
     GameRoom* room = registry.find("A");
 

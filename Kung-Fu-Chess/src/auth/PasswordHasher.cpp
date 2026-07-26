@@ -38,7 +38,7 @@ DWORD get_dword_property(BCRYPT_ALG_HANDLE algorithm, LPCWSTR property) {
     return value;
 }
 
-} // namespace
+}
 
 std::string PasswordHasher::generate_salt() {
     std::vector<UCHAR> salt_bytes(constants::kPasswordSaltBytes);

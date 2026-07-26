@@ -26,7 +26,7 @@ std::string Command::to_line() const {
         case Kind::deselect:
             return "deselect";
     }
-    return "deselect"; // unreachable; silences a missing-return warning
+    return "deselect";
 }
 
 std::optional<Command> Command::from_line(const std::string& line) {
@@ -45,7 +45,7 @@ std::optional<Command> Command::from_line(const std::string& line) {
             int j = std::stoi(tokens[2]);
             return tokens[0] == "click" ? Command::click(i, j) : Command::jump(i, j);
         } catch (const std::exception&) {
-            return std::nullopt; // non-numeric coordinates
+            return std::nullopt;
         }
     }
 

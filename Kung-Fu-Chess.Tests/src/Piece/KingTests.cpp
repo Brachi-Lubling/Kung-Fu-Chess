@@ -9,7 +9,7 @@ Board make_empty_board() {
     return Board(8, 8);
 }
 
-} // namespace
+}
 
 TEST_SUITE("Piece::King") {
 
@@ -55,7 +55,6 @@ TEST_CASE("a knight-shaped move is illegal") {
     CHECK_FALSE(king.is_available_move(4, 4, 5, 6, board));
 }
 
-// ---- has_blockers -----------------------------------------------------------
 
 TEST_CASE("has_blockers is always false, since a king only moves one cell") {
     King king;
@@ -63,7 +62,6 @@ TEST_CASE("has_blockers is always false, since a king only moves one cell") {
     CHECK_FALSE(king.has_blockers(4, 4, 5, 5, board));
 }
 
-// ---- capturing ---------------------------------------------------------------
 
 TEST_CASE("capturing an enemy piece at the destination is legal") {
     King king;

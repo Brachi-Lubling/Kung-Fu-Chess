@@ -6,8 +6,6 @@
 
 #include <bcrypt.h>
 
-// Owns a BCRYPT_HASH_HANDLE for the lifetime of the wrapper. hash_object must outlive
-// this handle -- CNG uses it as the hash's working memory rather than owning a copy.
 class BCryptHashHandle {
 public:
     BCryptHashHandle(BCRYPT_ALG_HANDLE algorithm, std::vector<UCHAR>& hash_object);

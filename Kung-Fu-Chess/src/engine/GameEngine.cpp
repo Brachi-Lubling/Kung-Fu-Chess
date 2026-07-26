@@ -13,7 +13,7 @@ const std::unordered_map<PieceType, int> kPieceValues{
     { PieceType::B, 3 }, { PieceType::N, 3 }, { PieceType::P, 1 },
 };
 
-} // namespace
+}
 
 GameEngine::GameEngine(Board board, long long move_ms_per_cell)
     : board_(std::move(board)), arbiter_(board_, move_ms_per_cell) {
@@ -56,7 +56,6 @@ bool GameEngine::request_jump(Position cell) {
     return true;
 }
 
-// Ends the game if an enemy king was captured while settling.
 void GameEngine::wait(int milliseconds) {
     if (milliseconds > 0 && arbiter_.advance(milliseconds)) {
         game_over_ = true;

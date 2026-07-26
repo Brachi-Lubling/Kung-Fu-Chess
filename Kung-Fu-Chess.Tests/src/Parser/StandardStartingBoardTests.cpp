@@ -19,7 +19,7 @@ std::vector<std::string> split_lines(const std::string& text) {
     return lines;
 }
 
-} // namespace
+}
 
 TEST_SUITE("Parser::standard_starting_board") {
 

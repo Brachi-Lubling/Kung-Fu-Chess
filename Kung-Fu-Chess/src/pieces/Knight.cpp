@@ -1,7 +1,7 @@
 #include "pieces/Knight.h"
 
 bool Knight::has_blockers(int, int, int, int, const Board&) const {
-    return false; // knights jump over any piece in between
+    return false;
 }
 
 bool Knight::can_pass_through_units() const {

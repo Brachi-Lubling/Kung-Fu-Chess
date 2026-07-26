@@ -16,13 +16,11 @@ public:
 
     explicit GameEngine(Board board, long long move_ms_per_cell = kDefaultMoveMsPerCell);
 
-    // An out-of-range start/dest propagates Board's std::out_of_range, unless the game is already over.
     bool request_move(Position start, Position dest);
     bool request_jump(Position cell);
 
     void wait(int milliseconds);
 
-    // Pieces mid-move still show at their origin.
     void print(std::ostream& out) const;
 
     long long clock_ms() const { return arbiter_.clock_ms(); }
@@ -35,12 +33,8 @@ public:
 
     std::optional<Color> color_at(Position cell) const;
 
-    // Read-only view of every piece's type/color/pixel position/state (idle,
-    // move, jump, short_rest) plus the game-over flag. Pieces mid-move or
-    // mid-jump are reported at their origin cell, matching print().
     GameSnapshot snapshot() const;
 
-    // Every move successfully scheduled via request_move, in order. Jumps aren't recorded.
     const std::vector<MoveRecord>& move_history() const { return move_history_; }
 
 private:

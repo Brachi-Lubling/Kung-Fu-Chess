@@ -6,7 +6,7 @@ bool Bishop::has_blockers(int start_x, int start_y, int dest_x, int dest_y, cons
     int dx = abs_diff(start_x, dest_x);
     int dy = abs_diff(start_y, dest_y);
     if (!is_diagonal_line(dx, dy)) {
-        return false; // not a diagonal; blocking is undefined
+        return false;
     }
     return !RuleEngine::is_path_clear(start_x, start_y, dest_x, dest_y, board);
 }

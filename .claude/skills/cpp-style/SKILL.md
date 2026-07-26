@@ -47,11 +47,10 @@ Concise, clear, debuggable. No cleverness for its own sake.
 - **Formatting**: 4 spaces, no tabs. K&R braces (opening brace on the same line). Braces
   even around single-statement `if` bodies. Braced-init with inner spaces: `Cell{ Color::w, PieceType::P }`.
 - **`#include` order**: own header → blank → `<std>` headers → blank → project headers.
-  File-local helpers go in an anonymous `namespace { ... } // namespace`.
+  File-local helpers go in an anonymous `namespace { ... }`.
 
 ## Part C — Comments
 
-`//` line comments only (no `/* */`, no Doxygen). Comment the **why / contract**, not a
-line-by-line narration. Every public method gets a short contract comment (behavior +
-edge cases). Add an inline note only to justify a non-obvious line
-(`// white moves up (-y), black moves down (+y)`).
+No comments at all — not `//`, not `/* */`, no Doxygen. If a name doesn't make its
+behavior/contract obvious on its own, that's a sign the name is wrong: rename the
+function/variable/class to something clearer instead of explaining it in a comment.

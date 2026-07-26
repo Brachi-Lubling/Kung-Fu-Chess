@@ -10,7 +10,6 @@ void MatchmakingQueue::tick(int milliseconds) {
 void MatchmakingQueue::enqueue(int account_id) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (pending_matches_.count(account_id) > 0) {
-        // Already paired, waiting to be polled: never re-enter the pool.
         return;
     }
     for (WaitingEntry& entry : waiting_) {

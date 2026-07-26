@@ -14,7 +14,7 @@ std::string to_upper(const std::string& text) {
     return result;
 }
 
-} // namespace
+}
 
 LobbyCommand::LobbyCommand(Kind kind, std::optional<std::string> room_code)
     : kind_(kind), room_code_(std::move(room_code)) {
@@ -35,7 +35,7 @@ std::string LobbyCommand::to_line() const {
         case Kind::watch:
             return "watch " + *room_code_;
     }
-    return "play"; // unreachable; silences a missing-return warning
+    return "play";
 }
 
 std::optional<LobbyCommand> LobbyCommand::from_line(const std::string& line) {

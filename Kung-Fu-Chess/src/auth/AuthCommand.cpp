@@ -21,7 +21,7 @@ std::string AuthCommand::to_line() const {
         case Kind::register_account:
             return "register " + username_ + " " + password_;
     }
-    return "login " + username_ + " " + password_; // unreachable; silences a missing-return warning
+    return "login " + username_ + " " + password_;
 }
 
 std::optional<AuthCommand> AuthCommand::from_line(const std::string& line) {

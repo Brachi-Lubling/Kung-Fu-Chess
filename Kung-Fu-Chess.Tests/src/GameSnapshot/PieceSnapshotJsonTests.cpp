@@ -22,7 +22,7 @@ TEST_CASE("a piece snapshot serializes all its fields") {
     });
 }
 
-} // TEST_SUITE
+}
 
 TEST_SUITE("PieceSnapshot::from_json") {
 
@@ -66,4 +66,4 @@ TEST_CASE("a hand-written piece snapshot object parses into a piece snapshot") {
     CHECK(result.cooldown_progress == 0.0);
 }
 
-} // TEST_SUITE
+}

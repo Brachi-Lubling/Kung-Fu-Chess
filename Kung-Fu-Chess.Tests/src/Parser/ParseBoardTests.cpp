@@ -5,7 +5,6 @@
 
 TEST_SUITE("Parser::parse_board") {
 
-// ---- empty / blank input --------------------------------------------
 
 TEST_CASE("no lines at all produces an empty 0x0 board") {
     Board board = Parser::parse_board({});
@@ -51,7 +50,6 @@ TEST_CASE("the board width is fixed by the first non-blank row") {
     CHECK(board.get_height() == 1);
 }
 
-// ---- single cells ------------------------------------------------------
 
 TEST_CASE("a single '.' token produces a 1x1 board with an empty cell") {
     Board board = Parser::parse_board({ "." });
@@ -88,7 +86,6 @@ TEST_CASE("every color/piece token combination parses to the matching cell") {
     }
 }
 
-// ---- tokenizing / whitespace handling -----------------------------------
 
 TEST_CASE("tokens may be separated by arbitrary runs of whitespace") {
     SUBCASE("multiple spaces between tokens") {
@@ -108,7 +105,6 @@ TEST_CASE("tokens may be separated by arbitrary runs of whitespace") {
     }
 }
 
-// ---- board shape ---------------------------------------------------------
 
 TEST_CASE("rectangular boards keep row-major x/y placement") {
     Board board = Parser::parse_board({
@@ -145,7 +141,6 @@ TEST_CASE("a wide row with mixed pieces and empty cells parses correctly") {
     }
 }
 
-// ---- ROW_WIDTH_MISMATCH ---------------------------------------------------
 
 TEST_CASE("a second row shorter than the first throws ROW_WIDTH_MISMATCH") {
     CHECK_THROWS_WITH_AS(
@@ -161,7 +156,6 @@ TEST_CASE("a second row longer than the first throws ROW_WIDTH_MISMATCH") {
         ParseError);
 }
 
-// ---- UNKNOWN_TOKEN ---------------------------------------------------------
 
 TEST_CASE("a one-character token is rejected") {
     CHECK_THROWS_WITH_AS(Parser::parse_board({ "w" }), "UNKNOWN_TOKEN", ParseError);

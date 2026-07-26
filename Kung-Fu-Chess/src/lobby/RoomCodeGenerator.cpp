@@ -11,11 +11,10 @@
 
 namespace {
 
-// Excludes 0/O, 1/I/L to avoid visually-ambiguous codes.
 constexpr char kAlphabet[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-constexpr std::size_t kAlphabetSize = sizeof(kAlphabet) - 1; // exclude the trailing '\0'
+constexpr std::size_t kAlphabetSize = sizeof(kAlphabet) - 1;
 
-} // namespace
+}
 
 std::string RoomCodeGenerator::generate() {
     std::array<UCHAR, constants::kRoomCodeLength> random_bytes{};
@@ -26,9 +25,6 @@ std::string RoomCodeGenerator::generate() {
         throw std::runtime_error("BCryptGenRandom failed");
     }
 
-    // Plain modulo introduces a slight bias toward the alphabet's first few
-    // characters (256 % 31 != 0), but that's acceptable for a non-cryptographic,
-    // human-typed room code.
     std::string code;
     code.reserve(constants::kRoomCodeLength);
     for (const UCHAR byte : random_bytes) {

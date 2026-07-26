@@ -25,7 +25,5 @@ void ClientCommand::apply(Controller& controller, const std::string& line, Color
                 break;
         }
     } catch (const std::out_of_range&) {
-        // A cell outside the board (e.g. "click 9999 9999") is malformed
-        // untrusted input, same ignore policy as a non-numeric argument.
     }
 }

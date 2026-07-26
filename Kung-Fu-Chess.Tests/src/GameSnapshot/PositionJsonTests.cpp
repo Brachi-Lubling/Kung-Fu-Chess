@@ -12,7 +12,7 @@ TEST_CASE("a position serializes to an x/y object") {
     CHECK(actual == json{ { "x", 3 }, { "y", 5 } });
 }
 
-} // TEST_SUITE
+}
 
 TEST_SUITE("Position::from_json") {
 
@@ -34,4 +34,4 @@ TEST_CASE("a hand-written x/y object parses into a position") {
     CHECK(result.y == -2);
 }
 
-} // TEST_SUITE
+}

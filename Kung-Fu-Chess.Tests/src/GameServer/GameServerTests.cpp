@@ -30,17 +30,15 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
     return std::nullopt;
 }
 
-} // namespace
+}
 
-// GameServer::apply_command's acting_color defaults to white, so these tests act through
-// white's own pieces (wR at (0,2)) without needing to pass it explicitly.
 
 TEST_SUITE("GameServer::tick") {
 
 TEST_CASE("tick advances the clock like Controller::wait, arriving after the full travel time") {
     GameServer server(":memory:", make_board);
-    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
-    server.apply_command(kTestRoomId, "click 0 1"); // move up to (0,1); 1 cell of travel time
+    server.apply_command(kTestRoomId, "click 0 2");
+    server.apply_command(kTestRoomId, "click 0 1");
 
     server.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell));
 
@@ -52,8 +50,8 @@ TEST_CASE("tick advances the clock like Controller::wait, arriving after the ful
 
 TEST_CASE("tick one millisecond short of the travel time leaves the move mid-flight") {
     GameServer server(":memory:", make_board);
-    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
-    server.apply_command(kTestRoomId, "click 0 1"); // 1 cell of travel time is needed to arrive
+    server.apply_command(kTestRoomId, "click 0 2");
+    server.apply_command(kTestRoomId, "click 0 1");
 
     server.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell) - 1);
 
@@ -69,14 +67,14 @@ TEST_SUITE("GameServer::apply_command") {
 TEST_CASE("a well-formed click line selects the piece at that cell") {
     GameServer server(":memory:", make_board);
 
-    server.apply_command(kTestRoomId, "click 0 2"); // (0,2) = wR
+    server.apply_command(kTestRoomId, "click 0 2");
 
     CHECK(server.snapshot(kTestRoomId)->selected_w == Position{ 0, 2 });
 }
 
 TEST_CASE("a well-formed jump line on an already-selected piece clears the selection") {
     GameServer server(":memory:", make_board);
-    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
+    server.apply_command(kTestRoomId, "click 0 2");
     REQUIRE(server.snapshot(kTestRoomId)->selected_w == Position{ 0, 2 });
 
     server.apply_command(kTestRoomId, "jump 0 2");
@@ -86,16 +84,16 @@ TEST_CASE("a well-formed jump line on an already-selected piece clears the selec
 
 TEST_CASE("a wait command sent through apply_command is ignored; GameServer stays the sole clock authority") {
     GameServer server(":memory:", make_board);
-    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
-    server.apply_command(kTestRoomId, "click 0 1"); // schedule move to (0,1); still in flight
+    server.apply_command(kTestRoomId, "click 0 2");
+    server.apply_command(kTestRoomId, "click 0 1");
 
     server.apply_command(kTestRoomId, "wait 1000");
 
     std::optional<PieceSnapshot> wr = find_piece(server.snapshot(kTestRoomId).value(), Color::w, PieceType::R);
     REQUIRE(wr.has_value());
-    CHECK(wr->pixels_location.x == 0); // still at the origin cell (0,2)
+    CHECK(wr->pixels_location.x == 0);
     CHECK(wr->pixels_location.y == 2 * constants::kCellSizePx);
-    CHECK(wr->state == PieceState::move); // still in flight; a real wait(1000) would have settled it
+    CHECK(wr->state == PieceState::move);
 }
 
 TEST_CASE("a print command is ignored") {
@@ -136,7 +134,7 @@ TEST_SUITE("GameServer::snapshot") {
 
 TEST_CASE("a freshly created room's snapshot reflects the board it was created with") {
     GameServer server(":memory:", make_board);
-    server.apply_command(kTestRoomId, "print board"); // ignored, but creates the room
+    server.apply_command(kTestRoomId, "print board");
 
     std::optional<GameSnapshot> snap = server.snapshot(kTestRoomId);
 

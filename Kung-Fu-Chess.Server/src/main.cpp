@@ -10,17 +10,14 @@
 
 namespace {
 
-// Set by the console control handler, polled by main()'s loop. The handler must
-// not touch GameServer itself (stop() isn't safe to call concurrently with
-// itself), so it only flips this flag; main() calls stop() once, synchronously.
 std::atomic<bool> shutdown_requested{ false };
 
-BOOL WINAPI console_ctrl_handler(DWORD /*ctrl_type*/) {
+BOOL WINAPI console_ctrl_handler(DWORD) {
     shutdown_requested = true;
     return TRUE;
 }
 
-} // namespace
+}
 
 int main() {
     SetConsoleCtrlHandler(console_ctrl_handler, TRUE);

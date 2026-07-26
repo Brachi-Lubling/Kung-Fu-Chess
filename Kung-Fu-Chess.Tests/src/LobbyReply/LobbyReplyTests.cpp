@@ -59,7 +59,6 @@ TEST_CASE("timeout carries no fields") {
     CHECK(reply.reason() == std::nullopt);
 }
 
-// ---- equality ---------------------------------------------------------------
 
 TEST_CASE("matched replies with the same room_code and color are equal") {
     CHECK(LobbyReply::matched("AB234C", Color::w) == LobbyReply::matched("AB234C", Color::w));
@@ -77,7 +76,6 @@ TEST_CASE("a searching and a timeout are never equal") {
     CHECK_FALSE(LobbyReply::searching() == LobbyReply::timeout());
 }
 
-// ---- wire encoding ----------------------------------------------------------
 
 TEST_CASE("to_line encodes searching") {
     CHECK(LobbyReply::searching().to_line() == "lobby_searching");

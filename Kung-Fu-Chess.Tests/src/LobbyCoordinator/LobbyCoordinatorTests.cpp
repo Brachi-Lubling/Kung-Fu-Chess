@@ -30,7 +30,7 @@ bool same_hdl(websocketpp::connection_hdl a, websocketpp::connection_hdl b) {
     return !a.owner_before(b) && !b.owner_before(a);
 }
 
-} // namespace
+}
 
 TEST_SUITE("LobbyCoordinator::try_handle / play") {
 
@@ -73,13 +73,12 @@ TEST_CASE("two play requests from different accounts get matched into the same r
     connections.open(hdl_b);
     connections.set_account_id(hdl_b, 2);
 
-    lobby.try_handle(hdl_a, 1, "play"); // 1st arrival: searching
-    lobby.try_handle(hdl_b, 2, "play"); // 2nd arrival: matches both
+    lobby.try_handle(hdl_a, 1, "play");
+    lobby.try_handle(hdl_b, 2, "play");
 
     REQUIRE(sent.size() == 3);
     CHECK(sent[0].line == LobbyReply::searching().to_line());
 
-    // The later arriver's own matched reply is sent before the earlier waiter's.
     size_t index_b = static_cast<size_t>(
         std::find_if(sent.begin(), sent.end(), [&](const SentReply& s) { return same_hdl(s.hdl, hdl_b); }) -
         sent.begin());
@@ -110,9 +109,9 @@ TEST_CASE("two play requests from different accounts get matched into the same r
     }
     REQUIRE(member_a.has_value());
     REQUIRE(member_b.has_value());
-    CHECK(member_a->color == Color::w); // earlier arrival
+    CHECK(member_a->color == Color::w);
     CHECK(member_a->account_id == 1);
-    CHECK(member_b->color == Color::b); // later arrival
+    CHECK(member_b->color == Color::b);
     CHECK(member_b->account_id == 2);
 }
 
@@ -162,7 +161,7 @@ TEST_CASE("watching a nonexistent room code gets watch_fail and leaves the conne
 TEST_CASE("watching a pre-created room joins as a spectator and reports accurate seat occupancy") {
     RoomRegistry rooms(1, make_board);
     GameRoom& room = rooms.get_or_create("R1");
-    room.add_member(999, Color::w, 42); // a player already seated as white
+    room.add_member(999, Color::w, 42);
 
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -252,7 +251,7 @@ TEST_CASE("a waiter who gets matched before timing out never receives a timeout 
     connections.set_account_id(hdl_b, 2);
 
     lobby.try_handle(hdl_a, 1, "play");
-    lobby.try_handle(hdl_b, 2, "play"); // matches before any tick
+    lobby.try_handle(hdl_b, 2, "play");
 
     lobby.tick(static_cast<int>(constants::kMatchmakingTimeoutSeconds * 1000LL * 2));
 

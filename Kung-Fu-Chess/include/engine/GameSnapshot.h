@@ -22,11 +22,11 @@ enum class PieceState {
 struct PieceSnapshot {
     PieceType type;
     Color color;
-    PixelPosition pixels_location;        // origin cell while moving; current cell otherwise
-    PixelPosition target_pixels_location; // destination cell while moving; equal to pixels_location otherwise
-    double progress;                      // 0..1 fraction of the move elapsed; 1.0 when not moving
+    PixelPosition pixels_location;
+    PixelPosition target_pixels_location;
+    double progress;
     PieceState state;
-    double cooldown_progress = 0.0;       // 1.0 when cooldown just started, 0.0 when released
+    double cooldown_progress = 0.0;
 };
 
 struct MoveRecord {
@@ -41,9 +41,9 @@ struct GameSnapshot {
     int board_height;
     std::vector<PieceSnapshot> pieces;
     bool is_game_over;
-    int score_w = 0; // sum of captured black pieces' values
-    int score_b = 0; // sum of captured white pieces' values
+    int score_w = 0;
+    int score_b = 0;
     std::vector<MoveRecord> move_history;
-    std::optional<Position> selected_w; // always nullopt from GameEngine::snapshot(); Controller::snapshot() overlays it
-    std::optional<Position> selected_b; // always nullopt from GameEngine::snapshot(); Controller::snapshot() overlays it
+    std::optional<Position> selected_w;
+    std::optional<Position> selected_b;
 };

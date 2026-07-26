@@ -46,7 +46,6 @@ TEST_CASE("staying on the same cell is illegal") {
     CHECK_FALSE(queen.is_available_move(4, 4, 4, 4, board));
 }
 
-// ---- has_blockers -----------------------------------------------------------
 
 TEST_CASE("has_blockers is true when a piece sits strictly between start and destination") {
     Queen queen;
@@ -63,7 +62,6 @@ TEST_CASE("has_blockers is false when the row, column, or diagonal is clear") {
     CHECK_FALSE(queen.has_blockers(0, 0, 5, 5, board));
 }
 
-// ---- capturing ---------------------------------------------------------------
 
 TEST_CASE("capturing an enemy piece at the destination is legal") {
     Queen queen;

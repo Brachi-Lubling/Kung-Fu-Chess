@@ -15,7 +15,7 @@ const std::unordered_map<char, PieceType> kPieceTypesByLetter{
     { 'B', PieceType::B }, { 'N', PieceType::N }, { 'P', PieceType::P },
 };
 
-} // namespace
+}
 
 std::vector<std::string> TokenUtils::tokenize(const std::string& line) {
     std::vector<std::string> tokens;

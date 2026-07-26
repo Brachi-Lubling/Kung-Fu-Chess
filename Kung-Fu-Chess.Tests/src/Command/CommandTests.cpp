@@ -40,7 +40,6 @@ TEST_CASE("commands differing in kind or cell are not equal") {
     CHECK_FALSE(Command::click(2, 2) == Command::deselect());
 }
 
-// ---- wire encoding ----------------------------------------------------------
 
 TEST_CASE("to_line encodes click/jump/deselect") {
     CHECK(Command::click(3, 4).to_line() == "click 3 4");

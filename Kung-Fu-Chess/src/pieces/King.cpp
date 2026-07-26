@@ -1,7 +1,7 @@
 #include "pieces/King.h"
 
 bool King::has_blockers(int, int, int, int, const Board&) const {
-    return false; // a king only ever moves one cell; nothing can be "between"
+    return false;
 }
 
 bool King::is_available_move(int start_x, int start_y, int dest_x, int dest_y, const Board& board) const {

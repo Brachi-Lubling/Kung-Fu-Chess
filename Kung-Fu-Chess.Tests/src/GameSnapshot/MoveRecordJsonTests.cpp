@@ -19,7 +19,7 @@ TEST_CASE("a move record serializes its type, color, source, and destination") {
     });
 }
 
-} // TEST_SUITE
+}
 
 TEST_SUITE("MoveRecord::from_json") {
 
@@ -50,4 +50,4 @@ TEST_CASE("a hand-written move record object parses into a move record") {
     CHECK(result.destination == Position{ 4, 5 });
 }
 
-} // TEST_SUITE
+}

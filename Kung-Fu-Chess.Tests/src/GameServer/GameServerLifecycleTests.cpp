@@ -32,10 +32,8 @@ std::optional<PieceSnapshot> find_piece(const GameSnapshot& snap, Color color, P
     return std::nullopt;
 }
 
-} // namespace
+}
 
-// GameServer::apply_command's acting_color defaults to white, so these tests act through
-// white's own pieces (wR at (0,2)) without needing to pass it explicitly.
 
 TEST_SUITE("GameServer::start/stop") {
 
@@ -45,7 +43,6 @@ TEST_CASE("start then stop returns promptly without hanging or crashing") {
     server.start(0);
     server.stop();
 
-    // No apply_command was ever sent, so this room was never created.
     CHECK_FALSE(server.snapshot(kTestRoomId).has_value());
 }
 
@@ -53,7 +50,7 @@ TEST_CASE("a command applied while the tick thread is running is eventually refl
     GameServer server(":memory:", make_board);
 
     server.start(0);
-    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
+    server.apply_command(kTestRoomId, "click 0 2");
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     server.stop();
 
@@ -61,12 +58,12 @@ TEST_CASE("a command applied while the tick thread is running is eventually refl
 }
 
 TEST_CASE("the tick thread advances the clock on its own with no external tick call") {
-    const long long move_ms_per_cell = 100; // small, so the test proves this in tens of ms, not over a second
+    const long long move_ms_per_cell = 100;
     GameServer server(":memory:", make_board, move_ms_per_cell);
 
     server.start(0);
-    server.apply_command(kTestRoomId, "click 0 2"); // select wR at (0,2)
-    server.apply_command(kTestRoomId, "click 0 1"); // move up to (0,1); 1 cell of travel time
+    server.apply_command(kTestRoomId, "click 0 2");
+    server.apply_command(kTestRoomId, "click 0 1");
     std::this_thread::sleep_for(std::chrono::milliseconds(move_ms_per_cell + 100));
     server.stop();
 
@@ -83,7 +80,6 @@ TEST_CASE("stop is idempotent when called twice in a row") {
     server.stop();
     server.stop();
 
-    // No apply_command was ever sent, so this room was never created.
     CHECK_FALSE(server.snapshot(kTestRoomId).has_value());
 }
 
@@ -100,9 +96,6 @@ TEST_CASE("stop joins every partition's tick thread, not just one") {
     GameServer server(":memory:", make_board);
 
     server.start(0);
-    // Room ids "room-0".."room-11" (3 * kTickThreadCount) guarantee every
-    // partition owns at least one room, regardless of how std::hash<std::string>
-    // happens to distribute them.
     for (int i = 0; i < 3 * constants::kTickThreadCount; ++i) {
         server.apply_command("room-" + std::to_string(i), "click 0 2");
     }
@@ -112,15 +105,15 @@ TEST_CASE("stop joins every partition's tick thread, not just one") {
 }
 
 TEST_CASE("many rooms spanning every partition tick independently with no cross-contamination") {
-    const long long move_ms_per_cell = 100; // small, so the test proves this in tens of ms, not over a second
+    const long long move_ms_per_cell = 100;
     GameServer server(":memory:", make_board, move_ms_per_cell);
     const int room_count = 3 * constants::kTickThreadCount;
 
     server.start(0);
     for (int i = 0; i < room_count; ++i) {
         const std::string room_id = "room-" + std::to_string(i);
-        server.apply_command(room_id, "click 0 2"); // select wR at (0,2)
-        server.apply_command(room_id, "click 0 1"); // move up to (0,1); 1 cell of travel time
+        server.apply_command(room_id, "click 0 2");
+        server.apply_command(room_id, "click 0 1");
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(move_ms_per_cell + 100));
     server.stop();
@@ -140,7 +133,7 @@ TEST_CASE("creating many rooms while tick threads are already running doesn't cr
 
     server.start(0);
     for (int i = 0; i < room_count; ++i) {
-        server.apply_command("fresh-room-" + std::to_string(i), "click 0 2"); // select wR at (0,2)
+        server.apply_command("fresh-room-" + std::to_string(i), "click 0 2");
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     server.stop();

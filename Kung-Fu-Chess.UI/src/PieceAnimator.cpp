@@ -29,8 +29,6 @@ std::string state_dir(PieceType type, Color color, PieceState state) {
     return "assets/images/pieces/" + piece_folder + "/states/" + kStateFolders.at(state);
 }
 
-// Every "N.png" under dir/sprites, in order starting at 1, stopping at the
-// first missing number.
 std::vector<std::string> frame_paths_in(const std::string& dir) {
     std::vector<std::string> paths;
     for (int n = 1;; ++n) {
@@ -43,8 +41,6 @@ std::vector<std::string> frame_paths_in(const std::string& dir) {
     return paths;
 }
 
-// Pulls "frames_per_sec" out of dir/config.json. Not a general JSON parser -
-// this is the only field this layer needs from that file.
 int frames_per_sec_in(const std::string& dir) {
     std::ifstream config_file(dir + "/config.json");
     std::string text((std::istreambuf_iterator<char>(config_file)), std::istreambuf_iterator<char>());
@@ -61,7 +57,7 @@ int state_key(PieceType type, Color color, PieceState state) {
     return (static_cast<int>(type) * 2 + static_cast<int>(color)) * 8 + static_cast<int>(state);
 }
 
-} // namespace
+}
 
 GraphicsComponent& PieceAnimator::component_for(const PieceSnapshot& piece) {
     int key = state_key(piece.type, piece.color, piece.state);

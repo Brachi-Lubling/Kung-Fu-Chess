@@ -2,42 +2,28 @@
 
 #include <opencv2/opencv.hpp>
 
-// Every UI layout/size/color knob lives here so tweaking the screen doesn't
-// require hunting through UIManager/InputHandler. constants::kCellSizePx
-// (Kung-Fu-Chess/include/Constants.h) is the one exception: it's a shared
-// engine/UI coordinate contract, not a purely presentational value.
 namespace ui_constants {
 
-// ---- History panel (left of the rank labels) ----
 inline constexpr int kHistoryPanelWidthPx = 260;
 inline constexpr int kHistoryHeaderY = 70;
 inline constexpr int kHistoryRowHeightPx = 22;
 inline constexpr int kHistoryColumnX[] = { 10, 80, 130, 190 };
 inline constexpr double kHistoryFontSize = 0.5;
 
-// ---- Score lines (top of the history panel) ----
 inline constexpr int kScoreY = 20;
 inline constexpr int kScoreRowHeightPx = 22;
 inline constexpr double kScoreFontSize = 0.5;
 
-// ---- Board axis labels ----
-inline constexpr int kRankLabelMarginPx = 24; // strip left of the board, for 1-8
-inline constexpr int kFileLabelMarginPx = 24; // strip below the board, for a-h
+inline constexpr int kRankLabelMarginPx = 24;
+inline constexpr int kFileLabelMarginPx = 24;
 inline constexpr double kAxisLabelFontSize = 0.4;
 
-// Where the board itself starts, horizontally. Single source of truth for
-// both rendering (UIManager) and click mapping (InputHandler).
 inline constexpr int kBoardOffsetX = kHistoryPanelWidthPx + kRankLabelMarginPx;
 
-// ---- Overlay appearance ----
 inline constexpr int kSelectionThickness = 3;
 inline constexpr double kGameOverFontSize = 1.5;
 inline constexpr int kGameOverThickness = 3;
 
-// ---- Login screen (username/password boxes + Login/Register buttons) ----
-// Centered in a 1084x824 canvas -- the same footprint as the board screen
-// (kBoardOffsetX + a full board width, by kCellSizePx * kBoardHeight + the file label
-// margin) -- so the window doesn't resize when switching between screens.
 inline const cv::Rect kLoginUsernameBoxRect(392, 300, 300, 40);
 inline const cv::Rect kLoginPasswordBoxRect(392, 360, 300, 40);
 inline const cv::Rect kLoginButtonRect(392, 420, 140, 40);
@@ -46,21 +32,17 @@ inline constexpr double kLoginFontSize = 0.6;
 inline constexpr int kLoginFieldTextPaddingX = 10;
 inline constexpr int kLoginErrorY = 500;
 
-// ---- Lobby screen (choice / searching / watch-entry) ----
-// Same 1084x824 canvas as the login screen, in a distinct vertical band (600+) so the
-// two screens' rects never overlap.
 inline const cv::Rect kLobbyPlayButtonRect(392, 600, 140, 40);
 inline const cv::Rect kLobbyWatchButtonRect(552, 600, 140, 40);
 inline const cv::Rect kWatchRoomCodeBoxRect(392, 660, 300, 40);
 inline const cv::Rect kWatchJoinButtonRect(392, 720, 140, 40);
 inline const cv::Rect kWatchBackButtonRect(552, 720, 140, 40);
-inline constexpr int kWatchErrorY = 800; // below the Join/Back row (720 + 40 tall)
+inline constexpr int kWatchErrorY = 800;
 
-// ---- Colors (BGRA) ----
 inline const cv::Scalar kPanelBackgroundColor(255, 255, 255, 255);
 inline const cv::Scalar kTextColor(0, 0, 0, 255);
 inline const cv::Scalar kCooldownFillColor(0, 0, 255, 255);
 inline const cv::Scalar kSelectionColor(0, 255, 255, 255);
 inline const cv::Scalar kGameOverColor(0, 0, 255, 255);
 
-} // namespace ui_constants
+}

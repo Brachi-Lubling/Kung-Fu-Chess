@@ -50,7 +50,6 @@ TEST_CASE("staying on the same cell is illegal") {
     CHECK_FALSE(rook.is_available_move(4, 4, 4, 4, board));
 }
 
-// ---- has_blockers -----------------------------------------------------------
 
 TEST_CASE("has_blockers is true when a piece sits strictly between start and destination") {
     Rook rook;
@@ -72,7 +71,6 @@ TEST_CASE("has_blockers is false when only the destination cell is occupied") {
     CHECK_FALSE(rook.has_blockers(0, 0, 5, 0, board));
 }
 
-// ---- capturing ---------------------------------------------------------------
 
 TEST_CASE("capturing an enemy piece at the destination is legal") {
     Rook rook;

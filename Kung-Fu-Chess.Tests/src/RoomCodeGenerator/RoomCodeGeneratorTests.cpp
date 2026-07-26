@@ -7,7 +7,6 @@
 
 namespace {
 
-// Must match the alphabet used by RoomCodeGenerator::generate() exactly.
 constexpr char kAlphabet[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
 bool is_alphabet_char(char c) {
@@ -20,7 +19,7 @@ bool is_alphabet_char(char c) {
     return false;
 }
 
-} // namespace
+}
 
 TEST_SUITE("RoomCodeGenerator::generate") {
 

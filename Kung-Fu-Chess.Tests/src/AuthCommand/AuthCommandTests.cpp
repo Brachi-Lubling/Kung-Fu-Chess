@@ -36,7 +36,6 @@ TEST_CASE("commands differing in password are not equal") {
     CHECK_FALSE(AuthCommand::login("brachi", "pw1") == AuthCommand::login("brachi", "pw2"));
 }
 
-// ---- wire encoding ----------------------------------------------------------
 
 TEST_CASE("to_line encodes login/register") {
     CHECK(AuthCommand::login("brachi", "pw1").to_line() == "login brachi pw1");

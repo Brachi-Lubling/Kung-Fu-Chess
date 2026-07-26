@@ -11,7 +11,7 @@ int lerp(int from, int to, double t) {
     return static_cast<int>(from + (to - from) * t);
 }
 
-} // namespace
+}
 
 UIManager::UIManager(ImageCache& images, std::string board_image_path)
     : images_(images), board_image_path_(std::move(board_image_path)) {
@@ -52,9 +52,6 @@ Img UIManager::render(const GameSnapshot& snapshot, const std::vector<MoveRecord
 
 Img UIManager::render_login(const std::string& username, std::size_t password_length, bool username_field_active,
                              const std::string& error_message) const {
-    // Same footprint as the board screen's canvas (kBoardOffsetX + a full board
-    // width, by a full board height + the file label margin) so the window
-    // doesn't resize when switching between the login and game screens.
     const int canvas_w = ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx;
     const int canvas_h = constants::kBoardHeight * constants::kCellSizePx + ui_constants::kFileLabelMarginPx;
     Img frame = Img::blank(canvas_w, canvas_h, ui_constants::kPanelBackgroundColor);
@@ -76,8 +73,6 @@ Img UIManager::render_login(const std::string& username, std::size_t password_le
 
 Img UIManager::render_lobby(LobbySubScreen screen, const std::string& room_code,
                              const std::string& error_message) const {
-    // Same canvas footprint as render_login()/render(), so the window never
-    // resizes when switching between the login, lobby, and game screens.
     const int canvas_w = ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx;
     const int canvas_h = constants::kBoardHeight * constants::kCellSizePx + ui_constants::kFileLabelMarginPx;
     Img frame = Img::blank(canvas_w, canvas_h, ui_constants::kPanelBackgroundColor);
@@ -91,13 +86,13 @@ Img UIManager::render_lobby(LobbySubScreen screen, const std::string& room_code,
             const std::string text = "Searching for an opponent...";
             int baseline = 0;
             cv::Size text_size = cv::getTextSize(text, cv::FONT_HERSHEY_SIMPLEX, ui_constants::kLoginFontSize,
-                                                  /*thickness=*/1, &baseline);
+                                                  1, &baseline);
             frame.put_text(text, (canvas_w - text_size.width) / 2, ui_constants::kLobbyPlayButtonRect.y,
                             ui_constants::kLoginFontSize, ui_constants::kTextColor);
             break;
         }
         case LobbySubScreen::watch_entry:
-            draw_text_field(frame, ui_constants::kWatchRoomCodeBoxRect, room_code, /*active=*/true);
+            draw_text_field(frame, ui_constants::kWatchRoomCodeBoxRect, room_code, true);
             draw_button(frame, ui_constants::kWatchJoinButtonRect, "Join");
             draw_button(frame, ui_constants::kWatchBackButtonRect, "Back");
 
@@ -122,9 +117,8 @@ void UIManager::draw_pieces(Img& frame, const std::vector<PieceSnapshot>& pieces
         }
 
         Img sprite = images_.get(animator_.frame_path(piece, dt_ms)).clone();
-        sprite.resize(constants::kCellSizePx, constants::kCellSizePx, /*keep_aspect=*/true);
+        sprite.resize(constants::kCellSizePx, constants::kCellSizePx, true);
 
-        // Center the (possibly non-square) sprite within its cell.
         int x = cell_x + (constants::kCellSizePx - sprite.get_mat().cols) / 2;
         int y = cell_y + (constants::kCellSizePx - sprite.get_mat().rows) / 2;
         sprite.draw_on(frame, x, y);
@@ -137,8 +131,6 @@ void UIManager::draw_game_over_message(Img& frame, int board_px_h) const {
 }
 
 void UIManager::draw_cooldown_overlay(Img& frame, int cell_x, int cell_y, double cooldown_progress) const {
-    // Red fill drains from the top down as cooldown_progress falls, so the
-    // remaining red always touches the bottom of the cell.
     int red_height = static_cast<int>(constants::kCellSizePx * cooldown_progress);
     frame.draw_rectangle(cell_x, cell_y + constants::kCellSizePx - red_height, constants::kCellSizePx, red_height,
                           ui_constants::kCooldownFillColor, cv::FILLED);
@@ -151,8 +143,6 @@ void UIManager::draw_selection_highlight(Img& frame, Position selected_cell) con
 }
 
 void UIManager::draw_text_field(Img& frame, const cv::Rect& box, const std::string& text, bool active) const {
-    // Active field gets the same accent color/thickness as the board's
-    // selection highlight; inactive fields get a plain black outline.
     const cv::Scalar border_color = active ? ui_constants::kSelectionColor : ui_constants::kTextColor;
     const int border_thickness = active ? ui_constants::kSelectionThickness : 1;
     frame.draw_rectangle(box.x, box.y, box.width, box.height, border_color, border_thickness);
@@ -166,7 +156,7 @@ void UIManager::draw_button(Img& frame, const cv::Rect& box, const std::string& 
 
     int baseline = 0;
     cv::Size text_size = cv::getTextSize(label, cv::FONT_HERSHEY_SIMPLEX, ui_constants::kLoginFontSize,
-                                          /*thickness=*/1, &baseline);
+                                          1, &baseline);
     int x = box.x + (box.width - text_size.width) / 2;
     int y = box.y + (box.height + text_size.height) / 2;
     frame.put_text(label, x, y, ui_constants::kLoginFontSize, ui_constants::kTextColor);

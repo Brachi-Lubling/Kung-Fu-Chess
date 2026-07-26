@@ -5,7 +5,6 @@
 
 TEST_SUITE("Parser::board_to_string") {
 
-// ---- degenerate board sizes ------------------------------------------
 
 TEST_CASE("a 0x0 board stringifies to an empty string") {
     Board board(0, 0);
@@ -22,7 +21,6 @@ TEST_CASE("zero height with columns produces an empty string") {
     CHECK(Parser::board_to_string(board) == "");
 }
 
-// ---- single cell ---------------------------------------------------------
 
 TEST_CASE("a 1x1 empty board stringifies to a single dot") {
     Board board(1, 1);
@@ -53,7 +51,6 @@ TEST_CASE("every color/piece combination stringifies to the matching token") {
     }
 }
 
-// ---- layout: separators between cells and rows ---------------------------
 
 TEST_CASE("cells within a row are separated by a single space") {
     Board board(3, 1);

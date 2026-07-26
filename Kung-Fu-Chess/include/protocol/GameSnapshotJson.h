@@ -1,12 +1,5 @@
 #pragma once
 
-// JSON serialization hooks for GameSnapshot and its nested types, used by the server's
-// outbound broadcast (to_json) and by clients deserializing it (from_json). Kept out of
-// GameSnapshot.h/Position.h/Types.h so that <nlohmann/json.hpp> doesn't get pulled into
-// every translation unit that includes those widely-shared headers. ADL only needs
-// to_json/from_json declared in a header included before the call site, in the type's
-// namespace (global here) - they don't need to live beside the struct definition.
-
 #include <stdexcept>
 #include <string>
 
@@ -17,9 +10,6 @@
 #include "protocol/TokenUtils.h"
 #include "board/Types.h"
 
-// Color/PieceType JSON encoding goes through TokenUtils - the single source of truth for
-// the wire letters, shared with the text protocol's Parser/LobbyReply - rather than
-// NLOHMANN_JSON_SERIALIZE_ENUM's own independent letter table.
 inline void to_json(nlohmann::json& j, const Color& color) {
     j = std::string(1, TokenUtils::char_from_color(color));
 }

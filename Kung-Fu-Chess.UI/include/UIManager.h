@@ -14,35 +14,16 @@
 
 class UIManager {
 public:
-    // Mirrors LobbyScreen::Screen's three states, but declared locally here --
-    // not reused from LobbyScreen.h -- for the same reason render_login() takes
-    // plain values instead of LoginScreen::Field: including LobbyScreen.h would
-    // pull in WebSocketGameGateway.h and give UIManager a dependency it doesn't need.
     enum class LobbySubScreen { choice, searching, watch_entry };
 
     UIManager(ImageCache& images, std::string board_image_path);
 
-    // dt_ms drives sprite-frame animation timing; pieces are drawn
-    // interpolated between their origin and target cell per snapshot.progress.
     Img render(const GameSnapshot& snapshot, const std::vector<MoveRecord>& move_history, int dt_ms,
                std::optional<Position> selected_cell = std::nullopt);
 
-    // Renders the login screen: username/password boxes (password shown as
-    // password_length '*' characters, never the real text), Login/Register
-    // buttons, and an inline error message if present. username_field_active
-    // selects which box gets the "active" border. Takes plain values -- not a
-    // LoginScreen& or its Field enum -- so UIManager stays free of any
-    // dependency on LoginScreen/WebSocketGameGateway, consistent with how
-    // render() only takes GameSnapshot/MoveRecord/Position value types.
     Img render_login(const std::string& username, std::size_t password_length, bool username_field_active,
                       const std::string& error_message) const;
 
-    // Renders one of the three lobby sub-screens: Play/Watch choice, a static
-    // "searching for an opponent" message, or the watch room-code entry (with
-    // Join/Back buttons and an inline error if present). room_code is shown as
-    // typed, unmasked -- unlike render_login's password field, a room code isn't
-    // secret. Takes plain values -- not a LobbyScreen& -- for the same reason
-    // render_login() does.
     Img render_lobby(LobbySubScreen screen, const std::string& room_code, const std::string& error_message) const;
 
 private:
@@ -59,5 +40,5 @@ private:
     ImageCache& images_;
     std::string board_image_path_;
     PieceAnimator animator_;
-    std::optional<Img> resized_board_; // built once, at the first render()'s board size
+    std::optional<Img> resized_board_;
 };

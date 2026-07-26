@@ -13,7 +13,7 @@ std::string board_of(const GameEngine& engine) {
     return oss.str();
 }
 
-} // namespace
+}
 
 TEST_SUITE("GameEngine::promotion") {
 
@@ -23,7 +23,7 @@ TEST_CASE("a white pawn reaching the last row becomes a queen") {
         "wP .",
         ".  .",
     }));
-    engine.request_move(Position{ 0, 1 }, Position{ 0, 0 }); // move to (0,0), the last row for white
+    engine.request_move(Position{ 0, 1 }, Position{ 0, 0 });
 
     engine.wait(GameEngine::kDefaultMoveMsPerCell);
     CHECK(board_of(engine) == "wQ .\n. .\n. .\n");
@@ -35,7 +35,7 @@ TEST_CASE("a black pawn reaching the last row becomes a queen") {
         "bP .",
         ".  .",
     }));
-    engine.request_move(Position{ 0, 1 }, Position{ 0, 2 }); // move to (0,2), the last row for black
+    engine.request_move(Position{ 0, 1 }, Position{ 0, 2 });
 
     engine.wait(GameEngine::kDefaultMoveMsPerCell);
     CHECK(board_of(engine) == ". .\n. .\nbQ .\n");
@@ -47,7 +47,7 @@ TEST_CASE("a pawn short of the last row does not get promoted") {
         ".  .",
         "wP .",
     }));
-    engine.request_move(Position{ 0, 2 }, Position{ 0, 1 }); // move to (0,1); not the last row yet
+    engine.request_move(Position{ 0, 2 }, Position{ 0, 1 });
 
     engine.wait(GameEngine::kDefaultMoveMsPerCell);
     CHECK(board_of(engine) == ". .\nwP .\n. .\n");
@@ -58,7 +58,7 @@ TEST_CASE("a promoted pawn capturing the enemy king still ends the game") {
         ".  bK",
         "wP .",
     }));
-    engine.request_move(Position{ 0, 1 }, Position{ 1, 0 }); // diagonal capture onto (1,0), capturing bK and promoting
+    engine.request_move(Position{ 0, 1 }, Position{ 1, 0 });
 
     engine.wait(GameEngine::kDefaultMoveMsPerCell);
     CHECK(engine.game_over());

@@ -22,7 +22,7 @@ void LoginScreen::handle_key(int key) {
     } else if (key == 9) {
         active_field_ = (active_field_ == Field::username) ? Field::password : Field::username;
     } else if (key == 13 || key == 10) {
-        submit(/*as_register=*/false);
+        submit(false);
     }
 }
 
@@ -43,9 +43,9 @@ void LoginScreen::handle_click(int x, int y) {
     } else if (ui_constants::kLoginPasswordBoxRect.contains(p)) {
         active_field_ = Field::password;
     } else if (ui_constants::kLoginButtonRect.contains(p)) {
-        submit(/*as_register=*/false);
+        submit(false);
     } else if (ui_constants::kRegisterButtonRect.contains(p)) {
-        submit(/*as_register=*/true);
+        submit(true);
     }
 }
 

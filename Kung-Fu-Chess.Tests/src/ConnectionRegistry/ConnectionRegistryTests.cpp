@@ -13,7 +13,7 @@ bool same_hdl(websocketpp::connection_hdl a, websocketpp::connection_hdl b) {
     return !a.owner_before(b) && !b.owner_before(a);
 }
 
-} // namespace
+}
 
 TEST_SUITE("ConnectionRegistry::open/close") {
 

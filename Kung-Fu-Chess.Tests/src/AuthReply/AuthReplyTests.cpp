@@ -46,7 +46,6 @@ TEST_CASE("fail replies differing in reason are not equal") {
     CHECK_FALSE(AuthReply::fail("bad_credentials") == AuthReply::fail("username_taken"));
 }
 
-// ---- wire encoding ----------------------------------------------------------
 
 TEST_CASE("to_line encodes ok") {
     CHECK(AuthReply::ok(7, 1200).to_line() == "auth_ok 7 1200");

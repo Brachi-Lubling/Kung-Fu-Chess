@@ -19,11 +19,6 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
     client_.set_message_handler([this](websocketpp::connection_hdl, WsClient::message_ptr msg) {
         const std::string& payload = msg->get_payload();
 
-        // AuthReply::from_line only ever matches a strict "auth_ok ..."/"auth_fail ..."
-        // prefix, and LobbyReply::from_line only ever matches a strict
-        // "lobby_..." prefix -- disjoint from each other and from a JSON snapshot
-        // payload (starting with '{'), so trying both first (in either order) is safe
-        // and never misfires on a GameSnapshot broadcast.
         if (std::optional<AuthReply> reply = AuthReply::from_line(payload)) {
             std::lock_guard<std::mutex> lock(auth_mutex_);
             latest_auth_reply_ = std::move(reply);
@@ -36,8 +31,6 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
             return;
         }
 
-        // Malformed JSON or an unexpected shape just drops this frame, same never-throw
-        // policy send() follows; latest_snapshot_ is left as whatever it already was.
         try {
             GameSnapshot snapshot = nlohmann::json::parse(payload).get<GameSnapshot>();
             std::lock_guard<std::mutex> lock(snapshot_mutex_);
@@ -49,8 +42,6 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
     websocketpp::lib::error_code ec;
     WsClient::connection_ptr connection = client_.get_connection("ws://" + host + ":" + std::to_string(port) + path, ec);
     if (ec) {
-        // Malformed URI or similar; nothing to connect to. Stay disconnected rather than
-        // throwing, per this gateway's never-throw failure policy.
         return;
     }
 
@@ -64,10 +55,6 @@ WebSocketGameGateway::~WebSocketGameGateway() {
         return;
     }
 
-    // Like GameServer::stop(), client_.stop() mutates io_service state that io_thread_
-    // concurrently touches, so it must run on that thread, not be called cross-thread
-    // here; posting it (unconditionally, regardless of whether the close handshake
-    // completes) also guarantees run() returns promptly, so the join below can't hang.
     client_.get_io_service().post([this]() {
         websocketpp::lib::error_code ec;
         client_.close(hdl_, websocketpp::close::status::normal, "", ec);

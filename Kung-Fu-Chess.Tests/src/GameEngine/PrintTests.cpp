@@ -14,7 +14,7 @@ std::string board_of(const GameEngine& engine) {
     return oss.str();
 }
 
-} // namespace
+}
 
 TEST_SUITE("GameEngine::print") {
 
@@ -33,7 +33,7 @@ TEST_CASE("printing a 0x0 board produces just a trailing newline") {
 
 TEST_CASE("print reflects the settled state once a move has arrived") {
     GameEngine engine(Parser::parse_board({ "wK ." }));
-    engine.request_move(Position{ 0, 0 }, Position{ 1, 0 }); // move to (1,0)
+    engine.request_move(Position{ 0, 0 }, Position{ 1, 0 });
     engine.wait(GameEngine::kDefaultMoveMsPerCell);
 
     CHECK(board_of(engine) == ". wK\n");
@@ -41,7 +41,7 @@ TEST_CASE("print reflects the settled state once a move has arrived") {
 
 TEST_CASE("print still shows the original cell while a move is in flight") {
     GameEngine engine(Parser::parse_board({ "wK ." }));
-    engine.request_move(Position{ 0, 0 }, Position{ 1, 0 }); // move to (1,0); not yet arrived
+    engine.request_move(Position{ 0, 0 }, Position{ 1, 0 });
 
     CHECK(board_of(engine) == "wK .\n");
 }
@@ -52,7 +52,7 @@ TEST_CASE("print is unaffected by an in-progress Controller selection with no mo
     controller.print(before_stream);
     std::string before = before_stream.str();
 
-    controller.click(Position{ 0, 0 }, Color::w); // select wK, no move requested
+    controller.click(Position{ 0, 0 }, Color::w);
 
     std::ostringstream after_stream;
     controller.print(after_stream);

@@ -21,4 +21,4 @@ TEST_CASE("PieceState serializes to its name token") {
     CHECK(json(PieceState::short_rest) == json("short_rest"));
 }
 
-} // TEST_SUITE
+}

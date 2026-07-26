@@ -29,7 +29,7 @@ std::optional<bool> occupied_from_token(const std::string& token) {
     return std::nullopt;
 }
 
-} // namespace
+}
 
 LobbyReply::LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                         std::optional<bool> white_occupied, std::optional<bool> black_occupied,
@@ -76,7 +76,7 @@ std::string LobbyReply::to_line() const {
         case Kind::timeout:
             return "lobby_timeout";
     }
-    return "lobby_timeout"; // unreachable; silences a missing-return warning
+    return "lobby_timeout";
 }
 
 std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
@@ -94,8 +94,6 @@ std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
         if (!color.has_value()) {
             return std::nullopt;
         }
-        // Deliberately not re-uppercased: the server is the only sender of this reply,
-        // using a room code it already generated in canonical (upper-case) form.
         return LobbyReply::matched(tokens[1], *color);
     }
 

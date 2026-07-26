@@ -48,7 +48,6 @@ TEST_CASE("staying on the same cell is illegal") {
     CHECK_FALSE(knight.is_available_move(4, 4, 4, 4, board));
 }
 
-// ---- has_blockers -----------------------------------------------------------
 
 TEST_CASE("has_blockers is always false, since a knight jumps over pieces") {
     Knight knight;
@@ -58,7 +57,6 @@ TEST_CASE("has_blockers is always false, since a knight jumps over pieces") {
     CHECK_FALSE(knight.has_blockers(4, 4, 5, 6, board));
 }
 
-// ---- capturing ---------------------------------------------------------------
 
 TEST_CASE("capturing an enemy piece at the destination is legal") {
     Knight knight;

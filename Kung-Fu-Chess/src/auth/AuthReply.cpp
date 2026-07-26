@@ -21,7 +21,7 @@ std::string AuthReply::to_line() const {
         case Kind::fail:
             return "auth_fail " + *reason_;
     }
-    return "auth_fail " + *reason_; // unreachable; silences a missing-return warning
+    return "auth_fail " + *reason_;
 }
 
 std::optional<AuthReply> AuthReply::from_line(const std::string& line) {
@@ -36,7 +36,7 @@ std::optional<AuthReply> AuthReply::from_line(const std::string& line) {
             int rating = std::stoi(tokens[2]);
             return AuthReply::ok(account_id, rating);
         } catch (const std::exception&) {
-            return std::nullopt; // non-numeric account_id/rating
+            return std::nullopt;
         }
     }
 

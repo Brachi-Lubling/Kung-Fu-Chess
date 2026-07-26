@@ -36,7 +36,7 @@ TEST_CASE("an idle piece appears with its type, color, pixel position, and idle 
     REQUIRE(snap.pieces.size() == 1);
     CHECK(snap.pieces[0].type == PieceType::K);
     CHECK(snap.pieces[0].color == Color::w);
-    CHECK(snap.pieces[0].pixels_location.x == constants::kCellSizePx); // cell (1, 0)
+    CHECK(snap.pieces[0].pixels_location.x == constants::kCellSizePx);
     CHECK(snap.pieces[0].pixels_location.y == 0);
     CHECK(snap.pieces[0].state == PieceState::idle);
 }
@@ -58,10 +58,10 @@ TEST_CASE("a piece in flight is reported at its origin with move state") {
 TEST_CASE("a piece in flight also reports its destination and travel progress") {
     Board board(3, 1);
     board.place_at(0, 0, Cell{ Color::w, PieceType::R });
-    GameEngine engine(std::move(board), 1000); // 1000ms/cell
-    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 2, 0 })); // arrives at 2000ms
+    GameEngine engine(std::move(board), 1000);
+    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 2, 0 }));
 
-    engine.wait(500); // a quarter of the way there
+    engine.wait(500);
 
     GameSnapshot snap = engine.snapshot();
 
@@ -90,7 +90,7 @@ TEST_CASE("a piece that just arrived is reported at its destination with short_r
     GameEngine engine(std::move(board));
     REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 2, 0 }));
 
-    engine.wait(2000); // arrival_ms for a 2-cell move at 1000ms/cell
+    engine.wait(2000);
 
     GameSnapshot snap = engine.snapshot();
 
@@ -106,8 +106,8 @@ TEST_CASE("a piece is idle again once its cooldown has expired") {
     GameEngine engine(std::move(board));
     REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 2, 0 }));
 
-    engine.wait(2000); // arrives and stamps cooldown_end_ms = 2000 + kCooldownMs
-    engine.wait(static_cast<int>(GameEngine::kCooldownMs)); // cooldown now expired
+    engine.wait(2000);
+    engine.wait(static_cast<int>(GameEngine::kCooldownMs));
 
     GameSnapshot snap = engine.snapshot();
 
@@ -149,7 +149,7 @@ TEST_CASE("is_game_over becomes true once a king is captured") {
     GameEngine engine(std::move(board));
     REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 1, 0 }));
 
-    engine.wait(1000); // arrival_ms for a 1-cell move
+    engine.wait(1000);
 
     CHECK(engine.snapshot().is_game_over);
 }
@@ -169,12 +169,12 @@ TEST_CASE("a normal capture credits the capturing color's score with the capture
     board.place_at(0, 0, Cell{ Color::w, PieceType::R });
     board.place_at(2, 0, Cell{ Color::b, PieceType::N });
     GameEngine engine(std::move(board));
-    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 2, 0 })); // wR captures bN
+    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 2, 0 }));
 
     engine.wait(2 * GameEngine::kDefaultMoveMsPerCell);
 
     GameSnapshot snap = engine.snapshot();
-    CHECK(snap.score_w == 3); // knight
+    CHECK(snap.score_w == 3);
     CHECK(snap.score_b == 0);
 }
 
@@ -183,13 +183,13 @@ TEST_CASE("a hostile mid-flight collision credits the winning side's score with 
     board.place_at(0, 0, Cell{ Color::w, PieceType::R });
     board.place_at(3, 0, Cell{ Color::b, PieceType::Q });
     GameEngine engine(std::move(board));
-    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 3, 0 })); // wR scheduled first
-    REQUIRE(engine.request_move(Position{ 3, 0 }, Position{ 0, 0 })); // bQ scheduled second, loses the head-on collision
+    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 3, 0 }));
+    REQUIRE(engine.request_move(Position{ 3, 0 }, Position{ 0, 0 }));
 
     engine.wait(2 * GameEngine::kDefaultMoveMsPerCell);
 
     GameSnapshot snap = engine.snapshot();
-    CHECK(snap.score_w == 9); // queen
+    CHECK(snap.score_w == 9);
     CHECK(snap.score_b == 0);
 }
 
@@ -198,13 +198,13 @@ TEST_CASE("a piece captured by a still-airborne guard credits the guard's color"
     board.place_at(0, 0, Cell{ Color::w, PieceType::K });
     board.place_at(1, 0, Cell{ Color::b, PieceType::R });
     GameEngine engine(std::move(board));
-    REQUIRE(engine.request_jump(Position{ 0, 0 }));                  // wK jumps, guarding its cell
-    REQUIRE(engine.request_move(Position{ 1, 0 }, Position{ 0, 0 })); // bR moves onto the guarded cell
+    REQUIRE(engine.request_jump(Position{ 0, 0 }));
+    REQUIRE(engine.request_move(Position{ 1, 0 }, Position{ 0, 0 }));
 
     engine.wait(GameEngine::kJumpDurationMs);
 
     GameSnapshot snap = engine.snapshot();
-    CHECK(snap.score_w == 5); // rook
+    CHECK(snap.score_w == 5);
     CHECK(snap.score_b == 0);
 }
 
@@ -222,8 +222,8 @@ TEST_CASE("the snapshot's move_history mirrors move_history() after moves are re
         "wR .  wN",
     });
     GameEngine engine(std::move(board));
-    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 0, 1 })); // bR down one cell
-    REQUIRE(engine.request_move(Position{ 2, 2 }, Position{ 0, 1 })); // wN's L-shaped move
+    REQUIRE(engine.request_move(Position{ 0, 0 }, Position{ 0, 1 }));
+    REQUIRE(engine.request_move(Position{ 2, 2 }, Position{ 0, 1 }));
 
     GameSnapshot snap = engine.snapshot();
 
@@ -240,7 +240,7 @@ TEST_CASE("a pawn promotion does not affect the score") {
     Board board(1, 2);
     board.place_at(0, 1, Cell{ Color::w, PieceType::P });
     GameEngine engine(std::move(board));
-    REQUIRE(engine.request_move(Position{ 0, 1 }, Position{ 0, 0 })); // promotes to Q on arrival, no capture
+    REQUIRE(engine.request_move(Position{ 0, 1 }, Position{ 0, 0 }));
 
     engine.wait(GameEngine::kDefaultMoveMsPerCell);
 
@@ -249,4 +249,4 @@ TEST_CASE("a pawn promotion does not affect the score") {
     CHECK(snap.score_b == 0);
 }
 
-} // TEST_SUITE
+}

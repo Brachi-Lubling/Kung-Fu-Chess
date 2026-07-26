@@ -10,7 +10,6 @@
 
 #include <nlohmann/json.hpp>
 
-// See GameServer.h for why the vendor include is wrapped like this.
 #pragma warning(push, 0)
 #include <websocketpp/config/asio_no_tls.hpp>
 #include <websocketpp/server.hpp>
@@ -32,9 +31,6 @@ namespace {
 constexpr std::chrono::milliseconds kWaitTimeout{ 2000 };
 constexpr std::chrono::milliseconds kPollInterval{ 5 };
 
-// Polls predicate until it's true or kWaitTimeout elapses; returns whether it became true
-// in time. is_connected() is a plain polled flag (no condition variable behind it), so
-// this is the same bounded-poll shape GameServerBroadcastTests.cpp uses for messages.
 template <typename Predicate>
 bool wait_until(Predicate predicate) {
     auto deadline = std::chrono::steady_clock::now() + kWaitTimeout;
@@ -49,10 +45,6 @@ bool wait_until(Predicate predicate) {
 
 using WsServer = websocketpp::server<websocketpp::config::asio>;
 
-// A minimal test-side websocket server: the inverse of GameServerBroadcastTests.cpp's
-// TestClient. Accepts connections on localhost and records every text frame it receives,
-// so tests can assert on what a WebSocketGameGateway actually sent. Also tracks open
-// connections so tests can push frames back down to a connected gateway via send().
 class TestServer {
 public:
     TestServer() {
@@ -84,9 +76,6 @@ public:
         io_thread_ = std::thread([this] { server_.run(); });
     }
 
-    // Same reasoning as GameServer::stop(): mutating transport state from a foreign
-    // thread would race the io thread's own outstanding async work, so post the
-    // teardown onto the server's own io_service and join afterward.
     ~TestServer() {
         server_.get_io_service().post([this]() {
             websocketpp::lib::error_code ec;
@@ -110,8 +99,6 @@ public:
         return frames_;
     }
 
-    // Sends a text frame down to every currently connected client; fire-and-forget, same
-    // as GameServer::broadcast().
     void send(const std::string& payload) {
         std::lock_guard<std::mutex> lock(mutex_);
         for (const websocketpp::connection_hdl& hdl : connections_) {
@@ -130,15 +117,11 @@ private:
     std::set<websocketpp::connection_hdl, std::owner_less<websocketpp::connection_hdl>> connections_;
 };
 
-// A port nothing is listening on: briefly binding then destroying a TestServer reserves
-// and then releases an OS-assigned port, rather than guessing a fixed number that might
-// collide with something else on the machine.
 uint16_t unused_port() {
     TestServer reserved;
     return reserved.port();
 }
 
-// Same 3x3 board shape as GameServerBroadcastTests.cpp's make_board().
 Board make_board() {
     return Parser::parse_board({
         "bR bN .",
@@ -147,16 +130,8 @@ Board make_board() {
     });
 }
 
-// The room the GameServer-backed tests below watch; upper-case to match
-// LobbyCommand::watch's own normalization, same convention as
-// GameServerBroadcastTests.cpp's own kRoomId.
 const std::string kRoomId = "ROOM1";
 
-// Registers+logs in gateway under username, then sends a "watch room_code" lobby command
-// and requires a successful watch_joined reply; the gateway-based equivalent of
-// GameServerBroadcastTests.cpp's own login_and_watch helper for its TestClient. Caller
-// must already have waited for gateway.is_connected(). Fails the calling test via REQUIRE
-// on timeout or an unexpected reply kind.
 void login_and_watch(WebSocketGameGateway& gateway, const std::string& username, const std::string& room_code) {
     gateway.send_auth(AuthCommand::register_account(username, "secret"));
     REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
@@ -167,7 +142,7 @@ void login_and_watch(WebSocketGameGateway& gateway, const std::string& username,
     REQUIRE(gateway.latest_lobby_reply()->kind() == LobbyReply::Kind::watch_joined);
 }
 
-} // namespace
+}
 
 TEST_SUITE("WebSocketGameGateway") {
 
@@ -244,7 +219,7 @@ TEST_CASE("two sends are delivered as two separate frames in order") {
 TEST_SUITE("WebSocketGameGateway::latest_snapshot") {
 
 TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
-    TestServer server; // never sends anything
+    TestServer server;
     WebSocketGameGateway gateway("localhost", server.port());
     REQUIRE(wait_until([&] { return gateway.is_connected(); }));
 
@@ -256,7 +231,7 @@ TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
 TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
     GameServer server(":memory:", make_board);
     server.start(0);
-    server.apply_command(kRoomId, "print board"); // ignored, but creates the room
+    server.apply_command(kRoomId, "print board");
 
     WebSocketGameGateway gateway("localhost", server.port());
     REQUIRE(wait_until([&] { return gateway.is_connected(); }));
@@ -276,7 +251,7 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
 TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
     GameServer server(":memory:", make_board);
     server.start(0);
-    server.apply_command(kRoomId, "print board"); // ignored, but creates the room
+    server.apply_command(kRoomId, "print board");
 
     WebSocketGameGateway gateway("localhost", server.port());
     REQUIRE(wait_until([&] { return gateway.is_connected(); }));
@@ -284,9 +259,7 @@ TEST_CASE("a second, later broadcast overwrites the first rather than accumulati
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 
-    // GameRoom::apply_command currently hardcodes white as the acting color
-    // (until a later step wires the real per-connection claimed seat through).
-    server.apply_command(kRoomId, "click 0 2"); // (0,2) = wR
+    server.apply_command(kRoomId, "click 0 2");
 
     REQUIRE(wait_until([&] { return gateway.latest_snapshot()->selected_w == Position{ 0, 2 }; }));
 
@@ -298,7 +271,7 @@ TEST_CASE("a malformed frame does not crash the gateway and does not clobber a p
     WebSocketGameGateway gateway("localhost", server.port());
     REQUIRE(wait_until([&] { return gateway.is_connected(); }));
 
-    GameSnapshot good_snapshot{ 3, 3, /*pieces=*/{}, /*is_game_over=*/false };
+    GameSnapshot good_snapshot{ 3, 3, {}, false };
     server.send(nlohmann::json(good_snapshot).dump());
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 
@@ -347,7 +320,7 @@ TEST_CASE("sending a register auth command delivers exactly one frame with the r
 TEST_SUITE("WebSocketGameGateway::latest_auth_reply") {
 
 TEST_CASE("no auth reply has been received yet leaves latest_auth_reply nullopt") {
-    TestServer server; // never sends anything
+    TestServer server;
     WebSocketGameGateway gateway("localhost", server.port());
     REQUIRE(wait_until([&] { return gateway.is_connected(); }));
 
@@ -391,7 +364,7 @@ TEST_CASE("a snapshot broadcast is reflected in latest_snapshot without being mi
     WebSocketGameGateway gateway("localhost", server.port());
     REQUIRE(wait_until([&] { return gateway.is_connected(); }));
 
-    GameSnapshot good_snapshot{ 3, 3, /*pieces=*/{}, /*is_game_over=*/false };
+    GameSnapshot good_snapshot{ 3, 3, {}, false };
     server.send(nlohmann::json(good_snapshot).dump());
     REQUIRE(wait_until([&] { return gateway.latest_snapshot().has_value(); }));
 

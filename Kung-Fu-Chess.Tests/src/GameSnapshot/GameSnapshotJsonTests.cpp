@@ -80,7 +80,7 @@ TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected_
     });
 }
 
-} // TEST_SUITE
+}
 
 TEST_SUITE("GameSnapshot::from_json") {
 
@@ -158,4 +158,4 @@ TEST_CASE("a hand-written snapshot object with null selected_w/selected_b parses
     CHECK_FALSE(result.selected_b.has_value());
 }
 
-} // TEST_SUITE
+}
