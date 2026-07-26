@@ -190,6 +190,37 @@ TEST_CASE("watching a pre-created room joins as a spectator and reports accurate
     CHECK(spectator->color == std::nullopt);
 }
 
+TEST_CASE("watch reconnects a disconnected seated account to their original seat instead of spectating") {
+    RoomRegistry rooms(1, make_board);
+    GameRoom& room = rooms.get_or_create("R1");
+    room.add_member(999, Color::w, 42);
+    room.disconnect_member(999);
+
+    ConnectionRegistry connections;
+    std::vector<SentReply> sent;
+    LobbyCoordinator lobby(rooms, connections, [&sent](websocketpp::connection_hdl hdl, const std::string& line) {
+        sent.push_back(SentReply{ hdl, line });
+    });
+
+    auto anchor = std::make_shared<int>();
+    websocketpp::connection_hdl hdl(anchor);
+    connections.open(hdl);
+
+    bool handled = lobby.try_handle(hdl, 42, "watch R1");
+
+    CHECK(handled);
+    REQUIRE(sent.size() == 1);
+    CHECK(sent[0].line == LobbyReply::matched("R1", Color::w).to_line());
+    CHECK(connections.find(hdl)->session.room_id == "R1");
+
+    ConnectionId new_id = connections.find(hdl)->id;
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == new_id);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 42);
+}
+
 }
 
 TEST_SUITE("LobbyCoordinator::tick") {

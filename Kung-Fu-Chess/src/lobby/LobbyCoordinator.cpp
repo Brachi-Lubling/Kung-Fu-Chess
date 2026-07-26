@@ -77,6 +77,13 @@ void LobbyCoordinator::handle_watch(websocketpp::connection_hdl hdl, int account
     }
 
     connections_.set_room_id(hdl, room_code);
+
+    std::optional<Color> reconnected_color = room->try_reconnect(connections_.find(hdl)->id, account_id);
+    if (reconnected_color) {
+        send_(hdl, LobbyReply::matched(room_code, *reconnected_color).to_line());
+        return;
+    }
+
     room->add_member(connections_.find(hdl)->id, std::nullopt, account_id);
 
     SeatOccupancy occupancy = room->seat_occupancy();

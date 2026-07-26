@@ -71,6 +71,21 @@ void GameRoom::disconnect_member(ConnectionId id) {
     it->second.disconnected_at_ms = clock_ms_;
 }
 
+std::optional<Color> GameRoom::try_reconnect(ConnectionId new_id, int account_id) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = std::find_if(members_.begin(), members_.end(), [account_id](const auto& entry) {
+        return entry.second.account_id == account_id && entry.second.disconnected;
+    });
+    if (it == members_.end()) {
+        return std::nullopt;
+    }
+
+    Color color = *it->second.color;
+    members_.erase(it);
+    members_[new_id] = Member{ new_id, color, account_id };
+    return color;
+}
+
 void GameRoom::forfeit_expired_disconnects_locked() {
     std::vector<ConnectionId> expired_ids;
     for (const auto& [id, member] : members_) {

@@ -45,6 +45,8 @@ public:
 
     void disconnect_member(ConnectionId id);
 
+    std::optional<Color> try_reconnect(ConnectionId new_id, int account_id);
+
     std::vector<Member> members() const;
 
     SeatOccupancy seat_occupancy() const;
