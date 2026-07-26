@@ -1,13 +1,26 @@
 #include "server/GameRoom.h"
 
+#include <algorithm>
+
+#include "Constants.h"
 #include "protocol/ClientCommand.h"
+
+namespace {
+
+Color opponent_of(Color color) {
+    return color == Color::w ? Color::b : Color::w;
+}
+
+}
 
 GameRoom::GameRoom(Board board, long long move_ms_per_cell) : controller_(std::move(board), move_ms_per_cell) {
 }
 
 void GameRoom::tick(int milliseconds) {
     std::lock_guard<std::mutex> lock(mutex_);
+    clock_ms_ += milliseconds;
     controller_.wait(milliseconds);
+    forfeit_expired_disconnects_locked();
 }
 
 void GameRoom::apply_command(const std::string& line, std::optional<Color> acting_color) {
@@ -52,6 +65,39 @@ void GameRoom::disconnect_member(ConnectionId id) {
     }
     if (!it->second.color.has_value()) {
         members_.erase(it);
+        return;
+    }
+    it->second.disconnected = true;
+    it->second.disconnected_at_ms = clock_ms_;
+}
+
+void GameRoom::forfeit_expired_disconnects_locked() {
+    std::vector<ConnectionId> expired_ids;
+    for (const auto& [id, member] : members_) {
+        if (!member.color.has_value() || !member.disconnected) {
+            continue;
+        }
+        long long elapsed_ms = clock_ms_ - member.disconnected_at_ms;
+        if (elapsed_ms >= constants::kReconnectGracePeriodSeconds * 1000LL) {
+            expired_ids.push_back(id);
+        }
+    }
+
+    std::sort(expired_ids.begin(), expired_ids.end(), [this](ConnectionId a, ConnectionId b) {
+        const Member& member_a = members_.at(a);
+        const Member& member_b = members_.at(b);
+        if (member_a.disconnected_at_ms != member_b.disconnected_at_ms) {
+            return member_a.disconnected_at_ms < member_b.disconnected_at_ms;
+        }
+        return a < b;
+    });
+
+    for (ConnectionId id : expired_ids) {
+        Color disconnected_color = *members_.at(id).color;
+        if (!controller_.game_over()) {
+            controller_.forfeit(opponent_of(disconnected_color));
+        }
+        members_.erase(id);
     }
 }
 

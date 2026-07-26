@@ -360,3 +360,91 @@ TEST_CASE("disconnecting the same seated member twice is idempotent") {
 }
 
 }
+
+TEST_SUITE("GameRoom::tick reconnect grace period") {
+
+TEST_CASE("a disconnected seated player forfeits to the other color once the grace period fully elapses") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+}
+
+TEST_CASE("ticking for less than the grace period does not forfeit") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 - 1);
+
+    CHECK_FALSE(room.snapshot().is_game_over);
+}
+
+TEST_CASE("the grace period accumulates across multiple tick calls, forfeiting only once it crosses the threshold") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 - 1);
+    CHECK_FALSE(room.snapshot().is_game_over);
+
+    room.tick(1);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+}
+
+TEST_CASE("ticking again after a forfeit already happened does not call forfeit again or change the winner") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+    REQUIRE(room.snapshot().winner == Color::b);
+
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+}
+
+TEST_CASE("when both seats disconnect, the one whose grace period elapses first forfeits to the other") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(1000);
+    room.disconnect_member(2);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("a spectator disconnecting has no bearing on any grace-period timer") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+    room.add_member(3, std::nullopt, 30);
+
+    room.disconnect_member(3);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    CHECK_FALSE(room.snapshot().is_game_over);
+}
+
+}

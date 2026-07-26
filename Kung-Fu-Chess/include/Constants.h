@@ -13,6 +13,7 @@ namespace constants {
     inline constexpr uint16_t kServerPort = 9002;
     inline constexpr int kStartingRating = 1200;
     inline constexpr int kMatchmakingTimeoutSeconds = 20;
+    inline constexpr int kReconnectGracePeriodSeconds = 20;
     inline const std::string kAccountsDbPath = "accounts.db";
 
     inline constexpr int kServerTickMs = 16;
