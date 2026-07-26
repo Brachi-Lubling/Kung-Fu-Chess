@@ -303,3 +303,60 @@ TEST_CASE("removing the white member frees only the white seat") {
 }
 
 }
+
+TEST_SUITE("GameRoom::disconnect_member") {
+
+TEST_CASE("disconnecting a seated white member keeps it in members()") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.disconnect_member(1);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 1);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 10);
+}
+
+TEST_CASE("disconnecting a seated player leaves the seat reported occupied") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.disconnect_member(1);
+
+    CHECK(room.seat_occupancy().white_occupied);
+}
+
+TEST_CASE("disconnecting a spectator removes it") {
+    GameRoom room(make_board());
+    room.add_member(3, std::nullopt, 30);
+
+    room.disconnect_member(3);
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("disconnecting an id that was never a member is a no-op") {
+    GameRoom room(make_board());
+
+    room.disconnect_member(999);
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("disconnecting the same seated member twice is idempotent") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.disconnect_member(1);
+    room.disconnect_member(1);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 1);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 10);
+}
+
+}

@@ -109,7 +109,7 @@ void GameServer::on_close(websocketpp::connection_hdl hdl) {
     if (closed && closed->room_id) {
         GameRoom* room = rooms_.find(*closed->room_id);
         if (room) {
-            room->remove_member(closed->id);
+            room->disconnect_member(closed->id);
         }
     }
 }

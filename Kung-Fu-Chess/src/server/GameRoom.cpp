@@ -44,6 +44,17 @@ void GameRoom::remove_member(ConnectionId id) {
     members_.erase(id);
 }
 
+void GameRoom::disconnect_member(ConnectionId id) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = members_.find(id);
+    if (it == members_.end()) {
+        return;
+    }
+    if (!it->second.color.has_value()) {
+        members_.erase(it);
+    }
+}
+
 std::vector<Member> GameRoom::members() const {
     std::lock_guard<std::mutex> lock(mutex_);
     std::vector<Member> result;

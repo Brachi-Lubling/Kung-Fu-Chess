@@ -667,7 +667,7 @@ TEST_CASE("watching a room code that doesn't exist gets lobby_watch_fail room_no
     server.stop();
 }
 
-TEST_CASE("watching a room that only white has joined reports accurate seat occupancy") {
+TEST_CASE("watching a room after one player disconnects still reports that player's seat as occupied") {
     GameServer server(":memory:", make_board);
     server.start(0);
 
@@ -688,7 +688,7 @@ TEST_CASE("watching a room that only white has joined reports accurate seat occu
     REQUIRE(reply->kind() == LobbyReply::Kind::watch_joined);
     CHECK(reply->room_code() == room_id);
     CHECK(reply->white_occupied() == true);
-    CHECK(reply->black_occupied() == false);
+    CHECK(reply->black_occupied() == true);
 
     white.close();
     watcher.close();

@@ -41,6 +41,8 @@ public:
 
     void remove_member(ConnectionId id);
 
+    void disconnect_member(ConnectionId id);
+
     std::vector<Member> members() const;
 
     SeatOccupancy seat_occupancy() const;
