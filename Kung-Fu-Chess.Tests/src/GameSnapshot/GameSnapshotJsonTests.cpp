@@ -16,6 +16,7 @@ TEST_CASE("an empty snapshot serializes with empty arrays and null selected_w/se
         { "board_height", 0 },
         { "pieces", json::array() },
         { "is_game_over", false },
+        { "winner", nullptr },
         { "score_w", 0 },
         { "score_b", 0 },
         { "move_history", json::array() },
@@ -65,6 +66,7 @@ TEST_CASE("a non-trivial snapshot serializes pieces, move_history, and selected_
             },
         }) },
         { "is_game_over", false },
+        { "winner", nullptr },
         { "score_w", 3 },
         { "score_b", 0 },
         { "move_history", json::array({
@@ -93,11 +95,22 @@ TEST_CASE("an empty snapshot round-trips through to_json and from_json, with sel
     CHECK(result.board_height == original.board_height);
     CHECK(result.pieces.empty());
     CHECK(result.is_game_over == original.is_game_over);
+    CHECK_FALSE(result.winner.has_value());
     CHECK(result.score_w == original.score_w);
     CHECK(result.score_b == original.score_b);
     CHECK(result.move_history.empty());
     CHECK_FALSE(result.selected_w.has_value());
     CHECK_FALSE(result.selected_b.has_value());
+}
+
+TEST_CASE("a snapshot with a winner round-trips through to_json and from_json") {
+    GameSnapshot original{ 0, 0, {}, true };
+    original.winner = Color::w;
+
+    GameSnapshot result = json(original).get<GameSnapshot>();
+
+    REQUIRE(result.winner.has_value());
+    CHECK(*result.winner == Color::w);
 }
 
 TEST_CASE("a non-trivial snapshot round-trips its pieces, move_history, and selected_w/selected_b") {
@@ -138,6 +151,7 @@ TEST_CASE("a hand-written snapshot object with null selected_w/selected_b parses
         { "board_height", 2 },
         { "pieces", json::array() },
         { "is_game_over", true },
+        { "winner", nullptr },
         { "score_w", 1 },
         { "score_b", 2 },
         { "move_history", json::array() },
@@ -151,6 +165,7 @@ TEST_CASE("a hand-written snapshot object with null selected_w/selected_b parses
     CHECK(result.board_height == 2);
     CHECK(result.pieces.empty());
     CHECK(result.is_game_over);
+    CHECK_FALSE(result.winner.has_value());
     CHECK(result.score_w == 1);
     CHECK(result.score_b == 2);
     CHECK(result.move_history.empty());

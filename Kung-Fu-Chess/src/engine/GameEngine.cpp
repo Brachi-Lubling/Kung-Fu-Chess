@@ -62,12 +62,18 @@ void GameEngine::wait(int milliseconds) {
     }
 }
 
+void GameEngine::forfeit(Color winner) {
+    game_over_ = true;
+    winner_ = winner;
+}
+
 void GameEngine::print(std::ostream& out) const {
     out << Parser::board_to_string(board_) << "\n";
 }
 
 GameSnapshot GameEngine::snapshot() const {
     GameSnapshot snap{ board_.get_width(), board_.get_height(), {}, game_over_ };
+    snap.winner = winner_;
 
     for (int y = 0; y < board_.get_height(); ++y) {
         for (int x = 0; x < board_.get_width(); ++x) {

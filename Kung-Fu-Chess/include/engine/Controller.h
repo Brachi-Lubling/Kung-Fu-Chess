@@ -17,6 +17,7 @@ public:
     void deselect(Color acting_color);
 
     void wait(int milliseconds);
+    void forfeit(Color winner);
 
     void print(std::ostream& out) const;
 

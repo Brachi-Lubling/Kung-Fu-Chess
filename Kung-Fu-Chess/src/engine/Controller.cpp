@@ -51,6 +51,10 @@ void Controller::wait(int milliseconds) {
     engine_.wait(milliseconds);
 }
 
+void Controller::forfeit(Color winner) {
+    engine_.forfeit(winner);
+}
+
 void Controller::print(std::ostream& out) const {
     engine_.print(out);
 }

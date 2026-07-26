@@ -41,6 +41,7 @@ struct GameSnapshot {
     int board_height;
     std::vector<PieceSnapshot> pieces;
     bool is_game_over;
+    std::optional<Color> winner;
     int score_w = 0;
     int score_b = 0;
     std::vector<MoveRecord> move_history;

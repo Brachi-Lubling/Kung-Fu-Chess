@@ -19,6 +19,13 @@ TEST_CASE("board_width, board_height, and is_game_over reflect the engine") {
     CHECK_FALSE(snap.is_game_over);
 }
 
+TEST_CASE("a fresh game has no winner") {
+    Board board(3, 5);
+    GameEngine engine(std::move(board));
+
+    CHECK(engine.snapshot().winner == std::nullopt);
+}
+
 TEST_CASE("an empty board has no pieces in the snapshot") {
     Board board(2, 2);
     GameEngine engine(std::move(board));

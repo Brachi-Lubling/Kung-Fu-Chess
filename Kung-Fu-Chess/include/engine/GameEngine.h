@@ -20,11 +20,13 @@ public:
     bool request_jump(Position cell);
 
     void wait(int milliseconds);
+    void forfeit(Color winner);
 
     void print(std::ostream& out) const;
 
     long long clock_ms() const { return arbiter_.clock_ms(); }
     bool game_over() const { return game_over_; }
+    std::optional<Color> winner() const { return winner_; }
 
     int width() const { return board_.get_width(); }
     int height() const { return board_.get_height(); }
@@ -41,5 +43,6 @@ private:
     Board board_;
     RealTimeArbiter arbiter_;
     bool game_over_ = false;
+    std::optional<Color> winner_;
     std::vector<MoveRecord> move_history_;
 };
