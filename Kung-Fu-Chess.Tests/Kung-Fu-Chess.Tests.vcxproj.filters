@@ -133,42 +133,6 @@
     <ClCompile Include="src\Piece\CanPassThroughUnitsTests.cpp">
       <Filter>Piece</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\board\Board.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Parser.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\TokenUtils.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\engine\GameEngine.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Piece.cpp">
-      <Filter>Resource Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\King.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Queen.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Rook.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Bishop.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Knight.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\Pawn.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\pieces\PieceFactory.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\GameEngine\GameOverTests.cpp">
       <Filter>GameEngine</Filter>
     </ClCompile>
@@ -220,68 +184,35 @@
     <ClCompile Include="src\GameServer\GameServerBroadcastTests.cpp">
       <Filter>GameServer</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\server\GameServer.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\GameRoom\GameRoomTests.cpp">
       <Filter>GameRoom</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\server\GameRoom.cpp">
-      <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="src\RoomRegistry\RoomRegistryTests.cpp">
       <Filter>RoomRegistry</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\server\RoomRegistry.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\ConnectionRegistry\ConnectionRegistryTests.cpp">
       <Filter>ConnectionRegistry</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\server\ConnectionRegistry.cpp">
-      <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp">
       <Filter>MatchmakingQueue</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\MatchmakingQueue.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp">
       <Filter>LobbyCoordinator</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCoordinator.cpp">
-      <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="src\Command\CommandTests.cpp">
       <Filter>Command</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp">
       <Filter>AuthCommand</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthCommand.cpp">
-      <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="src\LobbyCommand\LobbyCommandTests.cpp">
       <Filter>LobbyCommand</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyCommand.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\AuthReply\AuthReplyTests.cpp">
       <Filter>AuthReply</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthReply.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\LobbyReply\LobbyReplyTests.cpp">
       <Filter>LobbyReply</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\LobbyReply.cpp">
-      <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp">
       <Filter>WebSocketGameGateway</Filter>
@@ -295,34 +226,16 @@
     <ClCompile Include="src\RoomCodeGenerator\RoomCodeGeneratorTests.cpp">
       <Filter>RoomCodeGenerator</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\lobby\RoomCodeGenerator.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp">
       <Filter>PasswordHasher</Filter>
     </ClCompile>
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp">
       <Filter>AccountStore</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\BCryptAlgorithmHandle.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\BCryptHashHandle.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\PasswordHasher.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AccountStore.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
     <ClCompile Include="src\AuthCommandProcessor\AuthCommandProcessorTests.cpp">
       <Filter>AuthCommandProcessor</Filter>
     </ClCompile>
-    <ClCompile Include="..\Kung-Fu-Chess\src\auth\AuthCommandProcessor.cpp">
-      <Filter>Source</Filter>
-    </ClCompile>
-    <ClCompile Include="$(SolutionDir)third_party\sqlite\sqlite3.c">
+    <ClCompile Include="..\Kung-Fu-Chess.UI\src\BoardMapper.cpp">
       <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>
@@ -330,109 +243,13 @@
     <ClInclude Include="include\ThirdParty\doctest.h">
       <Filter>ThirdParty</Filter>
     </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\board\Board.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\board\Types.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Parser.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\TokenUtils.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\RoomCodeGenerator.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameEngine.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Piece.h">
-      <Filter>Resource Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\King.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Queen.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Rook.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Bishop.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Knight.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\Pawn.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\pieces\PieceFactory.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\engine\GameSnapshot.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\GameSnapshotJson.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\ClientCommand.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\server\GameServer.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\server\GameRoom.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\server\RoomRegistry.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\server\ConnectionRegistry.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\MatchmakingQueue.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCoordinator.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\protocol\Command.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommand.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyCommand.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthReply.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\lobby\LobbyReply.h">
+    <ClInclude Include="..\Kung-Fu-Chess.UI\include\BoardMapper.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\GameGateway.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\Kung-Fu-Chess.UI\include\WebSocketGameGateway.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\BCryptAlgorithmHandle.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\BCryptHashHandle.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\PasswordHasher.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AccountStore.h">
-      <Filter>Source</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Kung-Fu-Chess\include\auth\AuthCommandProcessor.h">
       <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
