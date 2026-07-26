@@ -91,4 +91,5 @@ private:
 
     uint16_t port_{ 0 };
     bool started_{ false };
+    bool asio_initialized_{ false };
 };

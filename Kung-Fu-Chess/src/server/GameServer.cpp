@@ -52,28 +52,41 @@ void GameServer::start(uint16_t port) {
         return;
     }
 
-    configure_ws_server();
-    install_handlers();
+    try {
+        configure_ws_server();
+        install_handlers();
 
-    ws_server_.listen(port);
-    ws_server_.start_accept();
-    started_ = true;
+        ws_server_.listen(port);
+        started_ = true;
+        ws_server_.start_accept();
 
-    websocketpp::lib::asio::error_code ec;
-    auto endpoint = ws_server_.get_local_endpoint(ec);
-    assert(!ec && "GameServer::start: get_local_endpoint failed after listen()");
-    port_ = ec ? port : endpoint.port();
+        websocketpp::lib::asio::error_code ec;
+        auto endpoint = ws_server_.get_local_endpoint(ec);
+        assert(!ec && "GameServer::start: get_local_endpoint failed after listen()");
+        port_ = ec ? port : endpoint.port();
 
-    io_thread_ = std::thread([this] { ws_server_.run(); });
-    tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
-    for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
-        tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
+        io_thread_ = std::thread([this] { ws_server_.run(); });
+        tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
+        for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
+            tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
+        }
+        matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
+    } catch (...) {
+        running_ = false;
+        if (started_ && !io_thread_.joinable()) {
+            websocketpp::lib::error_code stop_ec;
+            ws_server_.stop_listening(stop_ec);
+            ws_server_.stop();
+        }
+        throw;
     }
-    matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
 }
 
 void GameServer::configure_ws_server() {
-    ws_server_.init_asio();
+    if (!asio_initialized_) {
+        ws_server_.init_asio();
+        asio_initialized_ = true;
+    }
     ws_server_.set_access_channels(websocketpp::log::alevel::none);
     ws_server_.clear_access_channels(websocketpp::log::alevel::all);
     ws_server_.set_error_channels(websocketpp::log::elevel::none);
