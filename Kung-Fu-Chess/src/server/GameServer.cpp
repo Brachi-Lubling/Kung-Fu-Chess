@@ -185,7 +185,7 @@ void GameServer::tick_and_publish_room(const RoomRegistry::Entry& entry) {
         room_ticker_(entry.room_id, *entry.room, constants::kServerTickMs);
         GameSnapshot snap = entry.room->snapshot();
         nlohmann::json json = snap;
-        broadcast(entry.room_id, json.dump());
+        broadcast(*entry.room, json.dump());
     } catch (const std::exception& e) {
         std::cerr << "GameServer: tick threw in room '" << entry.room_id << "': " << e.what() << '\n';
     } catch (...) {
@@ -203,13 +203,9 @@ void GameServer::run_matchmaking_loop() {
     }
 }
 
-void GameServer::broadcast(const std::string& room_id, const std::string& payload) {
-    GameRoom* room = rooms_.find(room_id);
-    if (!room) {
-        return;
-    }
+void GameServer::broadcast(const GameRoom& room, const std::string& payload) {
     std::vector<websocketpp::connection_hdl> targets;
-    for (const Member& member : room->members()) {
+    for (const Member& member : room.members()) {
         std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(member.id);
         if (hdl) {
             targets.push_back(*hdl);

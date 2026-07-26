@@ -57,7 +57,7 @@ private:
 
     void run_matchmaking_loop();
 
-    void broadcast(const std::string& room_id, const std::string& payload);
+    void broadcast(const GameRoom& room, const std::string& payload);
 
     void send_to(websocketpp::connection_hdl hdl, const std::string& payload);
 
