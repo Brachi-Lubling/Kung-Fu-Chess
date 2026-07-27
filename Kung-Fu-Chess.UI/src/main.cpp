@@ -55,6 +55,13 @@ std::string login_error_text(const std::string& reason) {
     return reason;
 }
 
+std::optional<Position> selected_cell_of(const GameSnapshot& snapshot, std::optional<Color> my_color) {
+    if (!my_color) {
+        return std::nullopt;
+    }
+    return *my_color == Color::w ? snapshot.selected_w : snapshot.selected_b;
+}
+
 UIManager::LobbySubScreen to_lobby_sub_screen(LobbyScreen::Screen screen) {
     switch (screen) {
         case LobbyScreen::Screen::choice: return UIManager::LobbySubScreen::choice;
@@ -155,23 +162,9 @@ void run() {
             }
         } else {
             std::optional<GameSnapshot> snapshot = gateway.latest_snapshot();
-            std::vector<MoveRecord> move_history = snapshot ? snapshot->move_history : std::vector<MoveRecord>{};
-            Img frame = ui.render(snapshot.value_or(placeholder), move_history, dt_ms);
-
-            frame.put_text("Rating: " + std::to_string(rating),
-                            ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx - 160, 30,
-                            ui_constants::kScoreFontSize, ui_constants::kTextColor);
-
-            const std::string role = my_color ? (*my_color == Color::w ? "White" : "Black") : "Spectator";
-            frame.put_text("Room: " + *room_code + " | You are: " + role,
-                            ui_constants::kBoardOffsetX + constants::kBoardWidth * constants::kCellSizePx - 160, 55,
-                            ui_constants::kScoreFontSize, ui_constants::kTextColor);
-
-            if (!gateway.is_connected()) {
-                frame.put_text("Not connected to server", ui_constants::kBoardOffsetX + 40, 40,
-                                ui_constants::kGameOverFontSize, ui_constants::kGameOverColor,
-                                ui_constants::kGameOverThickness);
-            }
+            const GameSnapshot& view = snapshot ? *snapshot : placeholder;
+            const UIManager::SessionInfo session{ *room_code, my_color, rating, gateway.is_connected() };
+            Img frame = ui.render(view, session, dt_ms, selected_cell_of(view, my_color));
 
             cv::imshow(window_name, frame.get_mat());
 
