@@ -16,8 +16,12 @@ inline constexpr int kSidePanelWidthPx = kHistoryPanelWidthPx + kRankLabelMargin
 inline constexpr int kBoardOffsetX = kSidePanelWidthPx;
 inline constexpr int kBoardOffsetY = kHeaderHeightPx;
 
-inline constexpr int kDefaultBoardPxW = constants::kBoardWidth * constants::kCellSizePx;
-inline constexpr int kDefaultBoardPxH = constants::kBoardHeight * constants::kCellSizePx;
+// The engine reports piece positions in its own pixel unit; this is how big a cell is
+// drawn on screen, chosen so the whole window fits a laptop display.
+inline constexpr int kDisplayCellSizePx = 80;
+
+inline constexpr int kDefaultBoardPxW = constants::kBoardWidth * kDisplayCellSizePx;
+inline constexpr int kDefaultBoardPxH = constants::kBoardHeight * kDisplayCellSizePx;
 inline constexpr int kCanvasWidthPx = kBoardOffsetX + kDefaultBoardPxW + kSidePanelWidthPx;
 inline constexpr int kCanvasHeightPx = kBoardOffsetY + kDefaultBoardPxH + kFileLabelMarginPx;
 

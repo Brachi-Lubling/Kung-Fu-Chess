@@ -27,8 +27,8 @@ UIManager::UIManager(ImageCache& images, std::string board_image_path)
 
 Img UIManager::render(const GameSnapshot& snapshot, const SessionInfo& session, int dt_ms,
                        std::optional<Position> selected_cell) {
-    const int board_px_w = snapshot.board_width * constants::kCellSizePx;
-    const int board_px_h = snapshot.board_height * constants::kCellSizePx;
+    const int board_px_w = snapshot.board_width * ui_constants::kDisplayCellSizePx;
+    const int board_px_h = snapshot.board_height * ui_constants::kDisplayCellSizePx;
 
     if (!resized_board_.has_value()) {
         Img board_only = images_.get(board_image_path_).clone();
@@ -124,20 +124,22 @@ void UIManager::draw_header(Img& frame, const SessionInfo& session) const {
 
 void UIManager::draw_pieces(Img& frame, const std::vector<PieceSnapshot>& pieces, int dt_ms) {
     for (const auto& piece : pieces) {
-        int cell_x =
-            ui_constants::kBoardOffsetX + lerp(piece.pixels_location.x, piece.target_pixels_location.x, piece.progress);
-        int cell_y =
-            ui_constants::kBoardOffsetY + lerp(piece.pixels_location.y, piece.target_pixels_location.y, piece.progress);
+        int cell_x = ui_constants::kBoardOffsetX + BoardMapper::engine_to_display_px(lerp(
+                                                        piece.pixels_location.x, piece.target_pixels_location.x,
+                                                        piece.progress));
+        int cell_y = ui_constants::kBoardOffsetY + BoardMapper::engine_to_display_px(lerp(
+                                                        piece.pixels_location.y, piece.target_pixels_location.y,
+                                                        piece.progress));
 
         if (piece.state == PieceState::short_rest) {
             draw_cooldown_overlay(frame, cell_x, cell_y, piece.cooldown_progress);
         }
 
         Img sprite = images_.get(animator_.frame_path(piece, dt_ms)).clone();
-        sprite.resize(constants::kCellSizePx, constants::kCellSizePx, true);
+        sprite.resize(ui_constants::kDisplayCellSizePx, ui_constants::kDisplayCellSizePx, true);
 
-        int x = cell_x + (constants::kCellSizePx - sprite.get_mat().cols) / 2;
-        int y = cell_y + (constants::kCellSizePx - sprite.get_mat().rows) / 2;
+        int x = cell_x + (ui_constants::kDisplayCellSizePx - sprite.get_mat().cols) / 2;
+        int y = cell_y + (ui_constants::kDisplayCellSizePx - sprite.get_mat().rows) / 2;
         sprite.draw_on(frame, x, y);
     }
 }
@@ -159,7 +161,7 @@ void UIManager::draw_move_history(Img& frame, const std::vector<MoveRecord>& mov
                         ui_constants::kHistoryHeaderY, ui_constants::kHistoryFontSize, ui_constants::kTextColor);
     }
 
-    const int last_row_y = ui_constants::kBoardOffsetY + board_height * constants::kCellSizePx;
+    const int last_row_y = ui_constants::kBoardOffsetY + board_height * ui_constants::kDisplayCellSizePx;
     int y = ui_constants::kHistoryHeaderY + ui_constants::kHistoryRowHeightPx;
 
     for (const MoveRecord& record : move_history) {
@@ -184,16 +186,16 @@ void UIManager::draw_move_history(Img& frame, const std::vector<MoveRecord>& mov
 void UIManager::draw_axis_labels(Img& frame, int board_width, int board_height) const {
     for (int x = 0; x < board_width; ++x) {
         std::string file(1, static_cast<char>('a' + x));
-        int center_x = ui_constants::kBoardOffsetX + x * constants::kCellSizePx + constants::kCellSizePx / 2;
+        int center_x = ui_constants::kBoardOffsetX + x * ui_constants::kDisplayCellSizePx + ui_constants::kDisplayCellSizePx / 2;
         frame.put_text(file, center_x - 5,
-                        ui_constants::kBoardOffsetY + board_height * constants::kCellSizePx +
+                        ui_constants::kBoardOffsetY + board_height * ui_constants::kDisplayCellSizePx +
                             ui_constants::kFileLabelMarginPx - 8,
                         ui_constants::kAxisLabelFontSize, ui_constants::kTextColor);
     }
 
     for (int y = 0; y < board_height; ++y) {
         std::string rank = std::to_string(board_height - y);
-        int center_y = ui_constants::kBoardOffsetY + y * constants::kCellSizePx + constants::kCellSizePx / 2;
+        int center_y = ui_constants::kBoardOffsetY + y * ui_constants::kDisplayCellSizePx + ui_constants::kDisplayCellSizePx / 2;
         frame.put_text(rank, ui_constants::kBoardOffsetX - ui_constants::kRankLabelMarginPx + 8, center_y + 5,
                         ui_constants::kAxisLabelFontSize, ui_constants::kTextColor);
     }
@@ -206,15 +208,15 @@ void UIManager::draw_game_over_message(Img& frame, int board_px_h) const {
 }
 
 void UIManager::draw_cooldown_overlay(Img& frame, int cell_x, int cell_y, double cooldown_progress) const {
-    int red_height = static_cast<int>(constants::kCellSizePx * cooldown_progress);
-    frame.draw_rectangle(cell_x, cell_y + constants::kCellSizePx - red_height, constants::kCellSizePx, red_height,
+    int red_height = static_cast<int>(ui_constants::kDisplayCellSizePx * cooldown_progress);
+    frame.draw_rectangle(cell_x, cell_y + ui_constants::kDisplayCellSizePx - red_height, ui_constants::kDisplayCellSizePx, red_height,
                           ui_constants::kCooldownFillColor, cv::FILLED);
 }
 
 void UIManager::draw_selection_highlight(Img& frame, Position selected_cell) const {
-    frame.draw_rectangle(ui_constants::kBoardOffsetX + selected_cell.x * constants::kCellSizePx,
-                          ui_constants::kBoardOffsetY + selected_cell.y * constants::kCellSizePx,
-                          constants::kCellSizePx, constants::kCellSizePx, ui_constants::kSelectionColor,
+    frame.draw_rectangle(ui_constants::kBoardOffsetX + selected_cell.x * ui_constants::kDisplayCellSizePx,
+                          ui_constants::kBoardOffsetY + selected_cell.y * ui_constants::kDisplayCellSizePx,
+                          ui_constants::kDisplayCellSizePx, ui_constants::kDisplayCellSizePx, ui_constants::kSelectionColor,
                           ui_constants::kSelectionThickness);
 }
 
