@@ -7,6 +7,16 @@
 #include "protocol/GameSnapshotJson.h"
 #include "lobby/LobbyCommand.h"
 
+namespace {
+
+constexpr char kJsonObjectStart = '{';
+
+bool is_snapshot(const std::string& payload) {
+    return !payload.empty() && payload.front() == kJsonObjectStart;
+}
+
+}
+
 WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port, const std::string& path) {
     client_.init_asio();
     client_.set_access_channels(websocketpp::log::alevel::none);
@@ -17,26 +27,7 @@ WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t por
     client_.set_close_handler([this](websocketpp::connection_hdl) { connected_ = false; });
     client_.set_fail_handler([this](websocketpp::connection_hdl) { connected_ = false; });
     client_.set_message_handler([this](websocketpp::connection_hdl, WsClient::message_ptr msg) {
-        const std::string& payload = msg->get_payload();
-
-        if (std::optional<AuthReply> reply = AuthReply::from_line(payload)) {
-            std::lock_guard<std::mutex> lock(auth_mutex_);
-            latest_auth_reply_ = std::move(reply);
-            return;
-        }
-
-        if (std::optional<LobbyReply> reply = LobbyReply::from_line(payload)) {
-            std::lock_guard<std::mutex> lock(lobby_mutex_);
-            latest_lobby_reply_ = std::move(reply);
-            return;
-        }
-
-        try {
-            GameSnapshot snapshot = nlohmann::json::parse(payload).get<GameSnapshot>();
-            std::lock_guard<std::mutex> lock(snapshot_mutex_);
-            latest_snapshot_ = std::move(snapshot);
-        } catch (const std::exception&) {
-        }
+        on_payload(msg->get_payload());
     });
 
     websocketpp::lib::error_code ec;
@@ -61,6 +52,25 @@ WebSocketGameGateway::~WebSocketGameGateway() {
         client_.stop();
     });
     io_thread_.join();
+}
+
+void WebSocketGameGateway::on_payload(const std::string& payload) {
+    if (is_snapshot(payload)) {
+        std::lock_guard<std::mutex> lock(snapshot_mutex_);
+        pending_snapshot_ = payload;
+        return;
+    }
+
+    if (std::optional<AuthReply> reply = AuthReply::from_line(payload)) {
+        std::lock_guard<std::mutex> lock(auth_mutex_);
+        latest_auth_reply_ = std::move(reply);
+        return;
+    }
+
+    if (std::optional<LobbyReply> reply = LobbyReply::from_line(payload)) {
+        std::lock_guard<std::mutex> lock(lobby_mutex_);
+        latest_lobby_reply_ = std::move(reply);
+    }
 }
 
 void WebSocketGameGateway::send(const Command& command) {
@@ -101,7 +111,18 @@ bool WebSocketGameGateway::is_connected() const {
 }
 
 std::optional<GameSnapshot> WebSocketGameGateway::latest_snapshot() const {
-    std::lock_guard<std::mutex> lock(snapshot_mutex_);
+    std::string payload;
+    {
+        std::lock_guard<std::mutex> lock(snapshot_mutex_);
+        payload.swap(pending_snapshot_);
+    }
+
+    if (!payload.empty()) {
+        try {
+            latest_snapshot_ = nlohmann::json::parse(payload).get<GameSnapshot>();
+        } catch (const std::exception&) {
+        }
+    }
     return latest_snapshot_;
 }
 

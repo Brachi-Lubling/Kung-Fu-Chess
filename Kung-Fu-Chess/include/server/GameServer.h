@@ -59,9 +59,11 @@ private:
 
     void broadcast(const GameRoom& room, const std::string& payload);
 
-    void send_to(websocketpp::connection_hdl hdl, const std::string& payload);
-
     using WsServer = websocketpp::server<websocketpp::config::asio>;
+
+    bool has_unsent_payload(websocketpp::connection_hdl hdl);
+
+    void send_to(websocketpp::connection_hdl hdl, const std::string& payload);
 
     void configure_ws_server();
 

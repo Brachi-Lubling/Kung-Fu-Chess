@@ -43,6 +43,8 @@ public:
 private:
     using WsClient = websocketpp::client<websocketpp::config::asio_client>;
 
+    void on_payload(const std::string& payload);
+
     WsClient client_;
     websocketpp::connection_hdl hdl_;
     std::thread io_thread_;
@@ -50,7 +52,8 @@ private:
     std::atomic<bool> closed_{ false };
 
     mutable std::mutex snapshot_mutex_;
-    std::optional<GameSnapshot> latest_snapshot_;
+    mutable std::string pending_snapshot_;
+    mutable std::optional<GameSnapshot> latest_snapshot_;
 
     mutable std::mutex auth_mutex_;
     std::optional<AuthReply> latest_auth_reply_;
