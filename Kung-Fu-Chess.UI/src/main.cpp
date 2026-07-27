@@ -12,17 +12,35 @@
 #include "WebSocketGameGateway.h"
 
 #include <chrono>
+#include <filesystem>
+#include <iostream>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include <opencv2/opencv.hpp>
 
+#include <windows.h>
+
 namespace {
 
 constexpr int kPollMs = 1;
 
 enum class UIState { LoggingIn, Lobby, InGame };
+
+// Assets live next to the executable, so the game must not depend on the
+// directory it happens to be launched from.
+void move_to_executable_directory() {
+    std::wstring path(MAX_PATH, L'\0');
+    DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+    if (length == 0 || length == path.size()) {
+        return;
+    }
+    path.resize(length);
+
+    std::error_code ec;
+    std::filesystem::current_path(std::filesystem::path(path).parent_path(), ec);
+}
 
 UIManager::LobbySubScreen to_lobby_sub_screen(LobbyScreen::Screen screen) {
     switch (screen) {
@@ -33,9 +51,7 @@ UIManager::LobbySubScreen to_lobby_sub_screen(LobbyScreen::Screen screen) {
     return UIManager::LobbySubScreen::choice;
 }
 
-}
-
-int main() {
+void run() {
     ImageCache images;
     UIManager ui(images, "assets/images/board.png");
 
@@ -158,5 +174,21 @@ int main() {
     }
 
     cv::destroyAllWindows();
+}
+
+}
+
+int main() {
+    move_to_executable_directory();
+
+    try {
+        run();
+    } catch (const std::exception& e) {
+        std::cerr << "Kung Fu Chess stopped: " << e.what() << '\n';
+        return 1;
+    } catch (...) {
+        std::cerr << "Kung Fu Chess stopped: unknown error\n";
+        return 1;
+    }
     return 0;
 }
