@@ -4,6 +4,7 @@
 #include "Constants.h"
 #include "protocol/TokenUtils.h"
 #include "UIConstants.h"
+#include "UIText.h"
 
 namespace {
 
@@ -15,8 +16,8 @@ int right_panel_x(int board_px_w) {
     return ui_constants::kBoardOffsetX + board_px_w + ui_constants::kRankLabelMarginPx;
 }
 
-const char* color_name(Color color) {
-    return color == Color::w ? "White" : "Black";
+const std::string& color_name(Color color) {
+    return color == Color::w ? ui_text::kWhite : ui_text::kBlack;
 }
 
 }
@@ -69,8 +70,8 @@ Img UIManager::render_login(const std::string& username, std::size_t password_le
     draw_text_field(frame, ui_constants::kLoginPasswordBoxRect, std::string(password_length, '*'),
                      !username_field_active);
 
-    draw_button(frame, ui_constants::kLoginButtonRect, "Login");
-    draw_button(frame, ui_constants::kRegisterButtonRect, "Register");
+    draw_button(frame, ui_constants::kLoginButtonRect, ui_text::kLoginButton);
+    draw_button(frame, ui_constants::kRegisterButtonRect, ui_text::kRegisterButton);
 
     if (!error_message.empty()) {
         draw_centered_text(frame, error_message, ui_constants::kFormErrorY, ui_constants::kLoginFontSize,
@@ -87,17 +88,17 @@ Img UIManager::render_lobby(LobbyScreen::Screen screen, const std::string& room_
 
     switch (screen) {
         case LobbyScreen::Screen::choice:
-            draw_button(frame, ui_constants::kLobbyPlayButtonRect, "Play");
-            draw_button(frame, ui_constants::kLobbyWatchButtonRect, "Watch");
+            draw_button(frame, ui_constants::kLobbyPlayButtonRect, ui_text::kPlayButton);
+            draw_button(frame, ui_constants::kLobbyWatchButtonRect, ui_text::kWatchButton);
             break;
         case LobbyScreen::Screen::searching:
-            draw_centered_text(frame, "Searching for an opponent...", ui_constants::kFormFirstRowY,
+            draw_centered_text(frame, ui_text::kSearching, ui_constants::kFormFirstRowY,
                                 ui_constants::kLoginFontSize, ui_constants::kTextColor);
             break;
         case LobbyScreen::Screen::watch_entry:
             draw_text_field(frame, ui_constants::kWatchRoomCodeBoxRect, room_code, true);
-            draw_button(frame, ui_constants::kWatchJoinButtonRect, "Join");
-            draw_button(frame, ui_constants::kWatchBackButtonRect, "Back");
+            draw_button(frame, ui_constants::kWatchJoinButtonRect, ui_text::kJoinButton);
+            draw_button(frame, ui_constants::kWatchBackButtonRect, ui_text::kBackButton);
 
             if (!error_message.empty()) {
                 draw_centered_text(frame, error_message, ui_constants::kFormErrorY, ui_constants::kLoginFontSize,
@@ -110,14 +111,14 @@ Img UIManager::render_lobby(LobbyScreen::Screen screen, const std::string& room_
 }
 
 void UIManager::draw_header(Img& frame, const SessionInfo& session) const {
-    const std::string role = session.my_color ? color_name(*session.my_color) : "Spectator";
+    const std::string role = session.my_color ? color_name(*session.my_color) : ui_text::kSpectator;
     draw_centered_text(frame,
-                        "Room: " + session.room_code + "    You are: " + role + "    Rating: " +
+                        ui_text::kRoomLabel + session.room_code + ui_text::kSeatLabel + role + ui_text::kRatingLabel +
                             std::to_string(session.rating),
                         ui_constants::kHeaderTextY, ui_constants::kHeaderFontSize, ui_constants::kTextColor);
 
     if (!session.connected) {
-        draw_centered_text(frame, "Not connected to server", ui_constants::kHeaderAlertY,
+        draw_centered_text(frame, ui_text::kDisconnected, ui_constants::kHeaderAlertY,
                             ui_constants::kHeaderFontSize, ui_constants::kGameOverColor);
     }
 }
@@ -147,7 +148,7 @@ void UIManager::draw_pieces(Img& frame, const std::vector<PieceSnapshot>& pieces
 void UIManager::draw_side_panel(Img& frame, const GameSnapshot& snapshot, Color color, int panel_x) const {
     frame.put_text(color_name(color), panel_x, ui_constants::kPanelTitleY, ui_constants::kPanelTitleFontSize,
                     ui_constants::kTextColor);
-    frame.put_text("Score: " + std::to_string(color == Color::w ? snapshot.score_w : snapshot.score_b), panel_x,
+    frame.put_text(ui_text::kScoreLabel + std::to_string(color == Color::w ? snapshot.score_w : snapshot.score_b), panel_x,
                     ui_constants::kPanelScoreY, ui_constants::kScoreFontSize, ui_constants::kTextColor);
 
     draw_move_history(frame, snapshot.move_history, color, panel_x, snapshot.board_height);
@@ -155,7 +156,7 @@ void UIManager::draw_side_panel(Img& frame, const GameSnapshot& snapshot, Color 
 
 void UIManager::draw_move_history(Img& frame, const std::vector<MoveRecord>& move_history, Color color, int panel_x,
                                    int board_height) const {
-    const char* headers[] = { "Type", "From", "To" };
+    const std::string headers[] = { ui_text::kHistoryTypeColumn, ui_text::kHistoryFromColumn, ui_text::kHistoryToColumn };
     for (int column = 0; column < 3; ++column) {
         frame.put_text(headers[column], panel_x + ui_constants::kHistoryColumnOffsetX[column],
                         ui_constants::kHistoryHeaderY, ui_constants::kHistoryFontSize, ui_constants::kTextColor);
@@ -202,7 +203,7 @@ void UIManager::draw_axis_labels(Img& frame, int board_width, int board_height) 
 }
 
 void UIManager::draw_game_over_message(Img& frame, int board_px_h) const {
-    draw_centered_text(frame, "Game Over", ui_constants::kBoardOffsetY + board_px_h / 2,
+    draw_centered_text(frame, ui_text::kGameOver, ui_constants::kBoardOffsetY + board_px_h / 2,
                         ui_constants::kGameOverFontSize, ui_constants::kGameOverColor,
                         ui_constants::kGameOverThickness);
 }

@@ -3,6 +3,7 @@
 #include "auth/AuthReply.h"
 #include "Constants.h"
 #include "UIManager.h"
+#include "UIText.h"
 #include "WebSocketGameGateway.h"
 
 namespace {
@@ -10,25 +11,25 @@ namespace {
 std::string login_error_text(std::optional<AuthReply::Reason> reason) {
     switch (reason.value_or(AuthReply::Reason::unknown)) {
         case AuthReply::Reason::bad_credentials:
-            return "Invalid username or password.";
+            return ui_text::kBadCredentials;
         case AuthReply::Reason::username_taken:
-            return "Username already taken.";
+            return ui_text::kUsernameTaken;
         case AuthReply::Reason::already_logged_in:
-            return "Already logged in.";
+            return ui_text::kAlreadyLoggedIn;
         case AuthReply::Reason::unknown:
             break;
     }
-    return "Could not sign you in.";
+    return ui_text::kSignInFailed;
 }
 
 std::string watch_error_text(std::optional<LobbyReply::WatchFailure> failure) {
     switch (failure.value_or(LobbyReply::WatchFailure::unknown)) {
         case LobbyReply::WatchFailure::room_not_found:
-            return "No room with that code.";
+            return ui_text::kRoomNotFound;
         case LobbyReply::WatchFailure::unknown:
             break;
     }
-    return "Could not join that room.";
+    return ui_text::kWatchFailed;
 }
 
 std::optional<Position> selected_cell_of(const GameSnapshot& snapshot, std::optional<Color> my_color) {

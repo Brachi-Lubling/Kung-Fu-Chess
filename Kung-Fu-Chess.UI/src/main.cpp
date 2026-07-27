@@ -1,7 +1,9 @@
 #include "Constants.h"
+#include "AssetPaths.h"
 #include "ImageCache.h"
 #include "ScreenFlow.h"
 #include "UIManager.h"
+#include "UIText.h"
 #include "WebSocketGameGateway.h"
 
 #include <chrono>
@@ -35,10 +37,10 @@ void move_to_executable_directory() {
 
 void run() {
     ImageCache images;
-    UIManager ui(images, "assets/images/board.png");
-    WebSocketGameGateway gateway("localhost", constants::kServerPort);
+    UIManager ui(images, asset_paths::kBoardImage);
+    WebSocketGameGateway gateway(constants::kServerHost, constants::kServerPort);
 
-    const std::string window_name = "Kung Fu Chess";
+    const std::string& window_name = ui_text::kWindowTitle;
     cv::namedWindow(window_name);
     ScreenFlow flow(gateway, ui, window_name);
 
@@ -71,10 +73,10 @@ int main() {
     try {
         run();
     } catch (const std::exception& e) {
-        std::cerr << "Kung Fu Chess stopped: " << e.what() << '\n';
+        std::cerr << ui_text::kStoppedPrefix << e.what() << '\n';
         return 1;
     } catch (...) {
-        std::cerr << "Kung Fu Chess stopped: unknown error\n";
+        std::cerr << ui_text::kStoppedPrefix << ui_text::kUnknownError << '\n';
         return 1;
     }
     return 0;

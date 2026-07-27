@@ -132,6 +132,8 @@ xcopy /Y /E /I /D "$(ProjectDir)assets" "$(OutDir)assets"</Command>
     <ClInclude Include="include\LoginScreen.h" />
     <ClInclude Include="include\LobbyScreen.h" />
     <ClInclude Include="include\ScreenFlow.h" />
+    <ClInclude Include="include\UIText.h" />
+    <ClInclude Include="include\AssetPaths.h" />
     <ClInclude Include="include\BoardMapper.h" />
     <ClInclude Include="include\GameGateway.h" />
     <ClInclude Include="include\WebSocketGameGateway.h" />

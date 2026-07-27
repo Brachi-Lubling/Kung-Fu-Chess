@@ -10,6 +10,7 @@ namespace constants {
     inline constexpr long long kCooldownMs = 1000;
     inline constexpr long long kDefaultMoveMsPerCell = 1000;
     inline constexpr long long kJumpDurationMs = 1000;
+    inline const std::string kServerHost = "localhost";
     inline constexpr uint16_t kServerPort = 9002;
     inline constexpr int kStartingRating = 1200;
     inline constexpr int kMatchmakingTimeoutSeconds = 20;
