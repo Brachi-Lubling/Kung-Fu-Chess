@@ -38,6 +38,8 @@ void move_to_executable_directory() {
 void run() {
     ImageCache images;
     UIManager ui(images, asset_paths::kBoardImage);
+    ui.preload_piece_sprites();
+
     WebSocketGameGateway gateway(constants::kServerHost, constants::kServerPort);
 
     const std::string& window_name = ui_text::kWindowTitle;

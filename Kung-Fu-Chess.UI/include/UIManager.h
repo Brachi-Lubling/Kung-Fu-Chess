@@ -25,6 +25,8 @@ public:
 
     UIManager(ImageCache& images, std::string board_image_path);
 
+    void preload_piece_sprites();
+
     Img render(const GameSnapshot& snapshot, const SessionInfo& session, int dt_ms,
                std::optional<Position> selected_cell = std::nullopt);
 

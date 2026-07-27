@@ -76,8 +76,28 @@ GraphicsComponent& PieceAnimator::component_for(const PieceSnapshot& piece) {
     return components_.emplace(key, GraphicsComponent(frame_paths_in(dir), frame_duration_ms)).first->second;
 }
 
-const std::string& PieceAnimator::frame_path(const PieceSnapshot& piece, int dt_ms) {
-    GraphicsComponent& component = component_for(piece);
-    component.update(dt_ms);
-    return component.current_frame_path();
+void PieceAnimator::advance(int dt_ms) {
+    elapsed_ms_ += dt_ms;
+}
+
+const std::string& PieceAnimator::frame_path(const PieceSnapshot& piece) {
+    return component_for(piece).frame_path_at(elapsed_ms_);
+}
+
+std::vector<std::string> PieceAnimator::all_frame_paths() {
+    std::vector<std::string> paths;
+    for (const auto& [type, letter] : kPieceTypeLetters) {
+        for (Color color : { Color::w, Color::b }) {
+            for (const auto& [state, folder] : kStateFolders) {
+                PieceSnapshot piece{};
+                piece.type = type;
+                piece.color = color;
+                piece.state = state;
+
+                const std::vector<std::string>& frames = component_for(piece).frame_paths();
+                paths.insert(paths.end(), frames.begin(), frames.end());
+            }
+        }
+    }
+    return paths;
 }

@@ -26,6 +26,12 @@ UIManager::UIManager(ImageCache& images, std::string board_image_path)
     : images_(images), board_image_path_(std::move(board_image_path)) {
 }
 
+void UIManager::preload_piece_sprites() {
+    for (const std::string& path : animator_.all_frame_paths()) {
+        images_.get_resized(path, ui_constants::kDisplayCellSizePx, ui_constants::kDisplayCellSizePx, true);
+    }
+}
+
 Img UIManager::render(const GameSnapshot& snapshot, const SessionInfo& session, int dt_ms,
                        std::optional<Position> selected_cell) {
     const int board_px_w = snapshot.board_width * ui_constants::kDisplayCellSizePx;
@@ -124,6 +130,8 @@ void UIManager::draw_header(Img& frame, const SessionInfo& session) const {
 }
 
 void UIManager::draw_pieces(Img& frame, const std::vector<PieceSnapshot>& pieces, int dt_ms) {
+    animator_.advance(dt_ms);
+
     for (const auto& piece : pieces) {
         int cell_x = ui_constants::kBoardOffsetX + BoardMapper::engine_to_display_px(lerp(
                                                         piece.pixels_location.x, piece.target_pixels_location.x,
@@ -136,8 +144,8 @@ void UIManager::draw_pieces(Img& frame, const std::vector<PieceSnapshot>& pieces
             draw_cooldown_overlay(frame, cell_x, cell_y, piece.cooldown_progress);
         }
 
-        Img sprite = images_.get(animator_.frame_path(piece, dt_ms)).clone();
-        sprite.resize(ui_constants::kDisplayCellSizePx, ui_constants::kDisplayCellSizePx, true);
+        Img& sprite = images_.get_resized(animator_.frame_path(piece), ui_constants::kDisplayCellSizePx,
+                                           ui_constants::kDisplayCellSizePx, true);
 
         int x = cell_x + (ui_constants::kDisplayCellSizePx - sprite.get_mat().cols) / 2;
         int y = cell_y + (ui_constants::kDisplayCellSizePx - sprite.get_mat().rows) / 2;
