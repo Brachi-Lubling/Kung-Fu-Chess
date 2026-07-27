@@ -99,6 +99,7 @@ xcopy /Y /E /I /D "$(ProjectDir)assets" "$(OutDir)assets"</Command>
     <ClCompile Include="src\InputHandler.cpp" />
     <ClCompile Include="src\LoginScreen.cpp" />
     <ClCompile Include="src\LobbyScreen.cpp" />
+    <ClCompile Include="src\ScreenFlow.cpp" />
     <ClCompile Include="src\BoardMapper.cpp" />
     <ClCompile Include="src\WebSocketGameGateway.cpp" />
     <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
@@ -130,6 +131,7 @@ xcopy /Y /E /I /D "$(ProjectDir)assets" "$(OutDir)assets"</Command>
     <ClInclude Include="include\InputHandler.h" />
     <ClInclude Include="include\LoginScreen.h" />
     <ClInclude Include="include\LobbyScreen.h" />
+    <ClInclude Include="include\ScreenFlow.h" />
     <ClInclude Include="include\BoardMapper.h" />
     <ClInclude Include="include\GameGateway.h" />
     <ClInclude Include="include\WebSocketGameGateway.h" />

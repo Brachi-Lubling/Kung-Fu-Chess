@@ -3,6 +3,7 @@
 #include "engine/GameSnapshot.h"
 #include "ImageCache.h"
 #include "Img.h"
+#include "LobbyScreen.h"
 #include "PieceAnimator.h"
 #include "board/Position.h"
 #include "board/Types.h"
@@ -15,8 +16,6 @@
 
 class UIManager {
 public:
-    enum class LobbySubScreen { choice, searching, watch_entry };
-
     struct SessionInfo {
         std::string room_code;
         std::optional<Color> my_color;
@@ -32,7 +31,8 @@ public:
     Img render_login(const std::string& username, std::size_t password_length, bool username_field_active,
                       const std::string& error_message) const;
 
-    Img render_lobby(LobbySubScreen screen, const std::string& room_code, const std::string& error_message) const;
+    Img render_lobby(LobbyScreen::Screen screen, const std::string& room_code,
+                      const std::string& error_message) const;
 
 private:
     void draw_header(Img& frame, const SessionInfo& session) const;

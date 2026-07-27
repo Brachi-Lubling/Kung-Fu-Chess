@@ -1,22 +1,13 @@
-#include "auth/AuthReply.h"
 #include "Constants.h"
-#include "engine/GameSnapshot.h"
 #include "ImageCache.h"
-#include "InputHandler.h"
-#include "lobby/LobbyReply.h"
-#include "LobbyScreen.h"
-#include "LoginScreen.h"
-#include "board/Types.h"
-#include "UIConstants.h"
+#include "ScreenFlow.h"
 #include "UIManager.h"
 #include "WebSocketGameGateway.h"
 
 #include <chrono>
 #include <filesystem>
 #include <iostream>
-#include <optional>
 #include <string>
-#include <vector>
 
 #include <opencv2/opencv.hpp>
 
@@ -25,8 +16,8 @@
 namespace {
 
 constexpr int kPollMs = 1;
-
-enum class UIState { LoggingIn, Lobby, InGame };
+constexpr int kNoKey = -1;
+constexpr int kEscapeKey = 27;
 
 // Assets live next to the executable, so the game must not depend on the
 // directory it happens to be launched from.
@@ -42,146 +33,30 @@ void move_to_executable_directory() {
     std::filesystem::current_path(std::filesystem::path(path).parent_path(), ec);
 }
 
-std::string login_error_text(std::optional<AuthReply::Reason> reason) {
-    switch (reason.value_or(AuthReply::Reason::unknown)) {
-        case AuthReply::Reason::bad_credentials:
-            return "Invalid username or password.";
-        case AuthReply::Reason::username_taken:
-            return "Username already taken.";
-        case AuthReply::Reason::already_logged_in:
-            return "Already logged in.";
-        case AuthReply::Reason::unknown:
-            break;
-    }
-    return "Could not sign you in.";
-}
-
-std::string watch_error_text(std::optional<LobbyReply::WatchFailure> failure) {
-    switch (failure.value_or(LobbyReply::WatchFailure::unknown)) {
-        case LobbyReply::WatchFailure::room_not_found:
-            return "No room with that code.";
-        case LobbyReply::WatchFailure::unknown:
-            break;
-    }
-    return "Could not join that room.";
-}
-
-std::optional<Position> selected_cell_of(const GameSnapshot& snapshot, std::optional<Color> my_color) {
-    if (!my_color) {
-        return std::nullopt;
-    }
-    return *my_color == Color::w ? snapshot.selected_w : snapshot.selected_b;
-}
-
-UIManager::LobbySubScreen to_lobby_sub_screen(LobbyScreen::Screen screen) {
-    switch (screen) {
-        case LobbyScreen::Screen::choice: return UIManager::LobbySubScreen::choice;
-        case LobbyScreen::Screen::searching: return UIManager::LobbySubScreen::searching;
-        case LobbyScreen::Screen::watch_entry: return UIManager::LobbySubScreen::watch_entry;
-    }
-    return UIManager::LobbySubScreen::choice;
-}
-
 void run() {
     ImageCache images;
     UIManager ui(images, "assets/images/board.png");
-
     WebSocketGameGateway gateway("localhost", constants::kServerPort);
 
     const std::string window_name = "Kung Fu Chess";
     cv::namedWindow(window_name);
-
-    LoginScreen login_screen(gateway, window_name);
-
-    std::optional<LobbyScreen> lobby_screen;
-    std::optional<InputHandler> input;
-
-    const GameSnapshot placeholder{ constants::kBoardWidth, constants::kBoardHeight, {}, false };
-
-    UIState state = UIState::LoggingIn;
-    int rating = 0;
-    std::optional<std::string> room_code;
-    std::optional<Color> my_color;
+    ScreenFlow flow(gateway, ui, window_name);
 
     auto last_tick = std::chrono::steady_clock::now();
     while (true) {
-        auto now = std::chrono::steady_clock::now();
-        int dt_ms = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(now - last_tick).count());
+        const auto now = std::chrono::steady_clock::now();
+        const int dt_ms =
+            static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(now - last_tick).count());
         last_tick = now;
 
-        if (state == UIState::LoggingIn) {
-            std::optional<AuthReply> reply = gateway.latest_auth_reply();
-            if (reply) {
-                if (reply->kind() == AuthReply::Kind::ok) {
-                    rating = *reply->rating();
-                    state = UIState::Lobby;
-                    lobby_screen.emplace(gateway, window_name);
-                } else {
-                    login_screen.show_error(login_error_text(reply->reason()));
-                }
-            }
+        cv::imshow(window_name, flow.next_frame(dt_ms).get_mat());
 
-            Img frame = ui.render_login(login_screen.username(), login_screen.password().size(),
-                                         login_screen.active_field() == LoginScreen::Field::username,
-                                         login_screen.error_message());
-            cv::imshow(window_name, frame.get_mat());
-
-            int key = cv::waitKey(kPollMs);
-            if (key == 27) {
-                break;
-            }
-            if (key != -1) {
-                login_screen.handle_key(key);
-            }
-        } else if (state == UIState::Lobby) {
-            std::optional<LobbyReply> reply = gateway.latest_lobby_reply();
-            if (reply) {
-                switch (reply->kind()) {
-                    case LobbyReply::Kind::matched:
-                        room_code = *reply->room_code();
-                        my_color = *reply->color();
-                        state = UIState::InGame;
-                        input.emplace(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
-                        break;
-                    case LobbyReply::Kind::watch_joined:
-                        room_code = *reply->room_code();
-                        my_color = std::nullopt;
-                        state = UIState::InGame;
-                        input.emplace(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
-                        break;
-                    case LobbyReply::Kind::watch_fail:
-                        lobby_screen->show_error(watch_error_text(reply->reason()));
-                        break;
-                    case LobbyReply::Kind::timeout:
-                        lobby_screen->back_to_choice();
-                        break;
-                    case LobbyReply::Kind::searching:
-                        break;
-                }
-            }
-
-            Img frame = ui.render_lobby(to_lobby_sub_screen(lobby_screen->screen()), lobby_screen->room_code(),
-                                         lobby_screen->error_message());
-            cv::imshow(window_name, frame.get_mat());
-
-            int key = cv::waitKey(kPollMs);
-            if (key == 27) {
-                break;
-            }
-            if (key != -1) {
-                lobby_screen->handle_key(key);
-            }
-        } else {
-            std::optional<GameSnapshot> snapshot = gateway.latest_snapshot();
-            const GameSnapshot& view = snapshot ? *snapshot : placeholder;
-            const UIManager::SessionInfo session{ *room_code, my_color, rating, gateway.is_connected() };
-            Img frame = ui.render(view, session, dt_ms, selected_cell_of(view, my_color));
-
-            cv::imshow(window_name, frame.get_mat());
-
-            if (cv::waitKey(kPollMs) == 27) {
-                break;
-            }
+        const int key = cv::waitKey(kPollMs);
+        if (key == kEscapeKey) {
+            break;
+        }
+        if (key != kNoKey) {
+            flow.handle_key(key);
         }
     }
 

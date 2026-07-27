@@ -80,21 +80,21 @@ Img UIManager::render_login(const std::string& username, std::size_t password_le
     return frame;
 }
 
-Img UIManager::render_lobby(LobbySubScreen screen, const std::string& room_code,
+Img UIManager::render_lobby(LobbyScreen::Screen screen, const std::string& room_code,
                              const std::string& error_message) const {
     Img frame = Img::blank(ui_constants::kCanvasWidthPx, ui_constants::kCanvasHeightPx,
                             ui_constants::kPanelBackgroundColor);
 
     switch (screen) {
-        case LobbySubScreen::choice:
+        case LobbyScreen::Screen::choice:
             draw_button(frame, ui_constants::kLobbyPlayButtonRect, "Play");
             draw_button(frame, ui_constants::kLobbyWatchButtonRect, "Watch");
             break;
-        case LobbySubScreen::searching:
+        case LobbyScreen::Screen::searching:
             draw_centered_text(frame, "Searching for an opponent...", ui_constants::kFormFirstRowY,
                                 ui_constants::kLoginFontSize, ui_constants::kTextColor);
             break;
-        case LobbySubScreen::watch_entry:
+        case LobbyScreen::Screen::watch_entry:
             draw_text_field(frame, ui_constants::kWatchRoomCodeBoxRect, room_code, true);
             draw_button(frame, ui_constants::kWatchJoinButtonRect, "Join");
             draw_button(frame, ui_constants::kWatchBackButtonRect, "Back");
