@@ -1,5 +1,6 @@
 #include "server/GameServer.h"
 
+#include <algorithm>
 #include <cassert>
 #include <chrono>
 #include <exception>
@@ -13,6 +14,16 @@
 #include "auth/AuthReply.h"
 #include "Constants.h"
 #include "protocol/GameSnapshotJson.h"
+
+namespace {
+
+void sleep_until_next_tick(std::chrono::steady_clock::time_point& deadline) {
+    deadline = std::max(deadline + std::chrono::milliseconds(constants::kServerTickMs),
+                         std::chrono::steady_clock::now());
+    std::this_thread::sleep_until(deadline);
+}
+
+}
 
 GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell,
                         RoomTicker room_ticker)
@@ -188,8 +199,7 @@ void GameServer::run_partition_tick_loop(size_t partition_index) {
             tick_and_publish_room(entry);
         }
 
-        next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
-        std::this_thread::sleep_until(next_deadline);
+        sleep_until_next_tick(next_deadline);
     }
 }
 
@@ -211,8 +221,7 @@ void GameServer::run_matchmaking_loop() {
     while (running_) {
         lobby_.tick(constants::kServerTickMs);
 
-        next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
-        std::this_thread::sleep_until(next_deadline);
+        sleep_until_next_tick(next_deadline);
     }
 }
 
@@ -225,8 +234,17 @@ void GameServer::broadcast(const GameRoom& room, const std::string& payload) {
         }
     }
     for (const auto& hdl : targets) {
+        if (has_unsent_payload(hdl)) {
+            continue;
+        }
         send_to(hdl, payload);
     }
+}
+
+bool GameServer::has_unsent_payload(websocketpp::connection_hdl hdl) {
+    websocketpp::lib::error_code ec;
+    WsServer::connection_ptr connection = ws_server_.get_con_from_hdl(hdl, ec);
+    return !ec && connection && connection->get_buffered_amount() > 0;
 }
 
 void GameServer::send_to(websocketpp::connection_hdl hdl, const std::string& payload) {
