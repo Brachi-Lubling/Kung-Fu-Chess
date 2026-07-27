@@ -10,8 +10,17 @@ public:
         fail
     };
 
+    // A reason a peer sent that this build does not know maps to `unknown`, so a newer
+    // server can add reasons without an older client silently dropping the reply.
+    enum class Reason {
+        bad_credentials,
+        username_taken,
+        already_logged_in,
+        unknown
+    };
+
     static AuthReply ok(int account_id, int rating);
-    static AuthReply fail(const std::string& reason);
+    static AuthReply fail(Reason reason);
 
     std::string to_line() const;
 
@@ -22,15 +31,15 @@ public:
     std::optional<int> account_id() const { return account_id_; }
     std::optional<int> rating() const { return rating_; }
 
-    std::optional<std::string> reason() const { return reason_; }
+    std::optional<Reason> reason() const { return reason_; }
 
     bool operator==(const AuthReply& other) const;
 
 private:
-    AuthReply(Kind kind, std::optional<int> account_id, std::optional<int> rating, std::optional<std::string> reason);
+    AuthReply(Kind kind, std::optional<int> account_id, std::optional<int> rating, std::optional<Reason> reason);
 
     Kind kind_;
     std::optional<int> account_id_;
     std::optional<int> rating_;
-    std::optional<std::string> reason_;
+    std::optional<Reason> reason_;
 };

@@ -72,7 +72,7 @@ void LobbyCoordinator::handle_play(websocketpp::connection_hdl hdl, int account_
 void LobbyCoordinator::handle_watch(websocketpp::connection_hdl hdl, int account_id, const std::string& room_code) {
     GameRoom* room = rooms_.find(room_code);
     if (!room) {
-        send_(hdl, LobbyReply::watch_fail("room_not_found").to_line());
+        send_(hdl, LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found).to_line());
         return;
     }
 

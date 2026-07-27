@@ -1,0 +1,44 @@
+#pragma once
+
+#include <string>
+
+// Every word that travels on the wire, in one place. Only the to_line/from_line of the
+// protocol layer may mention these; everything above it works in enums and types.
+namespace protocol_tokens {
+
+// Client -> server, in-game
+inline const std::string kClick = "click";
+inline const std::string kJump = "jump";
+inline const std::string kDeselect = "deselect";
+
+// Client -> server, auth
+inline const std::string kLogin = "login";
+inline const std::string kRegister = "register";
+
+// Client -> server, lobby
+inline const std::string kPlay = "play";
+inline const std::string kWatch = "watch";
+
+// Server -> client, auth
+inline const std::string kAuthOk = "auth_ok";
+inline const std::string kAuthFail = "auth_fail";
+inline const std::string kBadCredentials = "bad_credentials";
+inline const std::string kUsernameTaken = "username_taken";
+inline const std::string kAlreadyLoggedIn = "already_logged_in";
+
+// Server -> client, lobby
+inline const std::string kLobbySearching = "lobby_searching";
+inline const std::string kLobbyMatched = "lobby_matched";
+inline const std::string kLobbyWatchJoined = "lobby_watch_joined";
+inline const std::string kLobbyWatchFail = "lobby_watch_fail";
+inline const std::string kLobbyTimeout = "lobby_timeout";
+inline const std::string kRoomNotFound = "room_not_found";
+
+// Any reason or failure a peer sent that this build does not recognise.
+inline const std::string kUnknown = "unknown";
+
+// Seat occupancy payload
+inline const std::string kSeatTaken = "1";
+inline const std::string kSeatFree = "0";
+
+}

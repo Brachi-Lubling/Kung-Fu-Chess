@@ -1,5 +1,6 @@
 #include "protocol/Command.h"
 
+#include "protocol/ProtocolTokens.h"
 #include "protocol/TokenUtils.h"
 
 Command::Command(Kind kind, std::optional<Position> cell) : kind_(kind), cell_(cell) {
@@ -18,15 +19,16 @@ Command Command::deselect() {
 }
 
 std::string Command::to_line() const {
+    const std::string cell = cell_ ? std::to_string(cell_->x) + " " + std::to_string(cell_->y) : "";
     switch (kind_) {
         case Kind::click:
-            return "click " + std::to_string(cell_->x) + " " + std::to_string(cell_->y);
+            return protocol_tokens::kClick + " " + cell;
         case Kind::jump:
-            return "jump " + std::to_string(cell_->x) + " " + std::to_string(cell_->y);
+            return protocol_tokens::kJump + " " + cell;
         case Kind::deselect:
-            return "deselect";
+            break;
     }
-    return "deselect";
+    return protocol_tokens::kDeselect;
 }
 
 std::optional<Command> Command::from_line(const std::string& line) {
@@ -35,15 +37,15 @@ std::optional<Command> Command::from_line(const std::string& line) {
         return std::nullopt;
     }
 
-    if (tokens[0] == "deselect" && tokens.size() == 1) {
+    if (tokens[0] == protocol_tokens::kDeselect && tokens.size() == 1) {
         return Command::deselect();
     }
 
-    if ((tokens[0] == "click" || tokens[0] == "jump") && tokens.size() == 3) {
+    if ((tokens[0] == protocol_tokens::kClick || tokens[0] == protocol_tokens::kJump) && tokens.size() == 3) {
         try {
             int i = std::stoi(tokens[1]);
             int j = std::stoi(tokens[2]);
-            return tokens[0] == "click" ? Command::click(i, j) : Command::jump(i, j);
+            return tokens[0] == protocol_tokens::kClick ? Command::click(i, j) : Command::jump(i, j);
         } catch (const std::exception&) {
             return std::nullopt;
         }

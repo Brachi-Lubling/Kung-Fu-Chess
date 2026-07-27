@@ -42,17 +42,28 @@ void move_to_executable_directory() {
     std::filesystem::current_path(std::filesystem::path(path).parent_path(), ec);
 }
 
-std::string login_error_text(const std::string& reason) {
-    if (reason == "bad_credentials") {
-        return "Invalid username or password.";
+std::string login_error_text(std::optional<AuthReply::Reason> reason) {
+    switch (reason.value_or(AuthReply::Reason::unknown)) {
+        case AuthReply::Reason::bad_credentials:
+            return "Invalid username or password.";
+        case AuthReply::Reason::username_taken:
+            return "Username already taken.";
+        case AuthReply::Reason::already_logged_in:
+            return "Already logged in.";
+        case AuthReply::Reason::unknown:
+            break;
     }
-    if (reason == "username_taken") {
-        return "Username already taken.";
+    return "Could not sign you in.";
+}
+
+std::string watch_error_text(std::optional<LobbyReply::WatchFailure> failure) {
+    switch (failure.value_or(LobbyReply::WatchFailure::unknown)) {
+        case LobbyReply::WatchFailure::room_not_found:
+            return "No room with that code.";
+        case LobbyReply::WatchFailure::unknown:
+            break;
     }
-    if (reason == "already_logged_in") {
-        return "Already logged in.";
-    }
-    return reason;
+    return "Could not join that room.";
 }
 
 std::optional<Position> selected_cell_of(const GameSnapshot& snapshot, std::optional<Color> my_color) {
@@ -106,7 +117,7 @@ void run() {
                     state = UIState::Lobby;
                     lobby_screen.emplace(gateway, window_name);
                 } else {
-                    login_screen.show_error(login_error_text(reply->reason().value_or("")));
+                    login_screen.show_error(login_error_text(reply->reason()));
                 }
             }
 
@@ -139,7 +150,7 @@ void run() {
                         input.emplace(gateway, constants::kBoardWidth, constants::kBoardHeight, window_name);
                         break;
                     case LobbyReply::Kind::watch_fail:
-                        lobby_screen->show_error(*reply->reason());
+                        lobby_screen->show_error(watch_error_text(reply->reason()));
                         break;
                     case LobbyReply::Kind::timeout:
                         lobby_screen->back_to_choice();

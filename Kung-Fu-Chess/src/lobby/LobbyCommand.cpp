@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 
+#include "protocol/ProtocolTokens.h"
 #include "protocol/TokenUtils.h"
 
 namespace {
@@ -30,12 +31,12 @@ LobbyCommand LobbyCommand::watch(const std::string& room_code) {
 
 std::string LobbyCommand::to_line() const {
     switch (kind_) {
-        case Kind::play:
-            return "play";
         case Kind::watch:
-            return "watch " + *room_code_;
+            return protocol_tokens::kWatch + " " + *room_code_;
+        case Kind::play:
+            break;
     }
-    return "play";
+    return protocol_tokens::kPlay;
 }
 
 std::optional<LobbyCommand> LobbyCommand::from_line(const std::string& line) {
@@ -44,11 +45,11 @@ std::optional<LobbyCommand> LobbyCommand::from_line(const std::string& line) {
         return std::nullopt;
     }
 
-    if (tokens[0] == "play" && tokens.size() == 1) {
+    if (tokens[0] == protocol_tokens::kPlay && tokens.size() == 1) {
         return LobbyCommand::play();
     }
 
-    if (tokens[0] == "watch" && tokens.size() == 2) {
+    if (tokens[0] == protocol_tokens::kWatch && tokens.size() == 2) {
         return LobbyCommand::watch(tokens[1]);
     }
 

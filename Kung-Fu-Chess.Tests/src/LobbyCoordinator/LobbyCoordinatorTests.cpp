@@ -154,7 +154,7 @@ TEST_CASE("watching a nonexistent room code gets watch_fail and leaves the conne
 
     CHECK(handled);
     REQUIRE(sent.size() == 1);
-    CHECK(sent[0].line == LobbyReply::watch_fail("room_not_found").to_line());
+    CHECK(sent[0].line == LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found).to_line());
     CHECK(connections.find(hdl)->session.room_id == std::nullopt);
 }
 

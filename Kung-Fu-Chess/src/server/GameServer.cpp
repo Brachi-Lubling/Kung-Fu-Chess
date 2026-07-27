@@ -140,7 +140,7 @@ bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, bool already_l
         return false;
     }
     if (already_logged_in) {
-        send_to(hdl, AuthReply::fail("already_logged_in").to_line());
+        send_to(hdl, AuthReply::fail(AuthReply::Reason::already_logged_in).to_line());
         return true;
     }
     AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
