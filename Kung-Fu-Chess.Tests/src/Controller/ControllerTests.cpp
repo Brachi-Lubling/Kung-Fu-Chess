@@ -407,4 +407,21 @@ TEST_CASE("deselect clears only the acting color's own selection") {
     CHECK(controller.has_selection(Color::b));
 }
 
+
+TEST_CASE("forfeit ends the game and records white as the winner") {
+    Controller controller(make_board());
+    controller.forfeit(Color::w);
+
+    CHECK(controller.game_over());
+    CHECK(controller.snapshot().winner == Color::w);
+}
+
+TEST_CASE("forfeit ends the game and records black as the winner") {
+    Controller controller(make_board());
+    controller.forfeit(Color::b);
+
+    CHECK(controller.game_over());
+    CHECK(controller.snapshot().winner == Color::b);
+}
+
 }

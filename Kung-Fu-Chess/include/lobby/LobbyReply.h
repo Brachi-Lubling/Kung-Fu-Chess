@@ -18,7 +18,14 @@ public:
     static LobbyReply searching();
     static LobbyReply matched(const std::string& room_code, Color color);
     static LobbyReply watch_joined(const std::string& room_code, bool white_occupied, bool black_occupied);
-    static LobbyReply watch_fail(const std::string& reason);
+    // A failure a peer sent that this build does not know maps to `unknown`, so a newer
+    // server can add failures without an older client silently dropping the reply.
+    enum class WatchFailure {
+        room_not_found,
+        unknown
+    };
+
+    static LobbyReply watch_fail(WatchFailure reason);
     static LobbyReply timeout();
 
     std::string to_line() const;
@@ -34,19 +41,19 @@ public:
     std::optional<bool> white_occupied() const;
     std::optional<bool> black_occupied() const;
 
-    std::optional<std::string> reason() const;
+    std::optional<WatchFailure> reason() const;
 
     bool operator==(const LobbyReply& other) const;
 
 private:
     LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                std::optional<bool> white_occupied, std::optional<bool> black_occupied,
-               std::optional<std::string> reason);
+               std::optional<WatchFailure> reason);
 
     Kind kind_;
     std::optional<std::string> room_code_;
     std::optional<Color> color_;
     std::optional<bool> white_occupied_;
     std::optional<bool> black_occupied_;
-    std::optional<std::string> reason_;
+    std::optional<WatchFailure> reason_;
 };

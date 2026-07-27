@@ -2,25 +2,27 @@
 
 #include "BoardMapper.h"
 #include "Constants.h"
+#include "UIConstants.h"
 
 TEST_SUITE("BoardMapper") {
 
 TEST_CASE("a pixel maps to the cell containing it") {
-    std::optional<Position> cell = BoardMapper::pixel_to_cell(150, 250, 8, 8);
+    std::optional<Position> cell = BoardMapper::pixel_to_cell(ui_constants::kDisplayCellSizePx + 5,
+                                                              2 * ui_constants::kDisplayCellSizePx + 5, 8, 8);
     REQUIRE(cell.has_value());
     CHECK(cell->x == 1);
     CHECK(cell->y == 2);
 }
 
 TEST_CASE("a pixel exactly on a cell boundary maps to the next cell") {
-    std::optional<Position> cell = BoardMapper::pixel_to_cell(constants::kCellSizePx, 0, 8, 8);
+    std::optional<Position> cell = BoardMapper::pixel_to_cell(ui_constants::kDisplayCellSizePx, 0, 8, 8);
     REQUIRE(cell.has_value());
     CHECK(cell->x == 1);
     CHECK(cell->y == 0);
 }
 
 TEST_CASE("a pixel one short of a cell boundary stays in the previous cell") {
-    std::optional<Position> cell = BoardMapper::pixel_to_cell(constants::kCellSizePx - 1, 0, 8, 8);
+    std::optional<Position> cell = BoardMapper::pixel_to_cell(ui_constants::kDisplayCellSizePx - 1, 0, 8, 8);
     REQUIRE(cell.has_value());
     CHECK(cell->x == 0);
     CHECK(cell->y == 0);
@@ -32,12 +34,32 @@ TEST_CASE("a negative pixel coordinate is out of bounds") {
 }
 
 TEST_CASE("a pixel at or beyond the board's far edge is out of bounds") {
-    CHECK_FALSE(BoardMapper::pixel_to_cell(8 * constants::kCellSizePx, 0, 8, 8).has_value());
-    CHECK_FALSE(BoardMapper::pixel_to_cell(0, 8 * constants::kCellSizePx, 8, 8).has_value());
+    CHECK_FALSE(BoardMapper::pixel_to_cell(8 * ui_constants::kDisplayCellSizePx, 0, 8, 8).has_value());
+    CHECK_FALSE(BoardMapper::pixel_to_cell(0, 8 * ui_constants::kDisplayCellSizePx, 8, 8).has_value());
 }
 
 TEST_CASE("a degenerate 0x0 board has no valid cells") {
     CHECK_FALSE(BoardMapper::pixel_to_cell(0, 0, 0, 0).has_value());
+}
+
+}
+
+TEST_SUITE("BoardMapper::engine_to_display_px") {
+
+TEST_CASE("the board origin is the same in both units") {
+    CHECK(BoardMapper::engine_to_display_px(0) == 0);
+}
+
+TEST_CASE("one engine cell becomes one display cell") {
+    CHECK(BoardMapper::engine_to_display_px(constants::kCellSizePx) == ui_constants::kDisplayCellSizePx);
+}
+
+TEST_CASE("a position mid-cell keeps its fraction of the cell") {
+    CHECK(BoardMapper::engine_to_display_px(constants::kCellSizePx / 2) == ui_constants::kDisplayCellSizePx / 2);
+}
+
+TEST_CASE("the far edge of an 8-wide board maps to the far edge of the drawn board") {
+    CHECK(BoardMapper::engine_to_display_px(8 * constants::kCellSizePx) == 8 * ui_constants::kDisplayCellSizePx);
 }
 
 }

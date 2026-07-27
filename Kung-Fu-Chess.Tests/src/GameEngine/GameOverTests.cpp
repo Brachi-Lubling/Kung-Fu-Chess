@@ -20,6 +20,14 @@ TEST_SUITE("GameEngine::game_over") {
 TEST_CASE("the game is not over before any king is captured") {
     GameEngine engine(Parser::parse_board({ "wR . bK" }));
     CHECK_FALSE(engine.game_over());
+    CHECK_FALSE(engine.winner().has_value());
+}
+
+TEST_CASE("forfeit ends the game and records the given color as the winner") {
+    GameEngine engine(Parser::parse_board({ "wR . bK" }));
+    engine.forfeit(Color::b);
+    CHECK(engine.game_over());
+    CHECK(engine.winner() == Color::b);
 }
 
 TEST_CASE("capturing the enemy king ends the game once the move settles") {

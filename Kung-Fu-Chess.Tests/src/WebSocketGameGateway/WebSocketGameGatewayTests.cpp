@@ -356,7 +356,7 @@ TEST_CASE("an auth_fail frame is reflected in latest_auth_reply") {
     std::optional<AuthReply> reply = gateway.latest_auth_reply();
     REQUIRE(reply.has_value());
     CHECK(reply->kind() == AuthReply::Kind::fail);
-    CHECK(reply->reason() == "bad_credentials");
+    CHECK(reply->reason() == AuthReply::Reason::bad_credentials);
 }
 
 TEST_CASE("a snapshot broadcast is reflected in latest_snapshot without being misparsed as an auth reply") {

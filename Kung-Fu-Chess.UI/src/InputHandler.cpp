@@ -17,7 +17,8 @@ void InputHandler::on_mouse(int event, int x, int y, int flags, void* userdata) 
 
 void InputHandler::handle_event(int event, int x, int y) {
     int board_x = x - ui_constants::kBoardOffsetX;
-    std::optional<Position> cell = BoardMapper::pixel_to_cell(board_x, y, board_width_, board_height_);
+    int board_y = y - ui_constants::kBoardOffsetY;
+    std::optional<Position> cell = BoardMapper::pixel_to_cell(board_x, board_y, board_width_, board_height_);
 
     if (event == cv::EVENT_LBUTTONDOWN) {
         if (cell.has_value()) {

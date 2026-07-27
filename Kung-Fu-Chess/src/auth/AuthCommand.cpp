@@ -1,5 +1,6 @@
 #include "auth/AuthCommand.h"
 
+#include "protocol/ProtocolTokens.h"
 #include "protocol/TokenUtils.h"
 
 AuthCommand::AuthCommand(Kind kind, std::string username, std::string password)
@@ -15,13 +16,14 @@ AuthCommand AuthCommand::register_account(const std::string& username, const std
 }
 
 std::string AuthCommand::to_line() const {
+    const std::string credentials = " " + username_ + " " + password_;
     switch (kind_) {
-        case Kind::login:
-            return "login " + username_ + " " + password_;
         case Kind::register_account:
-            return "register " + username_ + " " + password_;
+            return protocol_tokens::kRegister + credentials;
+        case Kind::login:
+            break;
     }
-    return "login " + username_ + " " + password_;
+    return protocol_tokens::kLogin + credentials;
 }
 
 std::optional<AuthCommand> AuthCommand::from_line(const std::string& line) {
@@ -30,11 +32,11 @@ std::optional<AuthCommand> AuthCommand::from_line(const std::string& line) {
         return std::nullopt;
     }
 
-    if (tokens[0] == "login" && tokens.size() == 3) {
+    if (tokens[0] == protocol_tokens::kLogin && tokens.size() == 3) {
         return AuthCommand::login(tokens[1], tokens[2]);
     }
 
-    if (tokens[0] == "register" && tokens.size() == 3) {
+    if (tokens[0] == protocol_tokens::kRegister && tokens.size() == 3) {
         return AuthCommand::register_account(tokens[1], tokens[2]);
     }
 

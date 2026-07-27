@@ -72,11 +72,18 @@ void LobbyCoordinator::handle_play(websocketpp::connection_hdl hdl, int account_
 void LobbyCoordinator::handle_watch(websocketpp::connection_hdl hdl, int account_id, const std::string& room_code) {
     GameRoom* room = rooms_.find(room_code);
     if (!room) {
-        send_(hdl, LobbyReply::watch_fail("room_not_found").to_line());
+        send_(hdl, LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found).to_line());
         return;
     }
 
     connections_.set_room_id(hdl, room_code);
+
+    std::optional<Color> reconnected_color = room->try_reconnect(connections_.find(hdl)->id, account_id);
+    if (reconnected_color) {
+        send_(hdl, LobbyReply::matched(room_code, *reconnected_color).to_line());
+        return;
+    }
+
     room->add_member(connections_.find(hdl)->id, std::nullopt, account_id);
 
     SeatOccupancy occupancy = room->seat_occupancy();

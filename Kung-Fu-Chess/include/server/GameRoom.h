@@ -18,6 +18,8 @@ struct Member {
     ConnectionId id;
     std::optional<Color> color;
     int account_id;
+    bool disconnected = false;
+    long long disconnected_at_ms = 0;
 };
 
 struct SeatOccupancy {
@@ -41,14 +43,20 @@ public:
 
     void remove_member(ConnectionId id);
 
+    void disconnect_member(ConnectionId id);
+
+    std::optional<Color> try_reconnect(ConnectionId new_id, int account_id);
+
     std::vector<Member> members() const;
 
     SeatOccupancy seat_occupancy() const;
 
 private:
     void apply_command_locked(const std::string& line, std::optional<Color> acting_color);
+    void forfeit_expired_disconnects_locked();
 
     Controller controller_;
     mutable std::mutex mutex_;
     std::unordered_map<ConnectionId, Member> members_;
+    long long clock_ms_ = 0;
 };

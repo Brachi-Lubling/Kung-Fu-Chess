@@ -1,5 +1,6 @@
 #include "lobby/LobbyReply.h"
 
+#include "protocol/ProtocolTokens.h"
 #include "protocol/TokenUtils.h"
 
 namespace {
@@ -15,25 +16,42 @@ std::optional<Color> color_from_token(const std::string& token) {
     return TokenUtils::color_from_char(token[0]);
 }
 
-std::string occupied_to_token(bool occupied) {
-    return occupied ? "1" : "0";
+const std::string& occupied_to_token(bool occupied) {
+    return occupied ? protocol_tokens::kSeatTaken : protocol_tokens::kSeatFree;
 }
 
 std::optional<bool> occupied_from_token(const std::string& token) {
-    if (token == "0") {
+    if (token == protocol_tokens::kSeatFree) {
         return false;
     }
-    if (token == "1") {
+    if (token == protocol_tokens::kSeatTaken) {
         return true;
     }
     return std::nullopt;
+}
+
+const std::string& token_from_failure(LobbyReply::WatchFailure failure) {
+    switch (failure) {
+        case LobbyReply::WatchFailure::room_not_found:
+            return protocol_tokens::kRoomNotFound;
+        case LobbyReply::WatchFailure::unknown:
+            break;
+    }
+    return protocol_tokens::kUnknown;
+}
+
+LobbyReply::WatchFailure failure_from_token(const std::string& token) {
+    if (token == protocol_tokens::kRoomNotFound) {
+        return LobbyReply::WatchFailure::room_not_found;
+    }
+    return LobbyReply::WatchFailure::unknown;
 }
 
 }
 
 LobbyReply::LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                         std::optional<bool> white_occupied, std::optional<bool> black_occupied,
-                        std::optional<std::string> reason)
+                        std::optional<WatchFailure> reason)
     : kind_(kind),
       room_code_(std::move(room_code)),
       color_(color),
@@ -54,7 +72,7 @@ LobbyReply LobbyReply::watch_joined(const std::string& room_code, bool white_occ
     return LobbyReply(Kind::watch_joined, room_code, std::nullopt, white_occupied, black_occupied, std::nullopt);
 }
 
-LobbyReply LobbyReply::watch_fail(const std::string& reason) {
+LobbyReply LobbyReply::watch_fail(WatchFailure reason) {
     return LobbyReply(Kind::watch_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason);
 }
 
@@ -65,18 +83,18 @@ LobbyReply LobbyReply::timeout() {
 std::string LobbyReply::to_line() const {
     switch (kind_) {
         case Kind::searching:
-            return "lobby_searching";
+            return protocol_tokens::kLobbySearching;
         case Kind::matched:
-            return "lobby_matched " + *room_code_ + " " + color_to_token(*color_);
+            return protocol_tokens::kLobbyMatched + " " + *room_code_ + " " + color_to_token(*color_);
         case Kind::watch_joined:
-            return "lobby_watch_joined " + *room_code_ + " " + occupied_to_token(*white_occupied_) + " " +
-                   occupied_to_token(*black_occupied_);
+            return protocol_tokens::kLobbyWatchJoined + " " + *room_code_ + " " +
+                   occupied_to_token(*white_occupied_) + " " + occupied_to_token(*black_occupied_);
         case Kind::watch_fail:
-            return "lobby_watch_fail " + *reason_;
+            return protocol_tokens::kLobbyWatchFail + " " + token_from_failure(*reason_);
         case Kind::timeout:
-            return "lobby_timeout";
+            break;
     }
-    return "lobby_timeout";
+    return protocol_tokens::kLobbyTimeout;
 }
 
 std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
@@ -85,11 +103,11 @@ std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
         return std::nullopt;
     }
 
-    if (tokens[0] == "lobby_searching" && tokens.size() == 1) {
+    if (tokens[0] == protocol_tokens::kLobbySearching && tokens.size() == 1) {
         return LobbyReply::searching();
     }
 
-    if (tokens[0] == "lobby_matched" && tokens.size() == 3) {
+    if (tokens[0] == protocol_tokens::kLobbyMatched && tokens.size() == 3) {
         std::optional<Color> color = color_from_token(tokens[2]);
         if (!color.has_value()) {
             return std::nullopt;
@@ -97,7 +115,7 @@ std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
         return LobbyReply::matched(tokens[1], *color);
     }
 
-    if (tokens[0] == "lobby_watch_joined" && tokens.size() == 4) {
+    if (tokens[0] == protocol_tokens::kLobbyWatchJoined && tokens.size() == 4) {
         std::optional<bool> white_occupied = occupied_from_token(tokens[2]);
         std::optional<bool> black_occupied = occupied_from_token(tokens[3]);
         if (!white_occupied.has_value() || !black_occupied.has_value()) {
@@ -106,11 +124,11 @@ std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
         return LobbyReply::watch_joined(tokens[1], *white_occupied, *black_occupied);
     }
 
-    if (tokens[0] == "lobby_watch_fail" && tokens.size() == 2) {
-        return LobbyReply::watch_fail(tokens[1]);
+    if (tokens[0] == protocol_tokens::kLobbyWatchFail && tokens.size() == 2) {
+        return LobbyReply::watch_fail(failure_from_token(tokens[1]));
     }
 
-    if (tokens[0] == "lobby_timeout" && tokens.size() == 1) {
+    if (tokens[0] == protocol_tokens::kLobbyTimeout && tokens.size() == 1) {
         return LobbyReply::timeout();
     }
 
@@ -137,7 +155,7 @@ std::optional<bool> LobbyReply::black_occupied() const {
     return black_occupied_;
 }
 
-std::optional<std::string> LobbyReply::reason() const {
+std::optional<LobbyReply::WatchFailure> LobbyReply::reason() const {
     return reason_;
 }
 

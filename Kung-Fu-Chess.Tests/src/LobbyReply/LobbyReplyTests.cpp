@@ -38,10 +38,10 @@ TEST_CASE("watch_joined carries its room_code and occupied flags") {
 }
 
 TEST_CASE("watch_fail carries its reason") {
-    LobbyReply reply = LobbyReply::watch_fail("room_not_found");
+    LobbyReply reply = LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found);
 
     CHECK(reply.kind() == LobbyReply::Kind::watch_fail);
-    CHECK(reply.reason() == "room_not_found");
+    CHECK(reply.reason() == LobbyReply::WatchFailure::room_not_found);
     CHECK(reply.room_code() == std::nullopt);
     CHECK(reply.color() == std::nullopt);
     CHECK(reply.white_occupied() == std::nullopt);
@@ -90,7 +90,7 @@ TEST_CASE("to_line encodes watch_joined") {
 }
 
 TEST_CASE("to_line encodes watch_fail") {
-    CHECK(LobbyReply::watch_fail("room_not_found").to_line() == "lobby_watch_fail room_not_found");
+    CHECK(LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found).to_line() == "lobby_watch_fail room_not_found");
 }
 
 TEST_CASE("to_line encodes timeout") {
@@ -110,11 +110,18 @@ TEST_CASE("from_line is the inverse of to_line for watch_joined") {
 }
 
 TEST_CASE("from_line is the inverse of to_line for watch_fail") {
-    CHECK(LobbyReply::from_line("lobby_watch_fail room_not_found") == LobbyReply::watch_fail("room_not_found"));
+    CHECK(LobbyReply::from_line("lobby_watch_fail room_not_found") == LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found));
 }
 
 TEST_CASE("from_line is the inverse of to_line for timeout") {
     CHECK(LobbyReply::from_line("lobby_timeout") == LobbyReply::timeout());
+}
+
+TEST_CASE("a watch failure this build does not know is kept as unknown rather than dropped") {
+    std::optional<LobbyReply> reply = LobbyReply::from_line("lobby_watch_fail room_is_full");
+    REQUIRE(reply.has_value());
+    CHECK(reply->kind() == LobbyReply::Kind::watch_fail);
+    CHECK(reply->reason() == LobbyReply::WatchFailure::unknown);
 }
 
 TEST_CASE("from_line rejects malformed or unknown input without throwing") {

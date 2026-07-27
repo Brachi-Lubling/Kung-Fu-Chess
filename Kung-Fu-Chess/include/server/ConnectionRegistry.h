@@ -52,5 +52,6 @@ private:
     mutable std::mutex mutex_;
     ConnectionMap connections_;
     std::unordered_map<ConnectionId, websocketpp::connection_hdl> id_to_hdl_;
+    std::unordered_map<int, websocketpp::connection_hdl> account_to_hdl_;
     ConnectionId next_connection_id_{ 0 };
 };

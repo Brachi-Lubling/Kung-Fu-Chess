@@ -303,3 +303,243 @@ TEST_CASE("removing the white member frees only the white seat") {
 }
 
 }
+
+TEST_SUITE("GameRoom::disconnect_member") {
+
+TEST_CASE("disconnecting a seated white member keeps it in members()") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.disconnect_member(1);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 1);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 10);
+}
+
+TEST_CASE("disconnecting a seated player leaves the seat reported occupied") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.disconnect_member(1);
+
+    CHECK(room.seat_occupancy().white_occupied);
+}
+
+TEST_CASE("disconnecting a spectator removes it") {
+    GameRoom room(make_board());
+    room.add_member(3, std::nullopt, 30);
+
+    room.disconnect_member(3);
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("disconnecting an id that was never a member is a no-op") {
+    GameRoom room(make_board());
+
+    room.disconnect_member(999);
+
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("disconnecting the same seated member twice is idempotent") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    room.disconnect_member(1);
+    room.disconnect_member(1);
+
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 1);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 10);
+}
+
+}
+
+TEST_SUITE("GameRoom::tick reconnect grace period") {
+
+TEST_CASE("a disconnected seated player forfeits to the other color once the grace period fully elapses") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+}
+
+TEST_CASE("ticking for less than the grace period does not forfeit") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 - 1);
+
+    CHECK_FALSE(room.snapshot().is_game_over);
+}
+
+TEST_CASE("the grace period accumulates across multiple tick calls, forfeiting only once it crosses the threshold") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 - 1);
+    CHECK_FALSE(room.snapshot().is_game_over);
+
+    room.tick(1);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+}
+
+TEST_CASE("ticking again after a forfeit already happened does not call forfeit again or change the winner") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+    REQUIRE(room.snapshot().winner == Color::b);
+
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+}
+
+TEST_CASE("when both seats disconnect, the one whose grace period elapses first forfeits to the other") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(1000);
+    room.disconnect_member(2);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000);
+
+    GameSnapshot snap = room.snapshot();
+    CHECK(snap.is_game_over);
+    CHECK(snap.winner == Color::b);
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("a spectator disconnecting has no bearing on any grace-period timer") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+    room.add_member(3, std::nullopt, 30);
+
+    room.disconnect_member(3);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    CHECK_FALSE(room.snapshot().is_game_over);
+}
+
+}
+
+TEST_SUITE("GameRoom::try_reconnect") {
+
+TEST_CASE("reconnecting a disconnected seated member restores it under the new connection id") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.disconnect_member(1);
+
+    std::optional<Color> result = room.try_reconnect(2, 10);
+
+    REQUIRE(result == Color::w);
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 2);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 10);
+    CHECK_FALSE(find_member(members, 1).has_value());
+    CHECK(room.seat_occupancy().white_occupied);
+}
+
+TEST_CASE("reconnecting with an account_id that has no member anywhere returns nullopt") {
+    GameRoom room(make_board());
+
+    std::optional<Color> result = room.try_reconnect(2, 999);
+
+    CHECK(result == std::nullopt);
+    CHECK(room.members().empty());
+}
+
+TEST_CASE("reconnecting with an account_id whose member is currently connected (not disconnected) returns nullopt and leaves it untouched") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+
+    std::optional<Color> result = room.try_reconnect(2, 10);
+
+    CHECK(result == std::nullopt);
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 1);
+    CHECK(members[0].color == Color::w);
+    CHECK(members[0].account_id == 10);
+}
+
+TEST_CASE("reconnecting with an account_id that belongs to a spectator returns nullopt") {
+    GameRoom room(make_board());
+    room.add_member(3, std::nullopt, 30);
+
+    std::optional<Color> result = room.try_reconnect(4, 30);
+
+    CHECK(result == std::nullopt);
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 1);
+    CHECK(members[0].id == 3);
+    CHECK(members[0].color == std::nullopt);
+    CHECK(members[0].account_id == 30);
+}
+
+TEST_CASE("reconnecting one of two disconnected members only restores that one") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+    room.disconnect_member(1);
+    room.disconnect_member(2);
+
+    std::optional<Color> result = room.try_reconnect(3, 10);
+
+    REQUIRE(result == Color::w);
+    std::vector<Member> members = room.members();
+    REQUIRE(members.size() == 2);
+
+    std::optional<Member> reconnected = find_member(members, 3);
+    REQUIRE(reconnected.has_value());
+    CHECK(reconnected->color == Color::w);
+    CHECK(reconnected->account_id == 10);
+
+    std::optional<Member> still_disconnected = find_member(members, 2);
+    REQUIRE(still_disconnected.has_value());
+    CHECK(still_disconnected->color == Color::b);
+    CHECK(still_disconnected->account_id == 20);
+    CHECK(still_disconnected->disconnected);
+}
+
+TEST_CASE("a successful reconnect cancels the pending forfeit") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+    room.disconnect_member(1);
+
+    room.try_reconnect(3, 10);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    CHECK_FALSE(room.snapshot().is_game_over);
+}
+
+}

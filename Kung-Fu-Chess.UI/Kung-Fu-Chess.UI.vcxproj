@@ -63,7 +63,8 @@
       <AdditionalDependencies>opencv_world500d.lib;Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(OpenCVDir)\x64\vc16\bin\opencv_world500d.dll" "$(OutDir)"</Command>
+      <Command>copy /Y "$(OpenCVDir)\x64\vc16\bin\opencv_world500d.dll" "$(OutDir)"
+xcopy /Y /E /I /D "$(ProjectDir)assets" "$(OutDir)assets"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -84,7 +85,8 @@
       <AdditionalDependencies>opencv_world500.lib;Ws2_32.lib;Mswsock.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(OpenCVDir)\x64\vc16\bin\opencv_world500.dll" "$(OutDir)"</Command>
+      <Command>copy /Y "$(OpenCVDir)\x64\vc16\bin\opencv_world500.dll" "$(OutDir)"
+xcopy /Y /E /I /D "$(ProjectDir)assets" "$(OutDir)assets"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -97,6 +99,7 @@
     <ClCompile Include="src\InputHandler.cpp" />
     <ClCompile Include="src\LoginScreen.cpp" />
     <ClCompile Include="src\LobbyScreen.cpp" />
+    <ClCompile Include="src\ScreenFlow.cpp" />
     <ClCompile Include="src\BoardMapper.cpp" />
     <ClCompile Include="src\WebSocketGameGateway.cpp" />
     <ClCompile Include="..\Kung-Fu-Chess\src\protocol\Command.cpp">
@@ -128,6 +131,9 @@
     <ClInclude Include="include\InputHandler.h" />
     <ClInclude Include="include\LoginScreen.h" />
     <ClInclude Include="include\LobbyScreen.h" />
+    <ClInclude Include="include\ScreenFlow.h" />
+    <ClInclude Include="include\UIText.h" />
+    <ClInclude Include="include\AssetPaths.h" />
     <ClInclude Include="include\BoardMapper.h" />
     <ClInclude Include="include\GameGateway.h" />
     <ClInclude Include="include\WebSocketGameGateway.h" />

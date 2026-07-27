@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <unordered_map>
 
+#include "AssetPaths.h"
+
 namespace {
 
 const std::unordered_map<PieceType, char> kPieceTypeLetters{
@@ -26,13 +28,15 @@ char color_letter(Color color) {
 
 std::string state_dir(PieceType type, Color color, PieceState state) {
     std::string piece_folder = std::string(1, kPieceTypeLetters.at(type)) + color_letter(color);
-    return "assets/images/pieces/" + piece_folder + "/states/" + kStateFolders.at(state);
+    return asset_paths::kPiecesDir + "/" + piece_folder + "/" + asset_paths::kStatesDir + "/" +
+           kStateFolders.at(state);
 }
 
 std::vector<std::string> frame_paths_in(const std::string& dir) {
     std::vector<std::string> paths;
     for (int n = 1;; ++n) {
-        std::string path = dir + "/sprites/" + std::to_string(n) + ".png";
+        std::string path =
+            dir + "/" + asset_paths::kSpritesDir + "/" + std::to_string(n) + asset_paths::kSpriteExtension;
         if (!std::filesystem::exists(path)) {
             break;
         }
@@ -42,12 +46,13 @@ std::vector<std::string> frame_paths_in(const std::string& dir) {
 }
 
 int frames_per_sec_in(const std::string& dir) {
-    std::ifstream config_file(dir + "/config.json");
+    const std::string config_path = dir + "/" + asset_paths::kAnimationConfigFile;
+    std::ifstream config_file(config_path);
     std::string text((std::istreambuf_iterator<char>(config_file)), std::istreambuf_iterator<char>());
 
-    std::size_t key = text.find("\"frames_per_sec\"");
+    std::size_t key = text.find(asset_paths::kFramesPerSecKey);
     if (key == std::string::npos) {
-        throw std::runtime_error("missing frames_per_sec in " + dir + "/config.json");
+        throw std::runtime_error("missing frames_per_sec in " + config_path);
     }
     std::size_t colon = text.find(':', key);
     return std::stoi(text.substr(colon + 1));
@@ -71,8 +76,28 @@ GraphicsComponent& PieceAnimator::component_for(const PieceSnapshot& piece) {
     return components_.emplace(key, GraphicsComponent(frame_paths_in(dir), frame_duration_ms)).first->second;
 }
 
-const std::string& PieceAnimator::frame_path(const PieceSnapshot& piece, int dt_ms) {
-    GraphicsComponent& component = component_for(piece);
-    component.update(dt_ms);
-    return component.current_frame_path();
+void PieceAnimator::advance(int dt_ms) {
+    elapsed_ms_ += dt_ms;
+}
+
+const std::string& PieceAnimator::frame_path(const PieceSnapshot& piece) {
+    return component_for(piece).frame_path_at(elapsed_ms_);
+}
+
+std::vector<std::string> PieceAnimator::all_frame_paths() {
+    std::vector<std::string> paths;
+    for (const auto& [type, letter] : kPieceTypeLetters) {
+        for (Color color : { Color::w, Color::b }) {
+            for (const auto& [state, folder] : kStateFolders) {
+                PieceSnapshot piece{};
+                piece.type = type;
+                piece.color = color;
+                piece.state = state;
+
+                const std::vector<std::string>& frames = component_for(piece).frame_paths();
+                paths.insert(paths.end(), frames.begin(), frames.end());
+            }
+        }
+    }
+    return paths;
 }

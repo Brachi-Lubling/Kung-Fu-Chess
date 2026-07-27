@@ -185,6 +185,7 @@
     <ClInclude Include="include\board\Types.h" />
     <ClInclude Include="include\protocol\Parser.h" />
     <ClInclude Include="include\protocol\TokenUtils.h" />
+    <ClInclude Include="include\protocol\ProtocolTokens.h" />
     <ClInclude Include="include\lobby\RoomCodeGenerator.h" />
     <ClInclude Include="include\engine\GameEngine.h" />
     <ClInclude Include="include\engine\GameSnapshot.h" />

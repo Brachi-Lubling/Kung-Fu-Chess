@@ -201,6 +201,122 @@ TEST_CASE("hdl_for_account returns nullopt after that connection closes") {
     CHECK(registry.hdl_for_account(42) == std::nullopt);
 }
 
+TEST_CASE("hdl_for_account distinguishes among multiple live entries") {
+    ConnectionRegistry registry;
+    auto anchor_a = std::make_shared<int>();
+    auto anchor_b = std::make_shared<int>();
+    websocketpp::connection_hdl hdl_a(anchor_a);
+    websocketpp::connection_hdl hdl_b(anchor_b);
+    registry.open(hdl_a);
+    registry.open(hdl_b);
+
+    registry.set_account_id(hdl_a, 1);
+    registry.set_account_id(hdl_b, 2);
+
+    std::optional<websocketpp::connection_hdl> resolved_a = registry.hdl_for_account(1);
+    std::optional<websocketpp::connection_hdl> resolved_b = registry.hdl_for_account(2);
+    REQUIRE(resolved_a.has_value());
+    REQUIRE(resolved_b.has_value());
+    CHECK(same_hdl(*resolved_a, hdl_a));
+    CHECK(same_hdl(*resolved_b, hdl_b));
+}
+
+TEST_CASE("closing a connection that never set an account_id is a safe no-op") {
+    ConnectionRegistry registry;
+    auto anchor = std::make_shared<int>();
+    websocketpp::connection_hdl hdl(anchor);
+    registry.open(hdl);
+
+    registry.close(hdl);
+
+    CHECK(registry.hdl_for_account(1) == std::nullopt);
+}
+
+TEST_CASE("set_account_id with a duplicate account_id, last write wins") {
+    ConnectionRegistry registry;
+    auto anchor_a = std::make_shared<int>();
+    auto anchor_b = std::make_shared<int>();
+    websocketpp::connection_hdl hdl_a(anchor_a);
+    websocketpp::connection_hdl hdl_b(anchor_b);
+    registry.open(hdl_a);
+    registry.open(hdl_b);
+
+    registry.set_account_id(hdl_a, 1);
+    registry.set_account_id(hdl_b, 1);
+
+    std::optional<websocketpp::connection_hdl> resolved = registry.hdl_for_account(1);
+    REQUIRE(resolved.has_value());
+    CHECK(same_hdl(*resolved, hdl_b));
+}
+
+TEST_CASE("closing the older of two same-account connections doesn't clobber the newer one's mapping") {
+    ConnectionRegistry registry;
+    auto anchor_a = std::make_shared<int>();
+    auto anchor_b = std::make_shared<int>();
+    websocketpp::connection_hdl hdl_a(anchor_a);
+    websocketpp::connection_hdl hdl_b(anchor_b);
+    registry.open(hdl_a);
+    registry.open(hdl_b);
+    registry.set_account_id(hdl_a, 1);
+    registry.set_account_id(hdl_b, 1);
+
+    registry.close(hdl_a);
+
+    std::optional<websocketpp::connection_hdl> resolved = registry.hdl_for_account(1);
+    REQUIRE(resolved.has_value());
+    CHECK(same_hdl(*resolved, hdl_b));
+}
+
+TEST_CASE("closing both same-account connections in order leaves no mapping behind") {
+    ConnectionRegistry registry;
+    auto anchor_a = std::make_shared<int>();
+    auto anchor_b = std::make_shared<int>();
+    websocketpp::connection_hdl hdl_a(anchor_a);
+    websocketpp::connection_hdl hdl_b(anchor_b);
+    registry.open(hdl_a);
+    registry.open(hdl_b);
+    registry.set_account_id(hdl_a, 1);
+    registry.set_account_id(hdl_b, 1);
+
+    registry.close(hdl_a);
+    registry.close(hdl_b);
+
+    CHECK(registry.hdl_for_account(1) == std::nullopt);
+}
+
+TEST_CASE("closing the newer of two same-account connections first, then the older, leaves no mapping behind") {
+    ConnectionRegistry registry;
+    auto anchor_a = std::make_shared<int>();
+    auto anchor_b = std::make_shared<int>();
+    websocketpp::connection_hdl hdl_a(anchor_a);
+    websocketpp::connection_hdl hdl_b(anchor_b);
+    registry.open(hdl_a);
+    registry.open(hdl_b);
+    registry.set_account_id(hdl_a, 1);
+    registry.set_account_id(hdl_b, 1);
+
+    registry.close(hdl_b);
+    CHECK(registry.hdl_for_account(1) == std::nullopt);
+
+    registry.close(hdl_a);
+    CHECK(registry.hdl_for_account(1) == std::nullopt);
+}
+
+TEST_CASE("re-authenticating a connection to a new account_id retires the old account_id's mapping") {
+    ConnectionRegistry registry;
+    auto anchor = std::make_shared<int>();
+    websocketpp::connection_hdl hdl(anchor);
+    registry.open(hdl);
+
+    registry.set_account_id(hdl, 1);
+    registry.set_account_id(hdl, 2);
+
+    CHECK(registry.hdl_for_account(1) == std::nullopt);
+    std::optional<websocketpp::connection_hdl> resolved = registry.hdl_for_account(2);
+    REQUIRE(resolved.has_value());
+    CHECK(same_hdl(*resolved, hdl));
+}
+
 }
 
 TEST_SUITE("ConnectionRegistry::concurrency") {

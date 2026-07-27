@@ -70,28 +70,25 @@ void Img::draw_on(Img& other_img, int x, int y) {
 
     cv::Mat roi = target_img(cv::Rect(x, y, w, h));
 
-    if (source_img.channels() == 4) {
-        std::vector<cv::Mat> src_channels;
-        cv::split(source_img, src_channels);
-
-        cv::Mat alpha;
-        src_channels[3].convertTo(alpha, CV_32F, 1.0 / 255.0);
-
-        std::vector<cv::Mat> roi_channels;
-        cv::split(roi, roi_channels);
-
-        for (int c = 0; c < 3; ++c) {
-            cv::Mat src_f;
-            cv::Mat dst_f;
-            src_channels[c].convertTo(src_f, CV_32F);
-            roi_channels[c].convertTo(dst_f, CV_32F);
-            cv::Mat blended_f = dst_f.mul(1.0 - alpha) + src_f.mul(alpha);
-            blended_f.convertTo(roi_channels[c], roi_channels[c].type());
-        }
-
-        cv::merge(roi_channels, roi);
-    } else {
+    if (source_img.channels() != 4) {
         source_img.copyTo(roi);
+        return;
+    }
+
+    const int target_channels = roi.channels();
+    for (int row = 0; row < h; ++row) {
+        const uchar* source_pixel = source_img.ptr<uchar>(row);
+        uchar* target_pixel = roi.ptr<uchar>(row);
+
+        for (int col = 0; col < w; ++col) {
+            const int alpha = source_pixel[3];
+            for (int channel = 0; channel < 3; ++channel) {
+                target_pixel[channel] = static_cast<uchar>(
+                    (source_pixel[channel] * alpha + target_pixel[channel] * (255 - alpha) + 127) / 255);
+            }
+            source_pixel += 4;
+            target_pixel += target_channels;
+        }
     }
 }
 

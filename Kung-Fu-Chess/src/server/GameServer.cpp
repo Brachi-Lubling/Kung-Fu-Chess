@@ -3,6 +3,7 @@
 #include <cassert>
 #include <chrono>
 #include <exception>
+#include <iostream>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -13,8 +14,10 @@
 #include "Constants.h"
 #include "protocol/GameSnapshotJson.h"
 
-GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell)
-    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell), accounts_(accounts_db_path),
+GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell,
+                        RoomTicker room_ticker)
+    : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
+      room_ticker_(std::move(room_ticker)), accounts_(accounts_db_path),
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(rooms_, connections_, [this](websocketpp::connection_hdl hdl, const std::string& line) { send_to(hdl, line); }) {
 }
@@ -49,28 +52,41 @@ void GameServer::start(uint16_t port) {
         return;
     }
 
-    configure_ws_server();
-    install_handlers();
+    try {
+        configure_ws_server();
+        install_handlers();
 
-    ws_server_.listen(port);
-    ws_server_.start_accept();
-    started_ = true;
+        ws_server_.listen(port);
+        started_ = true;
+        ws_server_.start_accept();
 
-    websocketpp::lib::asio::error_code ec;
-    auto endpoint = ws_server_.get_local_endpoint(ec);
-    assert(!ec && "GameServer::start: get_local_endpoint failed after listen()");
-    port_ = ec ? port : endpoint.port();
+        websocketpp::lib::asio::error_code ec;
+        auto endpoint = ws_server_.get_local_endpoint(ec);
+        assert(!ec && "GameServer::start: get_local_endpoint failed after listen()");
+        port_ = ec ? port : endpoint.port();
 
-    io_thread_ = std::thread([this] { ws_server_.run(); });
-    tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
-    for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
-        tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
+        io_thread_ = std::thread([this] { ws_server_.run(); });
+        tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
+        for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
+            tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
+        }
+        matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
+    } catch (...) {
+        running_ = false;
+        if (started_ && !io_thread_.joinable()) {
+            websocketpp::lib::error_code stop_ec;
+            ws_server_.stop_listening(stop_ec);
+            ws_server_.stop();
+        }
+        throw;
     }
-    matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
 }
 
 void GameServer::configure_ws_server() {
-    ws_server_.init_asio();
+    if (!asio_initialized_) {
+        ws_server_.init_asio();
+        asio_initialized_ = true;
+    }
     ws_server_.set_access_channels(websocketpp::log::alevel::none);
     ws_server_.clear_access_channels(websocketpp::log::alevel::all);
     ws_server_.set_error_channels(websocketpp::log::elevel::none);
@@ -93,7 +109,7 @@ void GameServer::on_close(websocketpp::connection_hdl hdl) {
     if (closed && closed->room_id) {
         GameRoom* room = rooms_.find(*closed->room_id);
         if (room) {
-            room->remove_member(closed->id);
+            room->disconnect_member(closed->id);
         }
     }
 }
@@ -124,7 +140,7 @@ bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, bool already_l
         return false;
     }
     if (already_logged_in) {
-        send_to(hdl, AuthReply::fail("already_logged_in").to_line());
+        send_to(hdl, AuthReply::fail(AuthReply::Reason::already_logged_in).to_line());
         return true;
     }
     AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
@@ -168,23 +184,25 @@ void GameServer::run_partition_tick_loop(size_t partition_index) {
     auto next_deadline = std::chrono::steady_clock::now();
     while (running_) {
         std::vector<RoomRegistry::Entry> entries = rooms_.rooms_in_partition(partition_index);
-        try {
-            for (const RoomRegistry::Entry& entry : entries) {
-                entry.room->tick(constants::kServerTickMs);
-            }
-        } catch (const std::exception&) {
-            running_ = false;
-            break;
-        }
-
         for (const RoomRegistry::Entry& entry : entries) {
-            GameSnapshot snap = entry.room->snapshot();
-            nlohmann::json json = snap;
-            broadcast(entry.room_id, json.dump());
+            tick_and_publish_room(entry);
         }
 
         next_deadline += std::chrono::milliseconds(constants::kServerTickMs);
         std::this_thread::sleep_until(next_deadline);
+    }
+}
+
+void GameServer::tick_and_publish_room(const RoomRegistry::Entry& entry) {
+    try {
+        room_ticker_(entry.room_id, *entry.room, constants::kServerTickMs);
+        GameSnapshot snap = entry.room->snapshot();
+        nlohmann::json json = snap;
+        broadcast(*entry.room, json.dump());
+    } catch (const std::exception& e) {
+        std::cerr << "GameServer: tick threw in room '" << entry.room_id << "': " << e.what() << '\n';
+    } catch (...) {
+        std::cerr << "GameServer: tick threw unknown exception in room '" << entry.room_id << "'" << '\n';
     }
 }
 
@@ -198,13 +216,9 @@ void GameServer::run_matchmaking_loop() {
     }
 }
 
-void GameServer::broadcast(const std::string& room_id, const std::string& payload) {
-    GameRoom* room = rooms_.find(room_id);
-    if (!room) {
-        return;
-    }
+void GameServer::broadcast(const GameRoom& room, const std::string& payload) {
     std::vector<websocketpp::connection_hdl> targets;
-    for (const Member& member : room->members()) {
+    for (const Member& member : room.members()) {
         std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(member.id);
         if (hdl) {
             targets.push_back(*hdl);

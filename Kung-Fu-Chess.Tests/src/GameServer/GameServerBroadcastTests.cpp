@@ -524,7 +524,7 @@ TEST_CASE("logging in with the wrong password fails") {
 
     REQUIRE(reply.has_value());
     CHECK(reply->kind() == AuthReply::Kind::fail);
-    CHECK(reply->reason() == "bad_credentials");
+    CHECK(reply->reason() == AuthReply::Reason::bad_credentials);
 
     registerer.close();
     attacker.close();
@@ -545,7 +545,7 @@ TEST_CASE("a second login attempt on an already-authenticated connection is reje
 
     REQUIRE(reply.has_value());
     CHECK(reply->kind() == AuthReply::Kind::fail);
-    CHECK(reply->reason() == "already_logged_in");
+    CHECK(reply->reason() == AuthReply::Reason::already_logged_in);
 
     const size_t play_before = client.message_count();
     client.send(LobbyCommand::play().to_line());
@@ -586,7 +586,7 @@ TEST_CASE("registering a duplicate username fails") {
 
     REQUIRE(reply.has_value());
     CHECK(reply->kind() == AuthReply::Kind::fail);
-    CHECK(reply->reason() == "username_taken");
+    CHECK(reply->reason() == AuthReply::Reason::username_taken);
 
     first.close();
     second.close();
@@ -661,13 +661,13 @@ TEST_CASE("watching a room code that doesn't exist gets lobby_watch_fail room_no
 
     REQUIRE(reply.has_value());
     CHECK(reply->kind() == LobbyReply::Kind::watch_fail);
-    CHECK(reply->reason() == "room_not_found");
+    CHECK(reply->reason() == LobbyReply::WatchFailure::room_not_found);
 
     client.close();
     server.stop();
 }
 
-TEST_CASE("watching a room that only white has joined reports accurate seat occupancy") {
+TEST_CASE("watching a room after one player disconnects still reports that player's seat as occupied") {
     GameServer server(":memory:", make_board);
     server.start(0);
 
@@ -688,7 +688,7 @@ TEST_CASE("watching a room that only white has joined reports accurate seat occu
     REQUIRE(reply->kind() == LobbyReply::Kind::watch_joined);
     CHECK(reply->room_code() == room_id);
     CHECK(reply->white_occupied() == true);
-    CHECK(reply->black_occupied() == false);
+    CHECK(reply->black_occupied() == true);
 
     white.close();
     watcher.close();

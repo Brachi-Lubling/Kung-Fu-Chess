@@ -26,7 +26,7 @@ TEST_CASE("registering an already-used username fails") {
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::register_account("brachi", "other"));
 
     CHECK(reply.kind() == AuthReply::Kind::fail);
-    CHECK(reply.reason() == "username_taken");
+    CHECK(reply.reason() == AuthReply::Reason::username_taken);
 }
 
 TEST_CASE("logging in with correct credentials succeeds") {
@@ -49,7 +49,7 @@ TEST_CASE("logging in with a wrong password fails") {
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::login("brachi", "wrong"));
 
     CHECK(reply.kind() == AuthReply::Kind::fail);
-    CHECK(reply.reason() == "bad_credentials");
+    CHECK(reply.reason() == AuthReply::Reason::bad_credentials);
 }
 
 TEST_CASE("logging in with a username that was never registered fails") {
@@ -58,7 +58,7 @@ TEST_CASE("logging in with a username that was never registered fails") {
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::login("ghost", "anything"));
 
     CHECK(reply.kind() == AuthReply::Kind::fail);
-    CHECK(reply.reason() == "bad_credentials");
+    CHECK(reply.reason() == AuthReply::Reason::bad_credentials);
 }
 
 }
