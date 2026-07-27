@@ -42,6 +42,19 @@ void move_to_executable_directory() {
     std::filesystem::current_path(std::filesystem::path(path).parent_path(), ec);
 }
 
+std::string login_error_text(const std::string& reason) {
+    if (reason == "bad_credentials") {
+        return "Invalid username or password.";
+    }
+    if (reason == "username_taken") {
+        return "Username already taken.";
+    }
+    if (reason == "already_logged_in") {
+        return "Already logged in.";
+    }
+    return reason;
+}
+
 UIManager::LobbySubScreen to_lobby_sub_screen(LobbyScreen::Screen screen) {
     switch (screen) {
         case LobbyScreen::Screen::choice: return UIManager::LobbySubScreen::choice;
@@ -86,12 +99,7 @@ void run() {
                     state = UIState::Lobby;
                     lobby_screen.emplace(gateway, window_name);
                 } else {
-                    const std::string& reason = *reply->reason();
-                    std::string message = reason == "bad_credentials" ? "Invalid username or password."
-                        : reason == "username_taken" ? "Username already taken."
-                        : reason == "already_logged_in" ? "Already logged in."
-                        : reason;
-                    login_screen.show_error(message);
+                    login_screen.show_error(login_error_text(reply->reason().value_or("")));
                 }
             }
 
