@@ -6,8 +6,13 @@
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
 
-LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send)
-    : rooms_(rooms), sessions_(sessions), accounts_(accounts), send_(std::move(send)) {
+LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send,
+                                    RoomAllocator allocator)
+    : rooms_(rooms), sessions_(sessions), accounts_(accounts), send_(std::move(send)),
+      allocator_(std::move(allocator)) {
+    if (!allocator_) {
+        allocator_ = [this](const std::string& room_code) -> GameRoom& { return rooms_.get_or_create(room_code); };
+    }
 }
 
 bool LobbyCoordinator::try_handle(ConnectionId id, int account_id, const std::string& line) {
@@ -59,7 +64,7 @@ void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
         return;
     }
 
-    GameRoom& room = rooms_.get_or_create(match->room_code);
+    GameRoom& room = allocator_(match->room_code);
     sessions_.set_room_id(id, match->room_code);
     room.add_member(id, match->color, account_id);
     send_(id, LobbyReply::matched(match->room_code, match->color).to_line());

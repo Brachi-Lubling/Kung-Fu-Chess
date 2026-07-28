@@ -14,8 +14,10 @@
 class LobbyCoordinator {
 public:
     using SendFn = std::function<void(ConnectionId, const std::string&)>;
+    using RoomAllocator = std::function<GameRoom&(const std::string& room_code)>;
 
-    LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send);
+    LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send,
+                      RoomAllocator allocator = nullptr);
 
     bool try_handle(ConnectionId id, int account_id, const std::string& line);
 
@@ -29,6 +31,7 @@ private:
     SessionStore& sessions_;
     AccountStore& accounts_;
     SendFn send_;
+    RoomAllocator allocator_;
 
     mutable std::mutex mutex_;
     MatchmakingQueue matchmaking_;
