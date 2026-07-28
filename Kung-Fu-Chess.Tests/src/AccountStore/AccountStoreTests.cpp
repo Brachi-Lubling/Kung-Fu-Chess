@@ -124,6 +124,33 @@ TEST_CASE("applying a rating delta to an unknown account id throws out_of_range"
     CHECK_THROWS_AS(store.apply_rating_delta(999, 25), std::out_of_range);
 }
 
+TEST_CASE("a zero rating delta leaves the rating unchanged") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    CHECK(store.apply_rating_delta(*created_id, 0) == constants::kStartingRating);
+    CHECK(store.rating(*created_id) == constants::kStartingRating);
+}
+
+TEST_CASE("applying a rating delta to an unknown account id creates no row") {
+    AccountStore store(":memory:");
+
+    CHECK_THROWS_AS(store.apply_rating_delta(999, 25), std::out_of_range);
+
+    CHECK_THROWS_AS(store.rating(999), std::out_of_range);
+}
+
+TEST_CASE("the rating returned by apply_rating_delta matches a later independent read") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    const int returned = store.apply_rating_delta(*created_id, 25);
+
+    CHECK(store.rating(*created_id) == returned);
+}
+
 TEST_CASE("two sequential rating deltas on the same account accumulate") {
     AccountStore store(":memory:");
     const std::optional<int> created_id = store.create_account("brachi", "secret");

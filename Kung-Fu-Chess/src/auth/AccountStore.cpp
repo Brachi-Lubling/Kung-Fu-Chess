@@ -107,26 +107,31 @@ int AccountStore::rating(int account_id) const {
 int AccountStore::apply_rating_delta(int account_id, int delta) {
     std::lock_guard<std::mutex> lock(mutex_);
 
-    sqlite3_stmt* update_statement = nullptr;
-    const char* update_sql = "UPDATE accounts SET rating = rating + ? WHERE id = ?";
-    if (sqlite3_prepare_v2(db_, update_sql, -1, &update_statement, nullptr) != SQLITE_OK) {
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "UPDATE accounts SET rating = rating + ? WHERE id = ? RETURNING rating";
+    if (sqlite3_prepare_v2(db_, sql, -1, &statement, nullptr) != SQLITE_OK) {
         throw std::runtime_error("Failed to prepare rating update statement: " + std::string(sqlite3_errmsg(db_)));
     }
 
-    sqlite3_bind_int(update_statement, 1, delta);
-    sqlite3_bind_int(update_statement, 2, account_id);
+    sqlite3_bind_int(statement, 1, delta);
+    sqlite3_bind_int(statement, 2, account_id);
 
-    const int step_result = sqlite3_step(update_statement);
-    sqlite3_finalize(update_statement);
+    const int step_result = sqlite3_step(statement);
+    std::optional<int> updated_rating;
+    if (step_result == SQLITE_ROW) {
+        updated_rating = sqlite3_column_int(statement, 0);
+    }
 
-    if (step_result != SQLITE_DONE) {
+    sqlite3_finalize(statement);
+
+    if (step_result != SQLITE_ROW && step_result != SQLITE_DONE) {
         throw std::runtime_error("Failed to update rating: " + std::string(sqlite3_errmsg(db_)));
     }
-    if (sqlite3_changes(db_) == 0) {
+    if (!updated_rating.has_value()) {
         throw std::out_of_range("No account with id " + std::to_string(account_id));
     }
 
-    return rating_locked(account_id);
+    return *updated_rating;
 }
 
 int AccountStore::rating_locked(int account_id) const {
