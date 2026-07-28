@@ -31,7 +31,8 @@ GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory,
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
       room_ticker_(std::move(room_ticker)), accounts_(accounts_db_path),
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
-      lobby_(rooms_, connections_, [this](websocketpp::connection_hdl hdl, const std::string& line) { send_to(hdl, line); }) {
+      lobby_(rooms_, connections_, accounts_,
+             [this](websocketpp::connection_hdl hdl, const std::string& line) { send_to(hdl, line); }) {
 }
 
 GameServer::~GameServer() {

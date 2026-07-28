@@ -15,6 +15,7 @@ namespace constants {
     inline constexpr int kStartingRating = 1200;
     inline constexpr int kEloKFactor = 32;
     inline constexpr int kMatchmakingTimeoutSeconds = 20;
+    inline constexpr int kMatchmakingRatingBand = 200;
     inline constexpr int kReconnectGracePeriodSeconds = 20;
     inline const std::string kAccountsDbPath = "accounts.db";
 

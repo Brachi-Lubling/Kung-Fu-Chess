@@ -17,7 +17,7 @@ class MatchmakingQueue {
 public:
     void tick(int milliseconds);
 
-    void enqueue(int account_id);
+    std::optional<int> enqueue(int account_id, int rating);
 
     std::optional<Match> poll(int account_id);
 
@@ -29,6 +29,7 @@ private:
     struct WaitingEntry {
         int account_id;
         long long enqueued_at_ms;
+        int rating;
     };
 
     std::vector<WaitingEntry> waiting_;
