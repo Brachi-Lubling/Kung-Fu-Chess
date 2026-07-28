@@ -36,11 +36,11 @@ public:
     std::optional<Connection> find(websocketpp::connection_hdl hdl) const;
 
     void set_account_id(websocketpp::connection_hdl hdl, int account_id);
-    void set_room_id(websocketpp::connection_hdl hdl, const std::string& room_id);
+    void set_room_id(ConnectionId id, const std::string& room_id);
 
     std::optional<websocketpp::connection_hdl> hdl_for(ConnectionId id) const;
 
-    std::optional<websocketpp::connection_hdl> hdl_for_account(int account_id) const;
+    std::optional<ConnectionId> id_for_account(int account_id) const;
 
 private:
     struct Entry {
@@ -52,6 +52,6 @@ private:
     mutable std::mutex mutex_;
     ConnectionMap connections_;
     std::unordered_map<ConnectionId, websocketpp::connection_hdl> id_to_hdl_;
-    std::unordered_map<int, websocketpp::connection_hdl> account_to_hdl_;
+    std::unordered_map<int, ConnectionId> account_to_id_;
     ConnectionId next_connection_id_{ 0 };
 };
