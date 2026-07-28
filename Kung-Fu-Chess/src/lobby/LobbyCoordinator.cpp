@@ -6,9 +6,8 @@
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
 
-LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, ConnectionRegistry& connections, AccountStore& accounts,
-                                    SendFn send)
-    : rooms_(rooms), connections_(connections), accounts_(accounts), send_(std::move(send)) {
+LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send)
+    : rooms_(rooms), sessions_(sessions), accounts_(accounts), send_(std::move(send)) {
 }
 
 bool LobbyCoordinator::try_handle(ConnectionId id, int account_id, const std::string& line) {
@@ -35,7 +34,7 @@ void LobbyCoordinator::tick(int milliseconds) {
         std::optional<long long> waiting_ms = matchmaking_.waiting_ms(account_id);
         if (waiting_ms && *waiting_ms >= constants::kMatchmakingTimeoutSeconds * 1000LL) {
             matchmaking_.cancel(account_id);
-            std::optional<ConnectionId> waiting_id = connections_.id_for_account(account_id);
+            std::optional<ConnectionId> waiting_id = sessions_.id_for_account(account_id);
             if (waiting_id) {
                 send_(*waiting_id, LobbyReply::timeout().to_line());
             }
@@ -61,7 +60,7 @@ void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
     }
 
     GameRoom& room = rooms_.get_or_create(match->room_code);
-    connections_.set_room_id(id, match->room_code);
+    sessions_.set_room_id(id, match->room_code);
     room.add_member(id, match->color, account_id);
     send_(id, LobbyReply::matched(match->room_code, match->color).to_line());
 
@@ -75,9 +74,9 @@ void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
     if (!other_match) {
         return;
     }
-    std::optional<ConnectionId> other_id = connections_.id_for_account(*matched_account_id);
+    std::optional<ConnectionId> other_id = sessions_.id_for_account(*matched_account_id);
     if (other_id) {
-        connections_.set_room_id(*other_id, other_match->room_code);
+        sessions_.set_room_id(*other_id, other_match->room_code);
         room.add_member(*other_id, other_match->color, *matched_account_id);
         send_(*other_id, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
     }
@@ -90,7 +89,7 @@ void LobbyCoordinator::handle_watch(ConnectionId id, int account_id, const std::
         return;
     }
 
-    connections_.set_room_id(id, room_code);
+    sessions_.set_room_id(id, room_code);
 
     std::optional<Color> reconnected_color = room->try_reconnect(id, account_id);
     if (reconnected_color) {

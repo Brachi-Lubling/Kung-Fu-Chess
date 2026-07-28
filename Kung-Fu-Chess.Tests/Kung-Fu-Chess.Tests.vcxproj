@@ -188,6 +188,7 @@
     <ClCompile Include="src\GameRoom\GameRoomTests.cpp" />
     <ClCompile Include="src\RoomRegistry\RoomRegistryTests.cpp" />
     <ClCompile Include="src\ConnectionRegistry\ConnectionRegistryTests.cpp" />
+    <ClCompile Include="src\ConnectionRegistry\SessionStoreTests.cpp" />
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp" />
     <ClCompile Include="src\EloRating\EloRatingTests.cpp" />
     <ClCompile Include="src\GameRatingUpdater\GameRatingUpdaterTests.cpp" />

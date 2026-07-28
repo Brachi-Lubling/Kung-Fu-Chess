@@ -11,8 +11,7 @@
 #include "engine/GameEngine.h"
 #include "engine/GameSnapshot.h"
 #include "board/Types.h"
-
-using ConnectionId = uint64_t;
+#include "server/ConnectionId.h"
 
 struct Member {
     ConnectionId id;

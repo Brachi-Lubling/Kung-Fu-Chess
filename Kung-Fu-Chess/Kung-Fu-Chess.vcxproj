@@ -160,6 +160,7 @@
     <ClCompile Include="src\server\GameRoom.cpp" />
     <ClCompile Include="src\server\RoomRegistry.cpp" />
     <ClCompile Include="src\server\ConnectionRegistry.cpp" />
+    <ClCompile Include="src\server\SessionStore.cpp" />
     <ClCompile Include="src\lobby\MatchmakingQueue.cpp" />
     <ClCompile Include="src\rating\EloRating.cpp" />
     <ClCompile Include="src\rating\GameRatingUpdater.cpp" />
@@ -209,7 +210,9 @@
     <ClInclude Include="include\server\GameServer.h" />
     <ClInclude Include="include\server\GameRoom.h" />
     <ClInclude Include="include\server\RoomRegistry.h" />
+    <ClInclude Include="include\server\ConnectionId.h" />
     <ClInclude Include="include\server\ConnectionRegistry.h" />
+    <ClInclude Include="include\server\SessionStore.h" />
     <ClInclude Include="include\lobby\MatchmakingQueue.h" />
     <ClInclude Include="include\rating\EloRating.h" />
     <ClInclude Include="include\rating\GameRatingUpdater.h" />

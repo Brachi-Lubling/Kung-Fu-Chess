@@ -23,6 +23,7 @@
 #include "engine/GameSnapshot.h"
 #include "protocol/Parser.h"
 #include "server/RoomRegistry.h"
+#include "server/SessionStore.h"
 #include "board/Types.h"
 
 class GameServer {
@@ -74,7 +75,8 @@ private:
 
     void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
 
-    bool try_handle_auth(websocketpp::connection_hdl hdl, bool already_logged_in, const std::string& line);
+    bool try_handle_auth(websocketpp::connection_hdl hdl, ConnectionId id, bool already_logged_in,
+                          const std::string& line);
 
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
@@ -83,6 +85,7 @@ private:
 
     RoomRegistry rooms_;
     ConnectionRegistry connections_;
+    SessionStore sessions_;
     LobbyCoordinator lobby_;
     std::vector<std::thread> tick_threads_;
     std::thread matchmaking_thread_;

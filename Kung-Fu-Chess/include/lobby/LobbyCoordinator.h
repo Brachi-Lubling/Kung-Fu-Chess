@@ -8,14 +8,14 @@
 
 #include "auth/AccountStore.h"
 #include "lobby/MatchmakingQueue.h"
-#include "server/ConnectionRegistry.h"
 #include "server/RoomRegistry.h"
+#include "server/SessionStore.h"
 
 class LobbyCoordinator {
 public:
     using SendFn = std::function<void(ConnectionId, const std::string&)>;
 
-    LobbyCoordinator(RoomRegistry& rooms, ConnectionRegistry& connections, AccountStore& accounts, SendFn send);
+    LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send);
 
     bool try_handle(ConnectionId id, int account_id, const std::string& line);
 
@@ -26,7 +26,7 @@ private:
     void handle_watch(ConnectionId id, int account_id, const std::string& room_code);
 
     RoomRegistry& rooms_;
-    ConnectionRegistry& connections_;
+    SessionStore& sessions_;
     AccountStore& accounts_;
     SendFn send_;
 

@@ -31,7 +31,7 @@ GameServer::GameServer(AccountStore& accounts, BoardFactory board_factory, long 
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
       room_ticker_(std::move(room_ticker)), accounts_(accounts),
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
-      lobby_(rooms_, connections_, accounts_, [this](ConnectionId id, const std::string& line) {
+      lobby_(rooms_, sessions_, accounts_, [this](ConnectionId id, const std::string& line) {
           std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);
           if (hdl) {
               send_to(*hdl, line);
@@ -119,40 +119,49 @@ void GameServer::install_handlers() {
 }
 
 void GameServer::on_open(websocketpp::connection_hdl hdl) {
-    connections_.open(hdl);
+    sessions_.open(connections_.open(hdl));
 }
 
 void GameServer::on_close(websocketpp::connection_hdl hdl) {
-    std::optional<ConnectionRegistry::ClosedConnection> closed = connections_.close(hdl);
+    std::optional<ConnectionId> id = connections_.close(hdl);
+    if (!id) {
+        return;
+    }
+    std::optional<Session> closed = sessions_.close(*id);
     if (closed && closed->room_id) {
         GameRoom* room = rooms_.find(*closed->room_id);
         if (room) {
-            room->disconnect_member(closed->id);
+            room->disconnect_member(*id);
         }
     }
 }
 
 void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg) {
-    std::optional<ConnectionRegistry::Connection> conn = connections_.find(hdl);
-    if (!conn) {
+    std::optional<ConnectionId> id = connections_.id_for(hdl);
+    if (!id) {
+        return;
+    }
+    std::optional<Session> session = sessions_.find(*id);
+    if (!session) {
         return;
     }
     const std::string& line = msg->get_payload();
 
-    if (try_handle_auth(hdl, conn->session.account_id.has_value(), line)) {
+    if (try_handle_auth(hdl, *id, session->account_id.has_value(), line)) {
         return;
     }
-    if (conn->session.account_id.has_value() && !conn->session.room_id.has_value() &&
-        lobby_.try_handle(conn->id, *conn->session.account_id, line)) {
+    if (session->account_id.has_value() && !session->room_id.has_value() &&
+        lobby_.try_handle(*id, *session->account_id, line)) {
         return;
     }
-    if (!conn->session.account_id.has_value() || !conn->session.room_id.has_value()) {
+    if (!session->account_id.has_value() || !session->room_id.has_value()) {
         return;
     }
-    rooms_.get_or_create(*conn->session.room_id).apply_command(conn->id, line);
+    rooms_.get_or_create(*session->room_id).apply_command(*id, line);
 }
 
-bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, bool already_logged_in, const std::string& line) {
+bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, ConnectionId id, bool already_logged_in,
+                                  const std::string& line) {
     std::optional<AuthCommand> auth_command = AuthCommand::from_line(line);
     if (!auth_command) {
         return false;
@@ -164,7 +173,7 @@ bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, bool already_l
     AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
     send_to(hdl, reply.to_line());
     if (reply.kind() == AuthReply::Kind::ok) {
-        connections_.set_account_id(hdl, *reply.account_id());
+        sessions_.set_account_id(id, *reply.account_id());
     }
     return true;
 }
