@@ -543,3 +543,96 @@ TEST_CASE("a successful reconnect cancels the pending forfeit") {
 }
 
 }
+
+TEST_SUITE("GameRoom::take_finished_result") {
+
+TEST_CASE("a king-capture win reports the capturing side's member as winner") {
+    GameRoom room(Parser::parse_board({
+        "wR . bK",
+        ".  wK .",
+    }));
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.apply_command(1, "click 0 0");
+    room.apply_command(1, "click 2 0");
+    room.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell) * 2);
+
+    REQUIRE(room.snapshot().is_game_over);
+    std::optional<GameResult> result = room.take_finished_result();
+    REQUIRE(result.has_value());
+    CHECK(result->winner_account_id == 10);
+    CHECK(result->loser_account_id == 20);
+}
+
+TEST_CASE("two kings captured in the same tick report no finished result, a draw is not lost") {
+    GameRoom room(Parser::parse_board({
+        "wR . bK",
+        ".  .  .",
+        "bR . wK",
+    }));
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.apply_command(1, "click 0 0");
+    room.apply_command(1, "click 2 0");
+    room.apply_command(2, "click 0 2");
+    room.apply_command(2, "click 2 2");
+    room.tick(static_cast<int>(GameEngine::kDefaultMoveMsPerCell) * 2);
+
+    REQUIRE(room.snapshot().is_game_over);
+    CHECK_FALSE(room.take_finished_result().has_value());
+}
+
+TEST_CASE("a disconnect-forfeit win names the surviving member as winner and the disconnected member as loser") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    std::optional<GameResult> result = room.take_finished_result();
+    REQUIRE(result.has_value());
+    CHECK(result->winner_account_id == 20);
+    CHECK(result->loser_account_id == 10);
+}
+
+TEST_CASE("take_finished_result returns the result once, then nullopt on the second call") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000 + 1);
+
+    CHECK(room.take_finished_result().has_value());
+    CHECK_FALSE(room.take_finished_result().has_value());
+}
+
+TEST_CASE("a game still in progress reports no finished result") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    CHECK_FALSE(room.take_finished_result().has_value());
+}
+
+TEST_CASE("when both seats disconnect, the result names the surviving forfeit winner and loser even though members() may have lost the losing row") {
+    GameRoom room(make_board());
+    room.add_member(1, Color::w, 10);
+    room.add_member(2, Color::b, 20);
+
+    room.disconnect_member(1);
+    room.tick(1000);
+    room.disconnect_member(2);
+    room.tick(constants::kReconnectGracePeriodSeconds * 1000);
+
+    REQUIRE(room.snapshot().is_game_over);
+    std::optional<GameResult> result = room.take_finished_result();
+    REQUIRE(result.has_value());
+    CHECK(result->winner_account_id == 20);
+    CHECK(result->loser_account_id == 10);
+}
+
+}

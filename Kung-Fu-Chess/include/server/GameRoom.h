@@ -27,6 +27,11 @@ struct SeatOccupancy {
     bool black_occupied;
 };
 
+struct GameResult {
+    int winner_account_id;
+    int loser_account_id;
+};
+
 class GameRoom {
 public:
     explicit GameRoom(Board board, long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell);
@@ -51,12 +56,16 @@ public:
 
     SeatOccupancy seat_occupancy() const;
 
+    std::optional<GameResult> take_finished_result();
+
 private:
     void apply_command_locked(const std::string& line, std::optional<Color> acting_color);
     void forfeit_expired_disconnects_locked();
+    void record_result_locked(std::optional<Color> winner_color);
 
     Controller controller_;
     mutable std::mutex mutex_;
     std::unordered_map<ConnectionId, Member> members_;
     long long clock_ms_ = 0;
+    std::optional<GameResult> pending_result_;
 };

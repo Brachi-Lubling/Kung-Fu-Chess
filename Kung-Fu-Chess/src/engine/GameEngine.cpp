@@ -13,6 +13,21 @@ const std::unordered_map<PieceType, int> kPieceValues{
     { PieceType::B, 3 }, { PieceType::N, 3 }, { PieceType::P, 1 },
 };
 
+std::optional<Color> king_capture_winner(const std::vector<Cell>& captured_pieces) {
+    bool white_king_captured = false;
+    bool black_king_captured = false;
+    for (const Cell& piece : captured_pieces) {
+        if (piece.type != PieceType::K) {
+            continue;
+        }
+        (piece.color == Color::w ? white_king_captured : black_king_captured) = true;
+    }
+    if (white_king_captured == black_king_captured) {
+        return std::nullopt;
+    }
+    return white_king_captured ? Color::b : Color::w;
+}
+
 }
 
 GameEngine::GameEngine(Board board, long long move_ms_per_cell)
@@ -57,7 +72,8 @@ bool GameEngine::request_jump(Position cell) {
 }
 
 void GameEngine::wait(int milliseconds) {
-    if (milliseconds > 0 && arbiter_.advance(milliseconds)) {
+    if (milliseconds > 0 && arbiter_.advance(milliseconds) && !game_over_) {
+        winner_ = king_capture_winner(arbiter_.captured_pieces());
         game_over_ = true;
     }
 }

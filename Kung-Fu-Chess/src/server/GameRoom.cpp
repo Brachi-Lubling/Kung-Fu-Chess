@@ -1,6 +1,7 @@
 #include "server/GameRoom.h"
 
 #include <algorithm>
+#include <iostream>
 
 #include "Constants.h"
 #include "protocol/ClientCommand.h"
@@ -11,6 +12,15 @@ Color opponent_of(Color color) {
     return color == Color::w ? Color::b : Color::w;
 }
 
+std::optional<int> account_id_for_color(const std::unordered_map<ConnectionId, Member>& members, Color color) {
+    for (const auto& [id, member] : members) {
+        if (member.color == color) {
+            return member.account_id;
+        }
+    }
+    return std::nullopt;
+}
+
 }
 
 GameRoom::GameRoom(Board board, long long move_ms_per_cell) : controller_(std::move(board), move_ms_per_cell) {
@@ -19,7 +29,11 @@ GameRoom::GameRoom(Board board, long long move_ms_per_cell) : controller_(std::m
 void GameRoom::tick(int milliseconds) {
     std::lock_guard<std::mutex> lock(mutex_);
     clock_ms_ += milliseconds;
+    bool was_game_over = controller_.game_over();
     controller_.wait(milliseconds);
+    if (!was_game_over && controller_.game_over()) {
+        record_result_locked(controller_.snapshot().winner);
+    }
     forfeit_expired_disconnects_locked();
 }
 
@@ -110,10 +124,39 @@ void GameRoom::forfeit_expired_disconnects_locked() {
     for (ConnectionId id : expired_ids) {
         Color disconnected_color = *members_.at(id).color;
         if (!controller_.game_over()) {
-            controller_.forfeit(opponent_of(disconnected_color));
+            Color winner_color = opponent_of(disconnected_color);
+            controller_.forfeit(winner_color);
+            record_result_locked(winner_color);
         }
         members_.erase(id);
     }
+}
+
+void GameRoom::record_result_locked(std::optional<Color> winner_color) {
+    if (pending_result_.has_value()) {
+        return;
+    }
+    if (!winner_color.has_value()) {
+        std::cerr << "GameRoom: game ended with no attributable winner (draw or missing member)\n";
+        return;
+    }
+    std::optional<int> winner_account_id = account_id_for_color(members_, *winner_color);
+    std::optional<int> loser_account_id = account_id_for_color(members_, opponent_of(*winner_color));
+    if (winner_account_id.has_value() && loser_account_id.has_value()) {
+        pending_result_ = GameResult{ *winner_account_id, *loser_account_id };
+    } else {
+        std::cerr << "GameRoom: game ended with no attributable winner (draw or missing member)\n";
+    }
+}
+
+std::optional<GameResult> GameRoom::take_finished_result() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!pending_result_.has_value()) {
+        return std::nullopt;
+    }
+    GameResult result = *pending_result_;
+    pending_result_.reset();
+    return result;
 }
 
 std::vector<Member> GameRoom::members() const {

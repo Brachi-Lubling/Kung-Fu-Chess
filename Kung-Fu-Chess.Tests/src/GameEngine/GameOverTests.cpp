@@ -37,7 +37,40 @@ TEST_CASE("capturing the enemy king ends the game once the move settles") {
     CHECK_FALSE(engine.game_over());
     engine.wait(2 * GameEngine::kDefaultMoveMsPerCell);
     CHECK(engine.game_over());
+    CHECK(engine.winner() == Color::w);
     CHECK(board_of(engine) == ". . wR\n");
+}
+
+TEST_CASE("two kings captured in the same wait call leave the game over with no winner") {
+    GameEngine engine(Parser::parse_board({
+        "wR . bK",
+        ".  .  .",
+        "bR . wK",
+    }));
+    engine.request_move(Position{ 0, 0 }, Position{ 2, 0 });
+    engine.request_move(Position{ 0, 2 }, Position{ 2, 2 });
+
+    CHECK_FALSE(engine.game_over());
+    engine.wait(2 * GameEngine::kDefaultMoveMsPerCell);
+    CHECK(engine.game_over());
+    CHECK_FALSE(engine.winner().has_value());
+}
+
+TEST_CASE("a king capture already in flight when the game ends does not overwrite the earlier winner") {
+    GameEngine engine(Parser::parse_board({
+        "wR . bK .  .",
+        ".  .  .  .  .",
+        "bR .  .  .  wK",
+    }));
+    engine.request_move(Position{ 0, 0 }, Position{ 2, 0 });
+    engine.request_move(Position{ 0, 2 }, Position{ 4, 2 });
+
+    engine.wait(2 * GameEngine::kDefaultMoveMsPerCell);
+    CHECK(engine.game_over());
+    CHECK(engine.winner() == Color::w);
+
+    engine.wait(2 * GameEngine::kDefaultMoveMsPerCell);
+    CHECK(engine.winner() == Color::w);
 }
 
 TEST_CASE("capturing a non-king piece does not end the game") {
