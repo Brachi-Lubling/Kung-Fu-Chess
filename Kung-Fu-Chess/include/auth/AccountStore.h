@@ -1,30 +1,21 @@
 #pragma once
 
-#include <mutex>
 #include <optional>
 #include <string>
 
-struct sqlite3;
-
 class AccountStore {
 public:
-    explicit AccountStore(const std::string& db_path);
-    ~AccountStore();
+    AccountStore() = default;
+    virtual ~AccountStore() = default;
 
     AccountStore(const AccountStore&) = delete;
     AccountStore& operator=(const AccountStore&) = delete;
 
-    std::optional<int> create_account(const std::string& username, const std::string& password);
+    virtual std::optional<int> create_account(const std::string& username, const std::string& password) = 0;
 
-    std::optional<int> authenticate(const std::string& username, const std::string& password);
+    virtual std::optional<int> authenticate(const std::string& username, const std::string& password) = 0;
 
-    int rating(int account_id) const;
+    virtual int rating(int account_id) const = 0;
 
-    int apply_rating_delta(int account_id, int delta);
-
-private:
-    int rating_locked(int account_id) const;
-
-    sqlite3* db_;
-    mutable std::mutex mutex_;
+    virtual int apply_rating_delta(int account_id, int delta) = 0;
 };

@@ -2,7 +2,7 @@
 
 #include "rating/GameRatingUpdater.h"
 
-#include "auth/AccountStore.h"
+#include "auth/SqliteAccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
 #include "rating/EloRating.h"
@@ -23,7 +23,7 @@ Board make_board() {
 TEST_SUITE("GameRatingUpdater::apply") {
 
 TEST_CASE("a finished king-capture game updates both accounts' ratings by the Elo deltas for their prior ratings") {
-    AccountStore accounts(":memory:");
+    SqliteAccountStore accounts(":memory:");
     const int winner_id = *accounts.create_account("winner", "pw");
     const int loser_id = *accounts.create_account("loser", "pw");
     const RatingDeltas expected = EloRating::compute(accounts.rating(winner_id), accounts.rating(loser_id));
@@ -43,7 +43,7 @@ TEST_CASE("a finished king-capture game updates both accounts' ratings by the El
 }
 
 TEST_CASE("calling apply again on the same room afterward is a no-op, ratings unchanged") {
-    AccountStore accounts(":memory:");
+    SqliteAccountStore accounts(":memory:");
     const int winner_id = *accounts.create_account("winner", "pw");
     const int loser_id = *accounts.create_account("loser", "pw");
 
@@ -66,7 +66,7 @@ TEST_CASE("calling apply again on the same room afterward is a no-op, ratings un
 }
 
 TEST_CASE("a room that hasn't finished leaves both ratings untouched") {
-    AccountStore accounts(":memory:");
+    SqliteAccountStore accounts(":memory:");
     const int white_id = *accounts.create_account("white", "pw");
     const int black_id = *accounts.create_account("black", "pw");
 

@@ -1,4 +1,4 @@
-#include "auth/AccountStore.h"
+#include "auth/SqliteAccountStore.h"
 
 #include <stdexcept>
 
@@ -15,7 +15,7 @@ int last_insert_id(sqlite3* db) {
 
 }
 
-AccountStore::AccountStore(const std::string& db_path) : db_(nullptr) {
+SqliteAccountStore::SqliteAccountStore(const std::string& db_path) : db_(nullptr) {
     if (sqlite3_open(db_path.c_str(), &db_) != SQLITE_OK) {
         const std::string message = sqlite3_errmsg(db_);
         sqlite3_close(db_);
@@ -40,11 +40,11 @@ AccountStore::AccountStore(const std::string& db_path) : db_(nullptr) {
     }
 }
 
-AccountStore::~AccountStore() {
+SqliteAccountStore::~SqliteAccountStore() {
     sqlite3_close(db_);
 }
 
-std::optional<int> AccountStore::create_account(const std::string& username, const std::string& password) {
+std::optional<int> SqliteAccountStore::create_account(const std::string& username, const std::string& password) {
     const std::string salt = PasswordHasher::generate_salt();
     const std::string password_hash = PasswordHasher::hash(password, salt);
 
@@ -73,7 +73,7 @@ std::optional<int> AccountStore::create_account(const std::string& username, con
     return last_insert_id(db_);
 }
 
-std::optional<int> AccountStore::authenticate(const std::string& username, const std::string& password) {
+std::optional<int> SqliteAccountStore::authenticate(const std::string& username, const std::string& password) {
     std::lock_guard<std::mutex> lock(mutex_);
 
     sqlite3_stmt* statement = nullptr;
@@ -99,12 +99,12 @@ std::optional<int> AccountStore::authenticate(const std::string& username, const
     return account_id;
 }
 
-int AccountStore::rating(int account_id) const {
+int SqliteAccountStore::rating(int account_id) const {
     std::lock_guard<std::mutex> lock(mutex_);
     return rating_locked(account_id);
 }
 
-int AccountStore::apply_rating_delta(int account_id, int delta) {
+int SqliteAccountStore::apply_rating_delta(int account_id, int delta) {
     std::lock_guard<std::mutex> lock(mutex_);
 
     sqlite3_stmt* statement = nullptr;
@@ -134,7 +134,7 @@ int AccountStore::apply_rating_delta(int account_id, int delta) {
     return *updated_rating;
 }
 
-int AccountStore::rating_locked(int account_id) const {
+int SqliteAccountStore::rating_locked(int account_id) const {
     sqlite3_stmt* statement = nullptr;
     const char* sql = "SELECT rating FROM accounts WHERE id = ?";
     if (sqlite3_prepare_v2(db_, sql, -1, &statement, nullptr) != SQLITE_OK) {

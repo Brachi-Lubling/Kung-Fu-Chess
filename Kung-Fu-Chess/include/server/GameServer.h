@@ -14,7 +14,7 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
-#include "auth/AccountStore.h"
+#include "auth/SqliteAccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
 #include "lobby/LobbyCoordinator.h"
@@ -79,7 +79,7 @@ private:
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
     RoomTicker room_ticker_;
-    AccountStore accounts_;
+    SqliteAccountStore accounts_;
 
     RoomRegistry rooms_;
     ConnectionRegistry connections_;
