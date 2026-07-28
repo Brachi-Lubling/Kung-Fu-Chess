@@ -187,6 +187,7 @@
     <ClCompile Include="src\RoomRegistry\RoomRegistryTests.cpp" />
     <ClCompile Include="src\ConnectionRegistry\ConnectionRegistryTests.cpp" />
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp" />
+    <ClCompile Include="src\EloRating\EloRatingTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp" />
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp" />
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp" />

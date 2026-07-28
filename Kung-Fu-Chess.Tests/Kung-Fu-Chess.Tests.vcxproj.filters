@@ -43,6 +43,9 @@
     <Filter Include="MatchmakingQueue">
       <UniqueIdentifier>{2b3c4d5e-6f70-4b8c-9d0e-1f2a3b4c5d6e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EloRating">
+      <UniqueIdentifier>{f8290f77-4858-4ab8-beab-e45c0dbb423f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="LobbyCoordinator">
       <UniqueIdentifier>{5e6f7081-9203-4e1f-c031-4c5d6e7f8091}</UniqueIdentifier>
     </Filter>
@@ -198,6 +201,9 @@
     </ClCompile>
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp">
       <Filter>MatchmakingQueue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\EloRating\EloRatingTests.cpp">
+      <Filter>EloRating</Filter>
     </ClCompile>
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp">
       <Filter>LobbyCoordinator</Filter>
