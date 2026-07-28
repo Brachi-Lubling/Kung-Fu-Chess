@@ -181,6 +181,7 @@
     <ClCompile Include="src\RoomCodeGenerator\RoomCodeGeneratorTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerLifecycleTests.cpp" />
+    <ClCompile Include="src\GameServer\GameServerAccountStoreTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerBroadcastTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerRoomTickerTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerRatingTests.cpp" />

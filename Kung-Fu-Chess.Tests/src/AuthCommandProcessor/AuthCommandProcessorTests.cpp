@@ -2,7 +2,7 @@
 
 #include "auth/AuthCommandProcessor.h"
 
-#include "auth/SqliteAccountStore.h"
+#include "auth/InMemoryAccountStore.h"
 #include "auth/AuthCommand.h"
 #include "auth/AuthReply.h"
 #include "Constants.h"
@@ -10,7 +10,7 @@
 TEST_SUITE("AuthCommandProcessor::apply") {
 
 TEST_CASE("registering a fresh username succeeds") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
 
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::register_account("brachi", "secret"));
 
@@ -20,7 +20,7 @@ TEST_CASE("registering a fresh username succeeds") {
 }
 
 TEST_CASE("registering an already-used username fails") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     AuthCommandProcessor::apply(accounts, AuthCommand::register_account("brachi", "secret"));
 
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::register_account("brachi", "other"));
@@ -30,7 +30,7 @@ TEST_CASE("registering an already-used username fails") {
 }
 
 TEST_CASE("logging in with correct credentials succeeds") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     const AuthReply registered =
         AuthCommandProcessor::apply(accounts, AuthCommand::register_account("brachi", "secret"));
     REQUIRE(registered.account_id().has_value());
@@ -43,7 +43,7 @@ TEST_CASE("logging in with correct credentials succeeds") {
 }
 
 TEST_CASE("logging in with a wrong password fails") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     AuthCommandProcessor::apply(accounts, AuthCommand::register_account("brachi", "secret"));
 
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::login("brachi", "wrong"));
@@ -53,7 +53,7 @@ TEST_CASE("logging in with a wrong password fails") {
 }
 
 TEST_CASE("logging in with a username that was never registered fails") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
 
     const AuthReply reply = AuthCommandProcessor::apply(accounts, AuthCommand::login("ghost", "anything"));
 

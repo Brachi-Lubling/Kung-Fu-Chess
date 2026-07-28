@@ -26,10 +26,10 @@ void sleep_until_next_tick(std::chrono::steady_clock::time_point& deadline) {
 
 }
 
-GameServer::GameServer(std::string accounts_db_path, BoardFactory board_factory, long long move_ms_per_cell,
+GameServer::GameServer(AccountStore& accounts, BoardFactory board_factory, long long move_ms_per_cell,
                         RoomTicker room_ticker)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
-      room_ticker_(std::move(room_ticker)), accounts_(accounts_db_path),
+      room_ticker_(std::move(room_ticker)), accounts_(accounts),
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(rooms_, connections_, accounts_, [this](ConnectionId id, const std::string& line) {
           std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);

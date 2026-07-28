@@ -18,6 +18,7 @@
 #include "auth/AuthCommand.h"
 #include "auth/AuthReply.h"
 #include "protocol/Command.h"
+#include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "protocol/GameSnapshotJson.h"
 #include "lobby/LobbyCommand.h"
@@ -229,7 +230,8 @@ TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
 }
 
 TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -249,7 +251,8 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
 }
 
 TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 

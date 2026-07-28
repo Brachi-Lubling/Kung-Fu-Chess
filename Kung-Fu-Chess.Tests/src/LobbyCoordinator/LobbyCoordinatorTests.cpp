@@ -11,7 +11,7 @@
 #pragma warning(pop)
 
 #include "Constants.h"
-#include "auth/SqliteAccountStore.h"
+#include "auth/InMemoryAccountStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/LobbyReply.h"
 #include "protocol/Parser.h"
@@ -66,7 +66,7 @@ int create_account_with_rating(AccountStore& accounts, const std::string& userna
 TEST_SUITE("LobbyCoordinator::try_handle / play") {
 
 TEST_CASE("a lone play request gets exactly one searching reply and stays roomless") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -86,7 +86,7 @@ TEST_CASE("a lone play request gets exactly one searching reply and stays roomle
 }
 
 TEST_CASE("two in-band play requests from different accounts get matched into the same room with opposite colors") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -143,7 +143,7 @@ TEST_CASE("two in-band play requests from different accounts get matched into th
 }
 
 TEST_CASE("two far-apart-rating accounts both only ever get searching, never matched") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -168,7 +168,7 @@ TEST_CASE("two far-apart-rating accounts both only ever get searching, never mat
 }
 
 TEST_CASE("a newcomer matches the oldest in-band waiter, leaving an out-of-band waiter untouched") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -203,7 +203,7 @@ TEST_CASE("a newcomer matches the oldest in-band waiter, leaving an out-of-band 
 }
 
 TEST_CASE("a non-lobby line returns false and sends nothing") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -225,7 +225,7 @@ TEST_CASE("a non-lobby line returns false and sends nothing") {
 TEST_SUITE("LobbyCoordinator::try_handle / watch") {
 
 TEST_CASE("watching a nonexistent room code gets watch_fail and leaves the connection roomless") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -244,7 +244,7 @@ TEST_CASE("watching a nonexistent room code gets watch_fail and leaves the conne
 }
 
 TEST_CASE("watching a pre-created room joins as a spectator and reports accurate seat occupancy") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     GameRoom& room = rooms.get_or_create("R1");
     room.add_member(999, Color::w, 42);
@@ -275,7 +275,7 @@ TEST_CASE("watching a pre-created room joins as a spectator and reports accurate
 }
 
 TEST_CASE("watch reconnects a disconnected seated account to their original seat instead of spectating") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     GameRoom& room = rooms.get_or_create("R1");
     room.add_member(999, Color::w, 42);
@@ -308,7 +308,7 @@ TEST_CASE("watch reconnects a disconnected seated account to their original seat
 TEST_SUITE("LobbyCoordinator::tick") {
 
 TEST_CASE("a solo waiter times out after exactly kMatchmakingTimeoutSeconds worth of ticking") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -327,7 +327,7 @@ TEST_CASE("a solo waiter times out after exactly kMatchmakingTimeoutSeconds wort
 }
 
 TEST_CASE("one millisecond short of the timeout does not time out") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -345,7 +345,7 @@ TEST_CASE("one millisecond short of the timeout does not time out") {
 }
 
 TEST_CASE("a waiter who gets matched before timing out never receives a timeout reply") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -369,7 +369,7 @@ TEST_CASE("a waiter who gets matched before timing out never receives a timeout 
 }
 
 TEST_CASE("two out-of-band waiters time out independently, the earlier deadline firing first") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;
@@ -400,7 +400,7 @@ TEST_CASE("two out-of-band waiters time out independently, the earlier deadline 
 }
 
 TEST_CASE("a timed-out account is fully removed from tracking, a later fresh play starts a clean wait") {
-    SqliteAccountStore accounts(":memory:");
+    InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
     ConnectionRegistry connections;
     std::vector<SentReply> sent;

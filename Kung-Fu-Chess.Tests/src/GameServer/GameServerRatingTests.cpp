@@ -19,6 +19,7 @@
 #include "auth/AuthReply.h"
 #include "Constants.h"
 #include "rating/EloRating.h"
+#include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
@@ -187,7 +188,8 @@ int fetch_rating(uint16_t port, const std::string& username) {
 TEST_SUITE("GameServer rating updates") {
 
 TEST_CASE("a king-capture win between two equally-rated accounts updates both ratings by the Elo deltas") {
-    GameServer server(":memory:", make_board, kMoveMsPerCell);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board, kMoveMsPerCell);
     server.start(0);
 
     TestClient white(server.port());
@@ -205,11 +207,16 @@ TEST_CASE("a king-capture win between two equally-rated accounts updates both ra
     CHECK(fetch_rating(server.port(), "ratingWinner") == constants::kStartingRating + expected.winner_delta);
     CHECK(fetch_rating(server.port(), "ratingLoser") == constants::kStartingRating + expected.loser_delta);
 
+    const std::optional<int> winner_id = accounts.authenticate("ratingWinner", "secret");
+    REQUIRE(winner_id.has_value());
+    CHECK(accounts.rating(*winner_id) == constants::kStartingRating + expected.winner_delta);
+
     server.stop();
 }
 
 TEST_CASE("a room that never finishes leaves both ratings unchanged after many ticks") {
-    GameServer server(":memory:", make_board, kMoveMsPerCell);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board, kMoveMsPerCell);
     server.start(0);
 
     TestClient white(server.port());

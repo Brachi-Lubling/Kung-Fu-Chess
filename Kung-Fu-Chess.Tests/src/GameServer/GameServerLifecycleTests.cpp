@@ -19,6 +19,7 @@
 #include "auth/AuthReply.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
+#include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
 #include "board/Position.h"
@@ -142,7 +143,8 @@ private:
 TEST_SUITE("GameServer::start/stop") {
 
 TEST_CASE("start then stop returns promptly without hanging or crashing") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
 
     server.start(0);
     server.stop();
@@ -151,7 +153,8 @@ TEST_CASE("start then stop returns promptly without hanging or crashing") {
 }
 
 TEST_CASE("a command applied while the tick thread is running is eventually reflected in snapshot") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
 
     server.start(0);
     server.apply_command(kTestRoomId, "click 0 2");
@@ -163,7 +166,8 @@ TEST_CASE("a command applied while the tick thread is running is eventually refl
 
 TEST_CASE("the tick thread advances the clock on its own with no external tick call") {
     const long long move_ms_per_cell = 100;
-    GameServer server(":memory:", make_board, move_ms_per_cell);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board, move_ms_per_cell);
 
     server.start(0);
     server.apply_command(kTestRoomId, "click 0 2");
@@ -178,7 +182,8 @@ TEST_CASE("the tick thread advances the clock on its own with no external tick c
 }
 
 TEST_CASE("stop is idempotent when called twice in a row") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
 
     server.start(0);
     server.stop();
@@ -189,7 +194,8 @@ TEST_CASE("stop is idempotent when called twice in a row") {
 
 TEST_CASE("a server that goes out of scope while still running tears down cleanly") {
     {
-        GameServer server(":memory:", make_board);
+        InMemoryAccountStore accounts;
+        GameServer server(accounts, make_board);
         server.start(0);
     }
 
@@ -197,7 +203,8 @@ TEST_CASE("a server that goes out of scope while still running tears down cleanl
 }
 
 TEST_CASE("stop joins every partition's tick thread, not just one") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
 
     server.start(0);
     for (int i = 0; i < 3 * constants::kTickThreadCount; ++i) {
@@ -210,7 +217,8 @@ TEST_CASE("stop joins every partition's tick thread, not just one") {
 
 TEST_CASE("many rooms spanning every partition tick independently with no cross-contamination") {
     const long long move_ms_per_cell = 100;
-    GameServer server(":memory:", make_board, move_ms_per_cell);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board, move_ms_per_cell);
     const int room_count = 3 * constants::kTickThreadCount;
 
     server.start(0);
@@ -232,7 +240,8 @@ TEST_CASE("many rooms spanning every partition tick independently with no cross-
 }
 
 TEST_CASE("creating many rooms while tick threads are already running doesn't crash or corrupt state") {
-    GameServer server(":memory:", make_board);
+    InMemoryAccountStore accounts;
+    GameServer server(accounts, make_board);
     const int room_count = 20;
 
     server.start(0);
@@ -249,8 +258,10 @@ TEST_CASE("creating many rooms while tick threads are already running doesn't cr
 }
 
 TEST_CASE("start() throws when the requested port is already bound by another server") {
-    GameServer server_a(":memory:", make_board);
-    GameServer server_b(":memory:", make_board);
+    InMemoryAccountStore accounts_a;
+    GameServer server_a(accounts_a, make_board);
+    InMemoryAccountStore accounts_b;
+    GameServer server_b(accounts_b, make_board);
 
     server_a.start(0);
 
@@ -260,8 +271,10 @@ TEST_CASE("start() throws when the requested port is already bound by another se
 }
 
 TEST_CASE("after a failed start(), the same server can be started again on a different port and works normally") {
-    GameServer server_a(":memory:", make_board);
-    GameServer server_b(":memory:", make_board);
+    InMemoryAccountStore accounts_a;
+    GameServer server_a(accounts_a, make_board);
+    InMemoryAccountStore accounts_b;
+    GameServer server_b(accounts_b, make_board);
 
     server_a.start(0);
     CHECK_THROWS_AS(server_b.start(server_a.port()), websocketpp::exception);
@@ -284,8 +297,10 @@ TEST_CASE("after a failed start(), the same server can be started again on a dif
 }
 
 TEST_CASE("stop() after a failed start() is a safe no-op with no hang or crash") {
-    GameServer server_a(":memory:", make_board);
-    GameServer server_b(":memory:", make_board);
+    InMemoryAccountStore accounts_a;
+    GameServer server_a(accounts_a, make_board);
+    InMemoryAccountStore accounts_b;
+    GameServer server_b(accounts_b, make_board);
 
     server_a.start(0);
     CHECK_THROWS_AS(server_b.start(server_a.port()), websocketpp::exception);

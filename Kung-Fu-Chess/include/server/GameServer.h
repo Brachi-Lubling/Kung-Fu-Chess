@@ -14,7 +14,7 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
-#include "auth/SqliteAccountStore.h"
+#include "auth/AccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
 #include "lobby/LobbyCoordinator.h"
@@ -30,7 +30,7 @@ public:
     using BoardFactory = std::function<Board()>;
     using RoomTicker = std::function<void(const std::string& room_id, GameRoom& room, int milliseconds)>;
 
-    explicit GameServer(std::string accounts_db_path,
+    explicit GameServer(AccountStore& accounts,
                          BoardFactory board_factory = &Parser::standard_starting_board,
                          long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell,
                          RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {
@@ -79,7 +79,7 @@ private:
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
     RoomTicker room_ticker_;
-    SqliteAccountStore accounts_;
+    AccountStore& accounts_;
 
     RoomRegistry rooms_;
     ConnectionRegistry connections_;

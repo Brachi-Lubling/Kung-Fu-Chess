@@ -1,4 +1,5 @@
 #include "Constants.h"
+#include "auth/SqliteAccountStore.h"
 #include "server/GameServer.h"
 
 #include <atomic>
@@ -22,7 +23,8 @@ BOOL WINAPI console_ctrl_handler(DWORD) {
 int main() {
     SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
 
-    GameServer server(constants::kAccountsDbPath);
+    SqliteAccountStore accounts(constants::kAccountsDbPath);
+    GameServer server(accounts);
     server.start(constants::kServerPort);
     std::cout << "Listening on port " << server.port() << "...\n";
 
