@@ -20,7 +20,11 @@ public:
 
     int rating(int account_id) const;
 
+    int apply_rating_delta(int account_id, int delta);
+
 private:
+    int rating_locked(int account_id) const;
+
     sqlite3* db_;
     mutable std::mutex mutex_;
 };

@@ -89,4 +89,50 @@ TEST_CASE("pointing at a brand-new, nonexistent DB file path bootstraps an empty
     std::filesystem::remove(db_path);
 }
 
+TEST_CASE("a positive rating delta increases the rating by exactly that amount") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    store.apply_rating_delta(*created_id, 25);
+
+    CHECK(store.rating(*created_id) == constants::kStartingRating + 25);
+}
+
+TEST_CASE("a negative rating delta decreases the rating by exactly that amount") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    store.apply_rating_delta(*created_id, -25);
+
+    CHECK(store.rating(*created_id) == constants::kStartingRating - 25);
+}
+
+TEST_CASE("applying a rating delta returns the new rating, not the old one") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    const int new_rating = store.apply_rating_delta(*created_id, 25);
+
+    CHECK(new_rating == constants::kStartingRating + 25);
+}
+
+TEST_CASE("applying a rating delta to an unknown account id throws out_of_range") {
+    AccountStore store(":memory:");
+    CHECK_THROWS_AS(store.apply_rating_delta(999, 25), std::out_of_range);
+}
+
+TEST_CASE("two sequential rating deltas on the same account accumulate") {
+    AccountStore store(":memory:");
+    const std::optional<int> created_id = store.create_account("brachi", "secret");
+    REQUIRE(created_id.has_value());
+
+    store.apply_rating_delta(*created_id, 25);
+    const int new_rating = store.apply_rating_delta(*created_id, -10);
+
+    CHECK(new_rating == constants::kStartingRating + 15);
+}
+
 }
