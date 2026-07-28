@@ -30,13 +30,16 @@ class GameServer {
 public:
     using BoardFactory = std::function<Board()>;
     using RoomTicker = std::function<void(const std::string& room_id, GameRoom& room, int milliseconds)>;
+    using SnapshotPublisher =
+        std::function<void(const std::string& room_id, const GameRoom& room, const std::string& payload)>;
 
     explicit GameServer(AccountStore& accounts,
                          BoardFactory board_factory = &Parser::standard_starting_board,
                          long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell,
                          RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {
                              room.tick(milliseconds);
-                         });
+                         },
+                         SnapshotPublisher publisher = nullptr);
     ~GameServer();
 
     void tick(int milliseconds);
@@ -81,6 +84,7 @@ private:
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
     RoomTicker room_ticker_;
+    SnapshotPublisher publisher_;
     AccountStore& accounts_;
 
     RoomRegistry rooms_;

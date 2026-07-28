@@ -27,9 +27,9 @@ void sleep_until_next_tick(std::chrono::steady_clock::time_point& deadline) {
 }
 
 GameServer::GameServer(AccountStore& accounts, BoardFactory board_factory, long long move_ms_per_cell,
-                        RoomTicker room_ticker)
+                        RoomTicker room_ticker, SnapshotPublisher publisher)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
-      room_ticker_(std::move(room_ticker)), accounts_(accounts),
+      room_ticker_(std::move(room_ticker)), publisher_(std::move(publisher)), accounts_(accounts),
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(rooms_, sessions_, accounts_, [this](ConnectionId id, const std::string& line) {
           std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);
@@ -37,6 +37,11 @@ GameServer::GameServer(AccountStore& accounts, BoardFactory board_factory, long 
               send_to(*hdl, line);
           }
       }) {
+    if (!publisher_) {
+        publisher_ = [this](const std::string&, const GameRoom& room, const std::string& payload) {
+            broadcast(room, payload);
+        };
+    }
 }
 
 GameServer::~GameServer() {
@@ -225,7 +230,7 @@ void GameServer::tick_and_publish_room(const RoomRegistry::Entry& entry) {
         GameRatingUpdater::apply(*entry.room, accounts_);
         GameSnapshot snap = entry.room->snapshot();
         nlohmann::json json = snap;
-        broadcast(*entry.room, json.dump());
+        publisher_(entry.room_id, *entry.room, json.dump());
     } catch (const std::exception& e) {
         std::cerr << "GameServer: tick threw in room '" << entry.room_id << "': " << e.what() << '\n';
     } catch (...) {
