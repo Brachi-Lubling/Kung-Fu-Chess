@@ -88,9 +88,12 @@ Img UIManager::render_login(const std::string& username, std::size_t password_le
 }
 
 Img UIManager::render_lobby(LobbyScreen::Screen screen, const std::string& room_code,
-                             const std::string& error_message) const {
+                             const std::string& error_message, const std::string& username, int rating) const {
     Img frame = Img::blank(ui_constants::kCanvasWidthPx, ui_constants::kCanvasHeightPx,
                             ui_constants::kPanelBackgroundColor);
+
+    draw_centered_text(frame, ui_text::kGreetingPrefix + username + ui_text::kRatingLabel + std::to_string(rating),
+                        ui_constants::kHeaderTextY, ui_constants::kHeaderFontSize, ui_constants::kTextColor);
 
     switch (screen) {
         case LobbyScreen::Screen::choice:

@@ -22,6 +22,7 @@ inline const std::string kWhite = "White";
 inline const std::string kBlack = "Black";
 inline const std::string kSpectator = "Spectator";
 
+inline const std::string kGreetingPrefix = "Hi ";
 inline const std::string kRoomLabel = "Room: ";
 inline const std::string kSeatLabel = "    You are: ";
 inline const std::string kRatingLabel = "    Rating: ";

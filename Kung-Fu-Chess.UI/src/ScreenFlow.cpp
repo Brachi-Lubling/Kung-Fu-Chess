@@ -141,7 +141,8 @@ Img ScreenFlow::render_login() {
 }
 
 Img ScreenFlow::render_lobby() {
-    return ui_.render_lobby(lobby_screen_->screen(), lobby_screen_->room_code(), lobby_screen_->error_message());
+    return ui_.render_lobby(lobby_screen_->screen(), lobby_screen_->room_code(), lobby_screen_->error_message(),
+                             login_screen_.username(), rating_);
 }
 
 Img ScreenFlow::render_game(int dt_ms) {

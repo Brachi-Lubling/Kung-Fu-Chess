@@ -33,8 +33,8 @@ public:
     Img render_login(const std::string& username, std::size_t password_length, bool username_field_active,
                       const std::string& error_message) const;
 
-    Img render_lobby(LobbyScreen::Screen screen, const std::string& room_code,
-                      const std::string& error_message) const;
+    Img render_lobby(LobbyScreen::Screen screen, const std::string& room_code, const std::string& error_message,
+                      const std::string& username, int rating) const;
 
 private:
     void draw_header(Img& frame, const SessionInfo& session) const;
