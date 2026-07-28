@@ -46,6 +46,9 @@
     <Filter Include="EloRating">
       <UniqueIdentifier>{f8290f77-4858-4ab8-beab-e45c0dbb423f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameRatingUpdater">
+      <UniqueIdentifier>{7a1b3c5d-9e2f-4a6b-8c1d-3e5f7a9b1c3d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="LobbyCoordinator">
       <UniqueIdentifier>{5e6f7081-9203-4e1f-c031-4c5d6e7f8091}</UniqueIdentifier>
     </Filter>
@@ -190,6 +193,9 @@
     <ClCompile Include="src\GameServer\GameServerRoomTickerTests.cpp">
       <Filter>GameServer</Filter>
     </ClCompile>
+    <ClCompile Include="src\GameServer\GameServerRatingTests.cpp">
+      <Filter>GameServer</Filter>
+    </ClCompile>
     <ClCompile Include="src\GameRoom\GameRoomTests.cpp">
       <Filter>GameRoom</Filter>
     </ClCompile>
@@ -204,6 +210,9 @@
     </ClCompile>
     <ClCompile Include="src\EloRating\EloRatingTests.cpp">
       <Filter>EloRating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GameRatingUpdater\GameRatingUpdaterTests.cpp">
+      <Filter>GameRatingUpdater</Filter>
     </ClCompile>
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp">
       <Filter>LobbyCoordinator</Filter>

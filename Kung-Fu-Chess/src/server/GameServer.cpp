@@ -14,6 +14,7 @@
 #include "auth/AuthReply.h"
 #include "Constants.h"
 #include "protocol/GameSnapshotJson.h"
+#include "rating/GameRatingUpdater.h"
 
 namespace {
 
@@ -41,6 +42,7 @@ void GameServer::tick(int milliseconds) {
     for (size_t p = 0; p < rooms_.partition_count(); ++p) {
         for (const RoomRegistry::Entry& entry : rooms_.rooms_in_partition(p)) {
             entry.room->tick(milliseconds);
+            GameRatingUpdater::apply(*entry.room, accounts_);
         }
     }
 }
@@ -206,6 +208,7 @@ void GameServer::run_partition_tick_loop(size_t partition_index) {
 void GameServer::tick_and_publish_room(const RoomRegistry::Entry& entry) {
     try {
         room_ticker_(entry.room_id, *entry.room, constants::kServerTickMs);
+        GameRatingUpdater::apply(*entry.room, accounts_);
         GameSnapshot snap = entry.room->snapshot();
         nlohmann::json json = snap;
         broadcast(*entry.room, json.dump());
