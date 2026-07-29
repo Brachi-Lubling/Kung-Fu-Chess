@@ -170,6 +170,7 @@
     <ClCompile Include="src\rating\GameRatingUpdater.cpp" />
     <ClCompile Include="src\allocator\GameAllocator.cpp" />
     <ClCompile Include="src\allocator\InMemoryInstanceDirectory.cpp" />
+    <ClCompile Include="src\allocator\RedisInstanceDirectory.cpp" />
     <ClCompile Include="src\lobby\LobbyCoordinator.cpp" />
     <ClCompile Include="src\protocol\Command.cpp" />
     <ClCompile Include="src\auth\AuthCommand.cpp" />
@@ -226,6 +227,7 @@
     <ClInclude Include="include\allocator\GameAllocator.h" />
     <ClInclude Include="include\allocator\InstanceDirectory.h" />
     <ClInclude Include="include\allocator\InMemoryInstanceDirectory.h" />
+    <ClInclude Include="include\allocator\RedisInstanceDirectory.h" />
     <ClInclude Include="include\lobby\LobbyCoordinator.h" />
     <ClInclude Include="include\protocol\Command.h" />
     <ClInclude Include="include\auth\AuthCommand.h" />
