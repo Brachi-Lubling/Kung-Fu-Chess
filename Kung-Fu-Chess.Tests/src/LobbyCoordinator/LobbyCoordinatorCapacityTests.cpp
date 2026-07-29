@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "allocator/InMemoryInstanceDirectory.h"
 #include "auth/InMemoryAccountStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/LobbyReply.h"
@@ -61,8 +62,9 @@ TEST_CASE("capacity available, two compatible players still match into a new roo
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 1);
@@ -87,8 +89,9 @@ TEST_CASE("capacity exactly exhausted at match time rejects both players with se
     rooms.get_or_create("PRE");
     SessionStore sessions;
     std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 1);
@@ -119,8 +122,9 @@ TEST_CASE("one room of headroom just under capacity still lets a match through")
     rooms.get_or_create("PRE");
     SessionStore sessions;
     std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 2);
@@ -144,8 +148,9 @@ TEST_CASE("the capacity gate never fires before a match actually exists") {
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 0);
@@ -167,8 +172,9 @@ TEST_CASE("watching an existing room is unaffected by a full instance") {
     room.add_member(999, Color::w, 42);
     SessionStore sessions;
     std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 0);

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "Constants.h"
+#include "allocator/InstanceDirectory.h"
 #include "auth/AccountStore.h"
 #include "lobby/MatchmakingQueue.h"
 #include "server/RoomRegistry.h"
@@ -17,9 +18,10 @@ public:
     using SendFn = std::function<void(ConnectionId, const std::string&)>;
     using RoomAllocator = std::function<GameRoom&(const std::string& room_code)>;
 
-    LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send,
-                      RoomAllocator allocator = nullptr,
-                      int capacity_per_instance = constants::kCapacityPerInstance);
+    LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts,
+                      InstanceDirectory& instances, SendFn send, RoomAllocator allocator = nullptr,
+                      int capacity_per_instance = constants::kCapacityPerInstance,
+                      std::string instance_id = "local");
 
     bool try_handle(ConnectionId id, int account_id, const std::string& line);
 
@@ -29,14 +31,19 @@ private:
     void handle_play(ConnectionId id, int account_id);
     void handle_watch(ConnectionId id, int account_id, const std::string& room_code);
 
+    void report_heartbeat();
+
     RoomRegistry& rooms_;
     SessionStore& sessions_;
     AccountStore& accounts_;
+    InstanceDirectory& instances_;
     SendFn send_;
     RoomAllocator allocator_;
     int capacity_per_instance_;
+    std::string instance_id_;
 
     mutable std::mutex mutex_;
     MatchmakingQueue matchmaking_;
     std::vector<int> waiting_account_ids_;
+    long long ms_since_heartbeat_ = 0;
 };

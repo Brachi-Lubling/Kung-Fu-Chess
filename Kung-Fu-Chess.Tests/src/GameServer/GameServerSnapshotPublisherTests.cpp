@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "allocator/InMemoryInstanceDirectory.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
@@ -70,7 +71,8 @@ TEST_SUITE("GameServer::SnapshotPublisher") {
 TEST_CASE("a ticking room's snapshot is published with its room_id and a parseable JSON payload") {
     RecordingPublisher recorder;
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, GameEngine::kDefaultMoveMsPerCell,
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
                        recorder.as_publisher());
 
@@ -91,7 +93,8 @@ TEST_CASE("a ticking room's snapshot is published with its room_id and a parseab
 TEST_CASE("two distinct rooms are each published under their own room_id") {
     RecordingPublisher recorder;
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, GameEngine::kDefaultMoveMsPerCell,
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
                        recorder.as_publisher());
 

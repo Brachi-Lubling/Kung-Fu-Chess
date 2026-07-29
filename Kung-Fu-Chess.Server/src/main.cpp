@@ -1,4 +1,5 @@
 #include "Constants.h"
+#include "allocator/InMemoryInstanceDirectory.h"
 #include "auth/PostgresAccountStore.h"
 #include "auth/SqliteAccountStore.h"
 #include "server/GameServer.h"
@@ -45,7 +46,8 @@ int main() {
     SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
 
     auto accounts = make_account_store();
-    GameServer server(*accounts);
+    InMemoryInstanceDirectory instances;
+    GameServer server(*accounts, instances);
     server.start(constants::kServerPort);
     std::cout << "Listening on port " << server.port() << "...\n";
 

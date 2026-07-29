@@ -14,6 +14,7 @@
 #include <websocketpp/server.hpp>
 #pragma warning(pop)
 
+#include "allocator/InstanceDirectory.h"
 #include "auth/AccountStore.h"
 #include "Constants.h"
 #include "engine/GameEngine.h"
@@ -33,13 +34,13 @@ public:
     using SnapshotPublisher =
         std::function<void(const std::string& room_id, const GameRoom& room, const std::string& payload)>;
 
-    explicit GameServer(AccountStore& accounts,
+    explicit GameServer(AccountStore& accounts, InstanceDirectory& instances,
                          BoardFactory board_factory = &Parser::standard_starting_board,
                          long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell,
                          RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {
                              room.tick(milliseconds);
                          },
-                         SnapshotPublisher publisher = nullptr);
+                         SnapshotPublisher publisher = nullptr, std::string instance_id = "local");
     ~GameServer();
 
     void tick(int milliseconds);

@@ -21,6 +21,7 @@
 #include "Constants.h"
 #include "engine/GameEngine.h"
 #include "server/GameRoom.h"
+#include "allocator/InMemoryInstanceDirectory.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "lobby/LobbyCommand.h"
@@ -208,7 +209,8 @@ TEST_SUITE("GameServer::RoomTicker") {
 TEST_CASE("a throwing room does not stop other rooms from ticking") {
     const long long move_ms_per_cell = 100;
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, move_ms_per_cell, throws_for("bad-room"));
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, move_ms_per_cell, throws_for("bad-room"));
 
     server.start(0);
     server.apply_command("bad-room", "print board");
@@ -225,7 +227,8 @@ TEST_CASE("a throwing room does not stop other rooms from ticking") {
 
 TEST_CASE("a throwing room does not flip the server off entirely; matchmaking keeps working") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, GameEngine::kDefaultMoveMsPerCell, throws_for("bad-room"));
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, GameEngine::kDefaultMoveMsPerCell, throws_for("bad-room"));
 
     server.start(0);
     server.apply_command("bad-room", "print board");
@@ -252,7 +255,8 @@ TEST_CASE("a room that fails once and then recovers resumes ticking normally") {
         room.tick(milliseconds);
     };
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, move_ms_per_cell, ticker);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, move_ms_per_cell, ticker);
 
     server.start(0);
     server.apply_command("flaky-room", "click 0 2");
@@ -269,7 +273,8 @@ TEST_CASE("a room that fails once and then recovers resumes ticking normally") {
 TEST_CASE("a room that throws a non-std::exception does not crash the process and other rooms keep ticking") {
     const long long move_ms_per_cell = 100;
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, move_ms_per_cell, throws_non_std_exception_for("bad-room"));
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, move_ms_per_cell, throws_non_std_exception_for("bad-room"));
 
     server.start(0);
     server.apply_command("bad-room", "print board");
@@ -289,7 +294,8 @@ TEST_CASE("start then stop with a permanently-throwing room shuts down cleanly w
         throw std::runtime_error("boom");
     };
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board, GameEngine::kDefaultMoveMsPerCell, ticker);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board, GameEngine::kDefaultMoveMsPerCell, ticker);
 
     server.start(0);
     server.apply_command(kTestRoomId, "print board");

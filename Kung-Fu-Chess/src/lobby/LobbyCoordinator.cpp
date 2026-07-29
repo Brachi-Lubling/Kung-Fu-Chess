@@ -7,13 +7,16 @@
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
 
-LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send,
-                                    RoomAllocator allocator, int capacity_per_instance)
-    : rooms_(rooms), sessions_(sessions), accounts_(accounts), send_(std::move(send)),
-      allocator_(std::move(allocator)), capacity_per_instance_(capacity_per_instance) {
+LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts,
+                                    InstanceDirectory& instances, SendFn send, RoomAllocator allocator,
+                                    int capacity_per_instance, std::string instance_id)
+    : rooms_(rooms), sessions_(sessions), accounts_(accounts), instances_(instances), send_(std::move(send)),
+      allocator_(std::move(allocator)), capacity_per_instance_(capacity_per_instance),
+      instance_id_(std::move(instance_id)) {
     if (!allocator_) {
         allocator_ = [this](const std::string& room_code) -> GameRoom& { return rooms_.get_or_create(room_code); };
     }
+    report_heartbeat();
 }
 
 bool LobbyCoordinator::try_handle(ConnectionId id, int account_id, const std::string& line) {
@@ -35,6 +38,12 @@ bool LobbyCoordinator::try_handle(ConnectionId id, int account_id, const std::st
 void LobbyCoordinator::tick(int milliseconds) {
     std::lock_guard<std::mutex> lock(mutex_);
     matchmaking_.tick(milliseconds);
+
+    ms_since_heartbeat_ += milliseconds;
+    if (ms_since_heartbeat_ >= constants::kInstanceHeartbeatIntervalMs) {
+        ms_since_heartbeat_ = 0;
+        report_heartbeat();
+    }
     for (auto it = waiting_account_ids_.begin(); it != waiting_account_ids_.end();) {
         const int account_id = *it;
         std::optional<long long> waiting_ms = matchmaking_.waiting_ms(account_id);
@@ -65,9 +74,8 @@ void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
         return;
     }
 
-    const std::vector<InstanceLoad> live_instances{ { "local", static_cast<int>(rooms_.size()) } };
     // nullopt here means this GameServer instance is full; growth spins up another instance, it does not shard a shared world.
-    if (!GameAllocator::choose_instance(live_instances, capacity_per_instance_)) {
+    if (!GameAllocator::choose_instance(instances_.live_instances(), capacity_per_instance_)) {
         send_(id, LobbyReply::play_fail(LobbyReply::PlayFailure::server_busy).to_line());
         if (matched_account_id) {
             std::optional<ConnectionId> other_id = sessions_.id_for_account(*matched_account_id);
@@ -120,4 +128,8 @@ void LobbyCoordinator::handle_watch(ConnectionId id, int account_id, const std::
 
     SeatOccupancy occupancy = room->seat_occupancy();
     send_(id, LobbyReply::watch_joined(room_code, occupancy.white_occupied, occupancy.black_occupied).to_line());
+}
+
+void LobbyCoordinator::report_heartbeat() {
+    instances_.report_heartbeat(instance_id_, static_cast<int>(rooms_.size()));
 }

@@ -20,6 +20,7 @@
 #include "auth/AuthCommand.h"
 #include "auth/AuthReply.h"
 #include "Constants.h"
+#include "allocator/InMemoryInstanceDirectory.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "lobby/LobbyCommand.h"
@@ -237,7 +238,8 @@ TEST_SUITE("GameServer::broadcast") {
 
 TEST_CASE("a connected client receives a JSON broadcast after start") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -256,7 +258,8 @@ TEST_CASE("a connected client receives a JSON broadcast after start") {
 
 TEST_CASE("two independently connected clients in the same room both receive the same broadcast content") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -279,7 +282,8 @@ TEST_CASE("two independently connected clients in the same room both receive the
 
 TEST_CASE("a client that disconnects mid-session is dropped without affecting the other client's future broadcasts") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -299,7 +303,8 @@ TEST_CASE("a client that disconnects mid-session is dropped without affecting th
 
 TEST_CASE("two independently matched game pairs get independent games") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient white_a(server.port());
@@ -333,7 +338,8 @@ TEST_SUITE("GameServer::message_handler") {
 
 TEST_CASE("a valid command line sent from a matched client is applied to the server") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -354,7 +360,8 @@ TEST_CASE("a valid command line sent from a matched client is applied to the ser
 
 TEST_CASE("a malformed command line sent from a connected client does not crash the server or change its snapshot") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -377,7 +384,8 @@ TEST_SUITE("GameServer::color enforcement") {
 
 TEST_CASE("the earlier-arriving matched client can select and move a white piece; the later one can select and move a black piece") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client_a(server.port());
@@ -414,7 +422,8 @@ TEST_CASE("the earlier-arriving matched client can select and move a white piece
 
 TEST_CASE("the later-arriving matched client (black) sending a command targeting a white piece is silently ignored") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client_a(server.port());
@@ -439,7 +448,8 @@ TEST_SUITE("GameServer::login") {
 
 TEST_CASE("a game command sent before logging in is silently dropped") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -460,7 +470,8 @@ TEST_CASE("a game command sent before logging in is silently dropped") {
 
 TEST_CASE("registering a fresh account succeeds and the reply carries the starting rating") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -478,7 +489,8 @@ TEST_CASE("registering a fresh account succeeds and the reply carries the starti
 
 TEST_CASE("after a successful register and being matched via play, a game command is accepted using the assigned color") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -499,7 +511,8 @@ TEST_CASE("after a successful register and being matched via play, a game comman
 
 TEST_CASE("logging in with correct credentials from a second, fresh connection succeeds with the same account id") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient registerer(server.port());
@@ -525,7 +538,8 @@ TEST_CASE("logging in with correct credentials from a second, fresh connection s
 
 TEST_CASE("logging in with the wrong password fails") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient registerer(server.port());
@@ -547,7 +561,8 @@ TEST_CASE("logging in with the wrong password fails") {
 
 TEST_CASE("a second login attempt on an already-authenticated connection is rejected") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -589,7 +604,8 @@ TEST_CASE("a second login attempt on an already-authenticated connection is reje
 
 TEST_CASE("registering a duplicate username fails") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient first(server.port());
@@ -615,7 +631,8 @@ TEST_SUITE("GameServer::lobby") {
 
 TEST_CASE("a lone play request gets an immediate lobby_searching reply") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -633,7 +650,8 @@ TEST_CASE("a lone play request gets an immediate lobby_searching reply") {
 
 TEST_CASE("two play requests from two different logged-in clients get matched into the same room with opposite colors") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient white(server.port());
@@ -649,7 +667,8 @@ TEST_CASE("two play requests from two different logged-in clients get matched in
 
 TEST_CASE("after matching, a game command sent by the matched connection reaches the room") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient white(server.port());
@@ -670,7 +689,8 @@ TEST_CASE("after matching, a game command sent by the matched connection reaches
 
 TEST_CASE("watching a room code that doesn't exist gets lobby_watch_fail room_not_found") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -689,7 +709,8 @@ TEST_CASE("watching a room code that doesn't exist gets lobby_watch_fail room_no
 
 TEST_CASE("watching a room after one player disconnects still reports that player's seat as occupied") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
 
     TestClient white(server.port());
@@ -718,7 +739,8 @@ TEST_CASE("watching a room after one player disconnects still reports that playe
 
 TEST_CASE("a spectator joined via watch sending a game command does not affect the room") {
     InMemoryAccountStore accounts;
-    GameServer server(accounts, make_board);
+    InMemoryInstanceDirectory instances;
+    GameServer server(accounts, instances, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
