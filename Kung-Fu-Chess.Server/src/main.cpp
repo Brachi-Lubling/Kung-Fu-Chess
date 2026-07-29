@@ -62,11 +62,7 @@ std::unique_ptr<InstanceDirectory> make_instance_directory() {
     return std::make_unique<InMemoryInstanceDirectory>();
 }
 
-}
-
-int main() {
-    SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
-
+int run() {
     auto accounts = make_account_store();
     auto instances = make_instance_directory();
     GameServer server(*accounts, *instances);
@@ -80,4 +76,17 @@ int main() {
     std::cout << "Shutting down...\n";
     server.stop();
     return 0;
+}
+
+}
+
+int main() {
+    SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
+
+    try {
+        return run();
+    } catch (const std::exception& e) {
+        std::cerr << "Fatal startup error: " << e.what() << "\n";
+        return 1;
+    }
 }
