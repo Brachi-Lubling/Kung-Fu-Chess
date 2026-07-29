@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup Label="Vcpkg">
+    <!-- A non-ASCII repo path (this one lives under a Hebrew Windows username)
+         breaks OpenSSL's Perl-based Configure step, a transitive dependency of
+         libpq, when vcpkg builds it under the manifest root. Redirect vcpkg's
+         installed/build tree to a fixed ASCII-only path instead, overridable
+         via the VCPKG_INSTALLED_DIR environment variable (same convention as
+         "C:\vcpkg" being the common Windows vcpkg root for this exact reason). -->
+    <VcpkgInstalledDir Condition="'$(VCPKG_INSTALLED_DIR)' != ''">$(VCPKG_INSTALLED_DIR)</VcpkgInstalledDir>
+    <VcpkgInstalledDir Condition="'$(VcpkgInstalledDir)' == ''">C:\vcpkg-installed\KungFuChess\</VcpkgInstalledDir>
+  </PropertyGroup>
+</Project>

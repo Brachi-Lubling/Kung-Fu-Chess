@@ -73,6 +73,10 @@
   <PropertyGroup>
     <OpenCVDir>C:\opencv\build</OpenCVDir>
   </PropertyGroup>
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgTriplet>x64-windows</VcpkgTriplet>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -199,6 +203,7 @@
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp" />
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp" />
     <ClCompile Include="src\AccountStore\InMemoryAccountStoreTests.cpp" />
+    <ClCompile Include="src\AccountStore\LibpqLinkSmokeTests.cpp" />
     <ClCompile Include="src\AuthCommandProcessor\AuthCommandProcessorTests.cpp" />
     <ClCompile Include="src\GraphicsComponent\GraphicsComponentTests.cpp" />
     <ClCompile Include="..\Kung-Fu-Chess.UI\src\BoardMapper.cpp">
