@@ -47,37 +47,62 @@ LobbyReply::WatchFailure failure_from_token(const std::string& token) {
     return LobbyReply::WatchFailure::unknown;
 }
 
+const std::string& token_from_play_failure(LobbyReply::PlayFailure failure) {
+    switch (failure) {
+        case LobbyReply::PlayFailure::server_busy:
+            return protocol_tokens::kServerBusy;
+        case LobbyReply::PlayFailure::unknown:
+            break;
+    }
+    return protocol_tokens::kUnknown;
+}
+
+LobbyReply::PlayFailure play_failure_from_token(const std::string& token) {
+    if (token == protocol_tokens::kServerBusy) {
+        return LobbyReply::PlayFailure::server_busy;
+    }
+    return LobbyReply::PlayFailure::unknown;
+}
+
 }
 
 LobbyReply::LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                         std::optional<bool> white_occupied, std::optional<bool> black_occupied,
-                        std::optional<WatchFailure> reason)
+                        std::optional<WatchFailure> reason, std::optional<PlayFailure> play_reason)
     : kind_(kind),
       room_code_(std::move(room_code)),
       color_(color),
       white_occupied_(white_occupied),
       black_occupied_(black_occupied),
-      reason_(std::move(reason)) {
+      reason_(std::move(reason)),
+      play_reason_(std::move(play_reason)) {
 }
 
 LobbyReply LobbyReply::searching() {
-    return LobbyReply(Kind::searching, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt);
+    return LobbyReply(Kind::searching, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                       std::nullopt);
 }
 
 LobbyReply LobbyReply::matched(const std::string& room_code, Color color) {
-    return LobbyReply(Kind::matched, room_code, color, std::nullopt, std::nullopt, std::nullopt);
+    return LobbyReply(Kind::matched, room_code, color, std::nullopt, std::nullopt, std::nullopt, std::nullopt);
 }
 
 LobbyReply LobbyReply::watch_joined(const std::string& room_code, bool white_occupied, bool black_occupied) {
-    return LobbyReply(Kind::watch_joined, room_code, std::nullopt, white_occupied, black_occupied, std::nullopt);
+    return LobbyReply(Kind::watch_joined, room_code, std::nullopt, white_occupied, black_occupied, std::nullopt,
+                       std::nullopt);
 }
 
 LobbyReply LobbyReply::watch_fail(WatchFailure reason) {
-    return LobbyReply(Kind::watch_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason);
+    return LobbyReply(Kind::watch_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason, std::nullopt);
+}
+
+LobbyReply LobbyReply::play_fail(PlayFailure reason) {
+    return LobbyReply(Kind::play_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason);
 }
 
 LobbyReply LobbyReply::timeout() {
-    return LobbyReply(Kind::timeout, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt);
+    return LobbyReply(Kind::timeout, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                       std::nullopt);
 }
 
 std::string LobbyReply::to_line() const {
@@ -91,6 +116,8 @@ std::string LobbyReply::to_line() const {
                    occupied_to_token(*white_occupied_) + " " + occupied_to_token(*black_occupied_);
         case Kind::watch_fail:
             return protocol_tokens::kLobbyWatchFail + " " + token_from_failure(*reason_);
+        case Kind::play_fail:
+            return protocol_tokens::kLobbyPlayFail + " " + token_from_play_failure(*play_reason_);
         case Kind::timeout:
             break;
     }
@@ -128,6 +155,10 @@ std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
         return LobbyReply::watch_fail(failure_from_token(tokens[1]));
     }
 
+    if (tokens[0] == protocol_tokens::kLobbyPlayFail && tokens.size() == 2) {
+        return LobbyReply::play_fail(play_failure_from_token(tokens[1]));
+    }
+
     if (tokens[0] == protocol_tokens::kLobbyTimeout && tokens.size() == 1) {
         return LobbyReply::timeout();
     }
@@ -159,8 +190,12 @@ std::optional<LobbyReply::WatchFailure> LobbyReply::reason() const {
     return reason_;
 }
 
+std::optional<LobbyReply::PlayFailure> LobbyReply::play_reason() const {
+    return play_reason_;
+}
+
 bool LobbyReply::operator==(const LobbyReply& other) const {
     return kind_ == other.kind_ && room_code_ == other.room_code_ && color_ == other.color_ &&
            white_occupied_ == other.white_occupied_ && black_occupied_ == other.black_occupied_ &&
-           reason_ == other.reason_;
+           reason_ == other.reason_ && play_reason_ == other.play_reason_;
 }

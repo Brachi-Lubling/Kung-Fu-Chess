@@ -12,6 +12,7 @@ public:
         matched,
         watch_joined,
         watch_fail,
+        play_fail,
         timeout
     };
 
@@ -26,6 +27,13 @@ public:
     };
 
     static LobbyReply watch_fail(WatchFailure reason);
+
+    enum class PlayFailure {
+        server_busy,
+        unknown
+    };
+
+    static LobbyReply play_fail(PlayFailure reason);
     static LobbyReply timeout();
 
     std::string to_line() const;
@@ -42,13 +50,14 @@ public:
     std::optional<bool> black_occupied() const;
 
     std::optional<WatchFailure> reason() const;
+    std::optional<PlayFailure> play_reason() const;
 
     bool operator==(const LobbyReply& other) const;
 
 private:
     LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                std::optional<bool> white_occupied, std::optional<bool> black_occupied,
-               std::optional<WatchFailure> reason);
+               std::optional<WatchFailure> reason, std::optional<PlayFailure> play_reason);
 
     Kind kind_;
     std::optional<std::string> room_code_;
@@ -56,4 +65,5 @@ private:
     std::optional<bool> white_occupied_;
     std::optional<bool> black_occupied_;
     std::optional<WatchFailure> reason_;
+    std::optional<PlayFailure> play_reason_;
 };

@@ -31,8 +31,10 @@ inline const std::string kLobbySearching = "lobby_searching";
 inline const std::string kLobbyMatched = "lobby_matched";
 inline const std::string kLobbyWatchJoined = "lobby_watch_joined";
 inline const std::string kLobbyWatchFail = "lobby_watch_fail";
+inline const std::string kLobbyPlayFail = "lobby_play_fail";
 inline const std::string kLobbyTimeout = "lobby_timeout";
 inline const std::string kRoomNotFound = "room_not_found";
+inline const std::string kServerBusy = "server_busy";
 
 // Any reason or failure a peer sent that this build does not recognise.
 inline const std::string kUnknown = "unknown";
