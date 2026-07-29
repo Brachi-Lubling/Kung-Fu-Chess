@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -13,6 +14,7 @@ public:
         watch_joined,
         watch_fail,
         play_fail,
+        redirect,
         timeout
     };
 
@@ -34,6 +36,9 @@ public:
     };
 
     static LobbyReply play_fail(PlayFailure reason);
+    // Tells the client this instance is full but another live instance has room; the
+    // client should reconnect to host:port and resend "play" for the same room_code.
+    static LobbyReply redirect(const std::string& room_code, const std::string& host, uint16_t port);
     static LobbyReply timeout();
 
     std::string to_line() const;
@@ -52,12 +57,16 @@ public:
     std::optional<WatchFailure> reason() const;
     std::optional<PlayFailure> play_reason() const;
 
+    std::optional<std::string> host() const;
+    std::optional<uint16_t> port() const;
+
     bool operator==(const LobbyReply& other) const;
 
 private:
     LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                std::optional<bool> white_occupied, std::optional<bool> black_occupied,
-               std::optional<WatchFailure> reason, std::optional<PlayFailure> play_reason);
+               std::optional<WatchFailure> reason, std::optional<PlayFailure> play_reason,
+               std::optional<std::string> host, std::optional<uint16_t> port);
 
     Kind kind_;
     std::optional<std::string> room_code_;
@@ -66,4 +75,6 @@ private:
     std::optional<bool> black_occupied_;
     std::optional<WatchFailure> reason_;
     std::optional<PlayFailure> play_reason_;
+    std::optional<std::string> host_;
+    std::optional<uint16_t> port_;
 };

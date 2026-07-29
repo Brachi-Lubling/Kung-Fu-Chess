@@ -64,45 +64,68 @@ LobbyReply::PlayFailure play_failure_from_token(const std::string& token) {
     return LobbyReply::PlayFailure::unknown;
 }
 
+std::optional<uint16_t> port_from_token(const std::string& token) {
+    try {
+        const int parsed = std::stoi(token);
+        if (parsed < 1 || parsed > 65535) {
+            return std::nullopt;
+        }
+        return static_cast<uint16_t>(parsed);
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+}
+
 }
 
 LobbyReply::LobbyReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                         std::optional<bool> white_occupied, std::optional<bool> black_occupied,
-                        std::optional<WatchFailure> reason, std::optional<PlayFailure> play_reason)
+                        std::optional<WatchFailure> reason, std::optional<PlayFailure> play_reason,
+                        std::optional<std::string> host, std::optional<uint16_t> port)
     : kind_(kind),
       room_code_(std::move(room_code)),
       color_(color),
       white_occupied_(white_occupied),
       black_occupied_(black_occupied),
       reason_(std::move(reason)),
-      play_reason_(std::move(play_reason)) {
+      play_reason_(std::move(play_reason)),
+      host_(std::move(host)),
+      port_(port) {
 }
 
 LobbyReply LobbyReply::searching() {
     return LobbyReply(Kind::searching, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
-                       std::nullopt);
+                       std::nullopt, std::nullopt, std::nullopt);
 }
 
 LobbyReply LobbyReply::matched(const std::string& room_code, Color color) {
-    return LobbyReply(Kind::matched, room_code, color, std::nullopt, std::nullopt, std::nullopt, std::nullopt);
+    return LobbyReply(Kind::matched, room_code, color, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                       std::nullopt, std::nullopt);
 }
 
 LobbyReply LobbyReply::watch_joined(const std::string& room_code, bool white_occupied, bool black_occupied) {
     return LobbyReply(Kind::watch_joined, room_code, std::nullopt, white_occupied, black_occupied, std::nullopt,
-                       std::nullopt);
+                       std::nullopt, std::nullopt, std::nullopt);
 }
 
 LobbyReply LobbyReply::watch_fail(WatchFailure reason) {
-    return LobbyReply(Kind::watch_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason, std::nullopt);
+    return LobbyReply(Kind::watch_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason, std::nullopt,
+                       std::nullopt, std::nullopt);
 }
 
 LobbyReply LobbyReply::play_fail(PlayFailure reason) {
-    return LobbyReply(Kind::play_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason);
+    return LobbyReply(Kind::play_fail, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, reason,
+                       std::nullopt, std::nullopt);
+}
+
+LobbyReply LobbyReply::redirect(const std::string& room_code, const std::string& host, uint16_t port) {
+    return LobbyReply(Kind::redirect, room_code, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                       std::nullopt, host, port);
 }
 
 LobbyReply LobbyReply::timeout() {
     return LobbyReply(Kind::timeout, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
-                       std::nullopt);
+                       std::nullopt, std::nullopt, std::nullopt);
 }
 
 std::string LobbyReply::to_line() const {
@@ -118,6 +141,9 @@ std::string LobbyReply::to_line() const {
             return protocol_tokens::kLobbyWatchFail + " " + token_from_failure(*reason_);
         case Kind::play_fail:
             return protocol_tokens::kLobbyPlayFail + " " + token_from_play_failure(*play_reason_);
+        case Kind::redirect:
+            return protocol_tokens::kLobbyRedirect + " " + *room_code_ + " " + *host_ + " " +
+                   std::to_string(*port_);
         case Kind::timeout:
             break;
     }
@@ -159,6 +185,14 @@ std::optional<LobbyReply> LobbyReply::from_line(const std::string& line) {
         return LobbyReply::play_fail(play_failure_from_token(tokens[1]));
     }
 
+    if (tokens[0] == protocol_tokens::kLobbyRedirect && tokens.size() == 4) {
+        std::optional<uint16_t> port = port_from_token(tokens[3]);
+        if (!port.has_value()) {
+            return std::nullopt;
+        }
+        return LobbyReply::redirect(tokens[1], tokens[2], *port);
+    }
+
     if (tokens[0] == protocol_tokens::kLobbyTimeout && tokens.size() == 1) {
         return LobbyReply::timeout();
     }
@@ -194,8 +228,17 @@ std::optional<LobbyReply::PlayFailure> LobbyReply::play_reason() const {
     return play_reason_;
 }
 
+std::optional<std::string> LobbyReply::host() const {
+    return host_;
+}
+
+std::optional<uint16_t> LobbyReply::port() const {
+    return port_;
+}
+
 bool LobbyReply::operator==(const LobbyReply& other) const {
     return kind_ == other.kind_ && room_code_ == other.room_code_ && color_ == other.color_ &&
            white_occupied_ == other.white_occupied_ && black_occupied_ == other.black_occupied_ &&
-           reason_ == other.reason_ && play_reason_ == other.play_reason_;
+           reason_ == other.reason_ && play_reason_ == other.play_reason_ && host_ == other.host_ &&
+           port_ == other.port_;
 }

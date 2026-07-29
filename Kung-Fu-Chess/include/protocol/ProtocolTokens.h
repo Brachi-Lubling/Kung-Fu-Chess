@@ -32,6 +32,7 @@ inline const std::string kLobbyMatched = "lobby_matched";
 inline const std::string kLobbyWatchJoined = "lobby_watch_joined";
 inline const std::string kLobbyWatchFail = "lobby_watch_fail";
 inline const std::string kLobbyPlayFail = "lobby_play_fail";
+inline const std::string kLobbyRedirect = "lobby_redirect";
 inline const std::string kLobbyTimeout = "lobby_timeout";
 inline const std::string kRoomNotFound = "room_not_found";
 inline const std::string kServerBusy = "server_busy";

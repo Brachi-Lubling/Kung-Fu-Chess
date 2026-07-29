@@ -48,6 +48,16 @@ TEST_CASE("watch_fail carries its reason") {
     CHECK(reply.black_occupied() == std::nullopt);
 }
 
+TEST_CASE("redirect carries its room_code, host, and port") {
+    LobbyReply reply = LobbyReply::redirect("AB234C", "localhost", 9003);
+
+    CHECK(reply.kind() == LobbyReply::Kind::redirect);
+    CHECK(reply.room_code() == "AB234C");
+    CHECK(reply.host() == "localhost");
+    CHECK(reply.port() == 9003);
+    CHECK(reply.color() == std::nullopt);
+}
+
 TEST_CASE("timeout carries no fields") {
     LobbyReply reply = LobbyReply::timeout();
 
@@ -76,6 +86,14 @@ TEST_CASE("a searching and a timeout are never equal") {
     CHECK_FALSE(LobbyReply::searching() == LobbyReply::timeout());
 }
 
+TEST_CASE("redirect replies with the same room_code, host, and port are equal") {
+    CHECK(LobbyReply::redirect("AB234C", "localhost", 9003) == LobbyReply::redirect("AB234C", "localhost", 9003));
+}
+
+TEST_CASE("redirect replies differing in port are not equal") {
+    CHECK_FALSE(LobbyReply::redirect("AB234C", "localhost", 9003) == LobbyReply::redirect("AB234C", "localhost", 9004));
+}
+
 
 TEST_CASE("to_line encodes searching") {
     CHECK(LobbyReply::searching().to_line() == "lobby_searching");
@@ -91,6 +109,10 @@ TEST_CASE("to_line encodes watch_joined") {
 
 TEST_CASE("to_line encodes watch_fail") {
     CHECK(LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found).to_line() == "lobby_watch_fail room_not_found");
+}
+
+TEST_CASE("to_line encodes redirect") {
+    CHECK(LobbyReply::redirect("AB234C", "localhost", 9003).to_line() == "lobby_redirect AB234C localhost 9003");
 }
 
 TEST_CASE("to_line encodes timeout") {
@@ -111,6 +133,11 @@ TEST_CASE("from_line is the inverse of to_line for watch_joined") {
 
 TEST_CASE("from_line is the inverse of to_line for watch_fail") {
     CHECK(LobbyReply::from_line("lobby_watch_fail room_not_found") == LobbyReply::watch_fail(LobbyReply::WatchFailure::room_not_found));
+}
+
+TEST_CASE("from_line is the inverse of to_line for redirect") {
+    CHECK(LobbyReply::from_line("lobby_redirect AB234C localhost 9003") ==
+          LobbyReply::redirect("AB234C", "localhost", 9003));
 }
 
 TEST_CASE("from_line is the inverse of to_line for timeout") {
@@ -145,6 +172,15 @@ TEST_CASE("from_line rejects malformed or unknown input without throwing") {
     }
     SUBCASE("timeout with an extra token") {
         CHECK_FALSE(LobbyReply::from_line("lobby_timeout extra").has_value());
+    }
+    SUBCASE("redirect with a missing argument") {
+        CHECK_FALSE(LobbyReply::from_line("lobby_redirect AB234C localhost").has_value());
+    }
+    SUBCASE("redirect with a non-numeric port") {
+        CHECK_FALSE(LobbyReply::from_line("lobby_redirect AB234C localhost notaport").has_value());
+    }
+    SUBCASE("redirect with an out-of-range port") {
+        CHECK_FALSE(LobbyReply::from_line("lobby_redirect AB234C localhost 70000").has_value());
     }
     SUBCASE("unknown command") {
         CHECK_FALSE(LobbyReply::from_line("foo AB234C").has_value());
