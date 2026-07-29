@@ -151,6 +151,34 @@ TEST_CASE("assignment is deterministic across separate instances") {
 
 }
 
+TEST_SUITE("RoomRegistry::size") {
+
+TEST_CASE("a fresh registry reports zero rooms") {
+    RoomRegistry registry(4, make_board);
+
+    CHECK(registry.size() == 0);
+}
+
+TEST_CASE("creating a new room_id increments the total") {
+    RoomRegistry registry(4, make_board);
+    registry.get_or_create("A");
+
+    registry.get_or_create("B");
+
+    CHECK(registry.size() == 2);
+}
+
+TEST_CASE("repeated get_or_create for an existing room_id does not increment the total") {
+    RoomRegistry registry(4, make_board);
+    registry.get_or_create("A");
+
+    registry.get_or_create("A");
+
+    CHECK(registry.size() == 1);
+}
+
+}
+
 TEST_SUITE("RoomRegistry::concurrency") {
 
 TEST_CASE("many threads racing get_or_create for the same room_id create only one room") {
