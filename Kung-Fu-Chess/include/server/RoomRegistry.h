@@ -32,6 +32,8 @@ public:
 
     size_t partition_count() const;
 
+    size_t size() const;
+
 private:
     size_t partition_for(const std::string& room_id) const;
 

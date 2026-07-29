@@ -44,3 +44,12 @@ std::vector<RoomRegistry::Entry> RoomRegistry::rooms_in_partition(size_t partiti
 size_t RoomRegistry::partition_count() const {
     return partitions_.size();
 }
+
+size_t RoomRegistry::size() const {
+    size_t total = 0;
+    for (const auto& partition : partitions_) {
+        std::lock_guard<std::mutex> lock(partition->mutex);
+        total += partition->rooms.size();
+    }
+    return total;
+}
