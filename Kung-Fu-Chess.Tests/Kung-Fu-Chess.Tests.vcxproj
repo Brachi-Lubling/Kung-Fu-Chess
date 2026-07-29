@@ -206,6 +206,7 @@
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp" />
     <ClCompile Include="src\AccountStore\InMemoryAccountStoreTests.cpp" />
     <ClCompile Include="src\AccountStore\LibpqLinkSmokeTests.cpp" />
+    <ClCompile Include="src\Redis\HiredisLinkSmokeTests.cpp" />
     <ClCompile Include="src\AccountStore\PostgresAccountStoreTests.cpp" />
     <ClCompile Include="src\AuthCommandProcessor\AuthCommandProcessorTests.cpp" />
     <ClCompile Include="src\GraphicsComponent\GraphicsComponentTests.cpp" />

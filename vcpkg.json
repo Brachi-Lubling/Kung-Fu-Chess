@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "builtin-baseline": "0382773916ebb607ee34b4ec502bc0244ba1162e",
   "dependencies": [
-    "libpq"
+    "libpq",
+    "hiredis"
   ]
 }
