@@ -102,6 +102,9 @@
     <ClCompile Include="src\lobby\InMemoryMatchHandoffStore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\lobby\RedisMatchHandoffStore.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\lobby\LobbyCoordinator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -246,6 +249,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\lobby\InMemoryMatchHandoffStore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\lobby\RedisMatchHandoffStore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\protocol\Command.h">

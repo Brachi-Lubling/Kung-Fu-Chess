@@ -10,6 +10,7 @@
 #include "Constants.h"
 #include "allocator/InstanceDirectory.h"
 #include "auth/AccountStore.h"
+#include "lobby/MatchHandoffStore.h"
 #include "lobby/MatchmakingQueue.h"
 #include "server/RoomRegistry.h"
 #include "server/SessionStore.h"
@@ -20,7 +21,8 @@ public:
     using RoomAllocator = std::function<GameRoom&(const std::string& room_code)>;
 
     LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts,
-                      InstanceDirectory& instances, SendFn send, RoomAllocator allocator = nullptr,
+                      InstanceDirectory& instances, MatchHandoffStore& handoffs, SendFn send,
+                      RoomAllocator allocator = nullptr,
                       int capacity_per_instance = constants::kCapacityPerInstance,
                       std::string instance_id = "local", std::string host = constants::kServerHost,
                       uint16_t port = constants::kServerPort);
@@ -32,6 +34,7 @@ public:
 private:
     void handle_play(ConnectionId id, int account_id);
     void handle_watch(ConnectionId id, int account_id, const std::string& room_code);
+    void handle_resume(ConnectionId id, int account_id, const std::string& room_code);
 
     void report_heartbeat();
 
@@ -39,6 +42,7 @@ private:
     SessionStore& sessions_;
     AccountStore& accounts_;
     InstanceDirectory& instances_;
+    MatchHandoffStore& handoffs_;
     SendFn send_;
     RoomAllocator allocator_;
     int capacity_per_instance_;

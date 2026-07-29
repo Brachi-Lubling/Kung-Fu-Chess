@@ -8,6 +8,7 @@
 
 #include "Constants.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/LobbyReply.h"
@@ -71,7 +72,8 @@ TEST_CASE("a lone play request gets exactly one searching reply and stays roomle
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -92,7 +94,8 @@ TEST_CASE("two in-band play requests from different accounts get matched into th
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -150,7 +153,8 @@ TEST_CASE("two far-apart-rating accounts both only ever get searching, never mat
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -176,7 +180,8 @@ TEST_CASE("a newcomer matches the oldest in-band waiter, leaving an out-of-band 
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -212,7 +217,8 @@ TEST_CASE("a non-lobby line returns false and sends nothing") {
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -235,7 +241,8 @@ TEST_CASE("watching a nonexistent room code gets watch_fail and leaves the conne
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -258,7 +265,8 @@ TEST_CASE("watching a pre-created room joins as a spectator and reports accurate
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -291,7 +299,8 @@ TEST_CASE("watch reconnects a disconnected seated account to their original seat
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -321,7 +330,8 @@ TEST_CASE("a solo waiter times out after exactly kMatchmakingTimeoutSeconds wort
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -341,7 +351,8 @@ TEST_CASE("one millisecond short of the timeout does not time out") {
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -360,7 +371,8 @@ TEST_CASE("a waiter who gets matched before timing out never receives a timeout 
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -385,7 +397,8 @@ TEST_CASE("two out-of-band waiters time out independently, the earlier deadline 
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 
@@ -417,7 +430,8 @@ TEST_CASE("a timed-out account is fully removed from tracking, a later fresh pla
     SessionStore sessions;
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
         sent.push_back(SentReply{ id, line });
     });
 

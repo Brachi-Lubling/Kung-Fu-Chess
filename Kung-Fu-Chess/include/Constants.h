@@ -26,4 +26,7 @@ namespace constants {
     inline constexpr int kShutdownPollMs = 100;
     inline constexpr int kCapacityPerInstance = 20;
     inline constexpr int kInstanceHeartbeatIntervalMs = 3000;
+    // A redirected client is expected to resume within one matchmaking timeout; past
+    // that the handoff is presumed abandoned so a real Redis backend can expire it.
+    inline constexpr int kMatchHandoffTtlSeconds = kMatchmakingTimeoutSeconds;
 }

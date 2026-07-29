@@ -19,6 +19,7 @@
 #include "Constants.h"
 #include "engine/GameEngine.h"
 #include "lobby/LobbyCoordinator.h"
+#include "lobby/MatchHandoffStore.h"
 #include "server/ConnectionRegistry.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
@@ -34,7 +35,7 @@ public:
     using SnapshotPublisher =
         std::function<void(const std::string& room_id, const GameRoom& room, const std::string& payload)>;
 
-    explicit GameServer(AccountStore& accounts, InstanceDirectory& instances,
+    explicit GameServer(AccountStore& accounts, InstanceDirectory& instances, MatchHandoffStore& handoffs,
                          BoardFactory board_factory = &Parser::standard_starting_board,
                          long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell,
                          RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {

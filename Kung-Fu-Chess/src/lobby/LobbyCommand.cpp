@@ -29,10 +29,16 @@ LobbyCommand LobbyCommand::watch(const std::string& room_code) {
     return LobbyCommand(Kind::watch, to_upper(room_code));
 }
 
+LobbyCommand LobbyCommand::resume(const std::string& room_code) {
+    return LobbyCommand(Kind::resume, to_upper(room_code));
+}
+
 std::string LobbyCommand::to_line() const {
     switch (kind_) {
         case Kind::watch:
             return protocol_tokens::kWatch + " " + *room_code_;
+        case Kind::resume:
+            return protocol_tokens::kResume + " " + *room_code_;
         case Kind::play:
             break;
     }
@@ -51,6 +57,10 @@ std::optional<LobbyCommand> LobbyCommand::from_line(const std::string& line) {
 
     if (tokens[0] == protocol_tokens::kWatch && tokens.size() == 2) {
         return LobbyCommand::watch(tokens[1]);
+    }
+
+    if (tokens[0] == protocol_tokens::kResume && tokens.size() == 2) {
+        return LobbyCommand::resume(tokens[1]);
     }
 
     return std::nullopt;

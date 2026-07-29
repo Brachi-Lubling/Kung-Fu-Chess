@@ -32,6 +32,11 @@ public:
 
     void send_lobby(const LobbyCommand& command);
 
+    // Drops the current connection (if any) and opens a fresh one to host:port,
+    // e.g. after a lobby_redirect to a different live instance. Cached replies
+    // and snapshots from the old connection are cleared.
+    void reconnect(const std::string& host, uint16_t port, const std::string& path = "");
+
     bool is_connected() const;
 
     std::optional<GameSnapshot> latest_snapshot() const;
@@ -43,13 +48,14 @@ public:
 private:
     using WsClient = websocketpp::client<websocketpp::config::asio_client>;
 
+    void connect_to(const std::string& host, uint16_t port, const std::string& path);
+    void disconnect();
     void on_payload(const std::string& payload);
 
-    WsClient client_;
+    std::optional<WsClient> client_;
     websocketpp::connection_hdl hdl_;
     std::thread io_thread_;
     std::atomic<bool> connected_{ false };
-    std::atomic<bool> closed_{ false };
 
     mutable std::mutex snapshot_mutex_;
     mutable std::string pending_snapshot_;

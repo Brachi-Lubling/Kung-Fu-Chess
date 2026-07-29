@@ -19,6 +19,7 @@
 #include "auth/AuthReply.h"
 #include "protocol/Command.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "protocol/GameSnapshotJson.h"
@@ -201,6 +202,47 @@ TEST_CASE("sending a deselect command delivers exactly one frame with the desele
     CHECK(frames[0] == "deselect");
 }
 
+TEST_CASE("reconnect drops the old connection and sends land on the new server instead") {
+    TestServer server_a;
+    TestServer server_b;
+    WebSocketGameGateway gateway("localhost", server_a.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+    gateway.send(Command::click(0, 0));
+    REQUIRE(wait_until([&] { return server_a.frame_count() >= 1; }));
+
+    gateway.reconnect("localhost", server_b.port());
+
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+    gateway.send(Command::click(1, 1));
+    REQUIRE(wait_until([&] { return server_b.frame_count() >= 1; }));
+    CHECK(server_b.frames()[0] == "click 1 1");
+    CHECK(server_a.frame_count() == 1);
+}
+
+TEST_CASE("reconnect clears a cached snapshot and lobby reply from the old connection") {
+    TestServer server_a;
+    TestServer server_b;
+    WebSocketGameGateway gateway("localhost", server_a.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+    server_a.send("auth_ok 1 1200");
+    REQUIRE(wait_until([&] { return gateway.latest_auth_reply().has_value(); }));
+
+    gateway.reconnect("localhost", server_b.port());
+
+    CHECK_FALSE(gateway.latest_auth_reply().has_value());
+    CHECK_FALSE(gateway.latest_snapshot().has_value());
+}
+
+TEST_CASE("reconnecting to a port with nothing listening leaves is_connected false") {
+    TestServer server_a;
+    WebSocketGameGateway gateway("localhost", server_a.port());
+    REQUIRE(wait_until([&] { return gateway.is_connected(); }));
+
+    gateway.reconnect("localhost", unused_port());
+
+    CHECK_FALSE(wait_until([&] { return gateway.is_connected(); }));
+}
+
 TEST_CASE("two sends are delivered as two separate frames in order") {
     TestServer server;
     WebSocketGameGateway gateway("localhost", server.port());
@@ -233,7 +275,8 @@ TEST_CASE("no snapshot has been received yet leaves latest_snapshot nullopt") {
 TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
-    GameServer server(accounts, instances, make_board);
+    InMemoryMatchHandoffStore handoffs;
+    GameServer server(accounts, instances, handoffs, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -255,7 +298,8 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
 TEST_CASE("a second, later broadcast overwrites the first rather than accumulating") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
-    GameServer server(accounts, instances, make_board);
+    InMemoryMatchHandoffStore handoffs;
+    GameServer server(accounts, instances, handoffs, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 

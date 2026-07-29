@@ -173,6 +173,7 @@
     <ClCompile Include="src\allocator\InMemoryInstanceDirectory.cpp" />
     <ClCompile Include="src\allocator\RedisInstanceDirectory.cpp" />
     <ClCompile Include="src\lobby\InMemoryMatchHandoffStore.cpp" />
+    <ClCompile Include="src\lobby\RedisMatchHandoffStore.cpp" />
     <ClCompile Include="src\lobby\LobbyCoordinator.cpp" />
     <ClCompile Include="src\protocol\Command.cpp" />
     <ClCompile Include="src\auth\AuthCommand.cpp" />
@@ -233,6 +234,7 @@
     <ClInclude Include="include\allocator\RedisInstanceDirectory.h" />
     <ClInclude Include="include\lobby\MatchHandoffStore.h" />
     <ClInclude Include="include\lobby\InMemoryMatchHandoffStore.h" />
+    <ClInclude Include="include\lobby\RedisMatchHandoffStore.h" />
     <ClInclude Include="include\lobby\LobbyCoordinator.h" />
     <ClInclude Include="include\protocol\Command.h" />
     <ClInclude Include="include\auth\AuthCommand.h" />

@@ -5,6 +5,7 @@
 
 #include "Constants.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
@@ -29,7 +30,8 @@ TEST_SUITE("GameServer account store injection") {
 TEST_CASE("a game runs against a store with no database behind it") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
-    GameServer server(accounts, instances, make_board);
+    InMemoryMatchHandoffStore handoffs;
+    GameServer server(accounts, instances, handoffs, make_board);
 
     server.apply_command(kTestRoomId, "click 0 2");
 
@@ -42,7 +44,8 @@ TEST_CASE("an account created before the server exists is visible to it") {
     REQUIRE(created_id.has_value());
 
     InMemoryInstanceDirectory instances;
-    GameServer server(accounts, instances, make_board);
+    InMemoryMatchHandoffStore handoffs;
+    GameServer server(accounts, instances, handoffs, make_board);
 
     CHECK(accounts.authenticate("brachi", "secret") == created_id);
     CHECK(accounts.rating(*created_id) == constants::kStartingRating);
@@ -55,7 +58,8 @@ TEST_CASE("the injected store outlives the server that borrowed it") {
 
     {
         InMemoryInstanceDirectory instances;
-        GameServer server(accounts, instances, make_board);
+        InMemoryMatchHandoffStore handoffs;
+        GameServer server(accounts, instances, handoffs, make_board);
         server.apply_command(kTestRoomId, "click 0 2");
     }
 

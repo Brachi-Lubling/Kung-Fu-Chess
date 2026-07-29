@@ -18,6 +18,7 @@ inline const std::string kRegister = "register";
 // Client -> server, lobby
 inline const std::string kPlay = "play";
 inline const std::string kWatch = "watch";
+inline const std::string kResume = "resume";
 
 // Server -> client, auth
 inline const std::string kAuthOk = "auth_ok";

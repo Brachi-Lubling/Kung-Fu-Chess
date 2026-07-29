@@ -7,6 +7,7 @@
 
 #include "Constants.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "protocol/Parser.h"
@@ -63,8 +64,9 @@ TEST_CASE("construction reports an immediate heartbeat, before any tick or play"
     rooms.get_or_create("PRE");
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
 
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {});
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {});
 
     std::vector<InstanceLoad> live = instances.live_instances();
     REQUIRE(live.size() == 1);
@@ -77,7 +79,8 @@ TEST_CASE("a match reads capacity through the injected directory, not a hardcode
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr, 1);
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, nullptr, 1);
 
     const int account_a = create_account(accounts, "alice");
     const int account_b = create_account(accounts, "bob");
@@ -97,7 +100,8 @@ TEST_CASE("below the throttle interval, tick() does not re-report a changed room
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr, 5);
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, nullptr, 5);
 
     const int account_a = create_account(accounts, "alice");
     const int account_b = create_account(accounts, "bob");
@@ -117,7 +121,8 @@ TEST_CASE("at the exact interval boundary, tick() re-reports the fresh room coun
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr, 5);
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, nullptr, 5);
 
     const int account_a = create_account(accounts, "alice");
     const int account_b = create_account(accounts, "bob");
@@ -139,7 +144,8 @@ TEST_CASE("the throttle accumulates across multiple sub-interval ticks") {
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr, 5);
+    InMemoryMatchHandoffStore handoffs;
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, nullptr, 5);
     REQUIRE(active_rooms_of(instances, "local") == 0);
 
     lobby.tick(constants::kInstanceHeartbeatIntervalMs / 2);
@@ -163,8 +169,9 @@ TEST_CASE("instance_id defaults to local when unspecified") {
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
 
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {});
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {});
 
     std::vector<InstanceLoad> live = instances.live_instances();
     REQUIRE(live.size() == 1);
@@ -176,8 +183,9 @@ TEST_CASE("instance_id is honored when supplied") {
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
 
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr,
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, nullptr,
                             constants::kCapacityPerInstance, "instance-b");
 
     std::vector<InstanceLoad> live = instances.live_instances();
@@ -190,8 +198,9 @@ TEST_CASE("host and port default to the standard server address when unspecified
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
 
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {});
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {});
 
     std::vector<InstanceLoad> live = instances.live_instances();
     REQUIRE(live.size() == 1);
@@ -204,8 +213,9 @@ TEST_CASE("host and port are honored when supplied") {
     RoomRegistry rooms(1, make_board);
     SessionStore sessions;
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
 
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr,
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, nullptr,
                             constants::kCapacityPerInstance, "instance-b", "shard2.internal", 9010);
 
     std::vector<InstanceLoad> live = instances.live_instances();

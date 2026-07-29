@@ -200,9 +200,11 @@
     <ClCompile Include="src\InstanceDirectory\InMemoryInstanceDirectoryTests.cpp" />
     <ClCompile Include="src\InstanceDirectory\RedisInstanceDirectoryTests.cpp" />
     <ClCompile Include="src\MatchHandoffStore\InMemoryMatchHandoffStoreTests.cpp" />
+    <ClCompile Include="src\MatchHandoffStore\RedisMatchHandoffStoreTests.cpp" />
     <ClCompile Include="src\GameRatingUpdater\GameRatingUpdaterTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorRoomAllocatorTests.cpp" />
+    <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorResumeTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorCapacityTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorInstanceDirectoryTests.cpp" />
     <ClCompile Include="src\ServerConfig\ServerConfigTests.cpp" />

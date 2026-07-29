@@ -18,40 +18,71 @@ bool is_snapshot(const std::string& payload) {
 }
 
 WebSocketGameGateway::WebSocketGameGateway(const std::string& host, uint16_t port, const std::string& path) {
-    client_.init_asio();
-    client_.set_access_channels(websocketpp::log::alevel::none);
-    client_.clear_access_channels(websocketpp::log::alevel::all);
-    client_.set_error_channels(websocketpp::log::elevel::none);
+    connect_to(host, port, path);
+}
 
-    client_.set_open_handler([this](websocketpp::connection_hdl) { connected_ = true; });
-    client_.set_close_handler([this](websocketpp::connection_hdl) { connected_ = false; });
-    client_.set_fail_handler([this](websocketpp::connection_hdl) { connected_ = false; });
-    client_.set_message_handler([this](websocketpp::connection_hdl, WsClient::message_ptr msg) {
+WebSocketGameGateway::~WebSocketGameGateway() {
+    disconnect();
+}
+
+void WebSocketGameGateway::connect_to(const std::string& host, uint16_t port, const std::string& path) {
+    client_.emplace();
+    client_->init_asio();
+    client_->set_access_channels(websocketpp::log::alevel::none);
+    client_->clear_access_channels(websocketpp::log::alevel::all);
+    client_->set_error_channels(websocketpp::log::elevel::none);
+
+    client_->set_open_handler([this](websocketpp::connection_hdl) { connected_ = true; });
+    client_->set_close_handler([this](websocketpp::connection_hdl) { connected_ = false; });
+    client_->set_fail_handler([this](websocketpp::connection_hdl) { connected_ = false; });
+    client_->set_message_handler([this](websocketpp::connection_hdl, WsClient::message_ptr msg) {
         on_payload(msg->get_payload());
     });
 
     websocketpp::lib::error_code ec;
-    WsClient::connection_ptr connection = client_.get_connection("ws://" + host + ":" + std::to_string(port) + path, ec);
+    WsClient::connection_ptr connection =
+        client_->get_connection("ws://" + host + ":" + std::to_string(port) + path, ec);
     if (ec) {
         return;
     }
 
     hdl_ = connection->get_handle();
-    client_.connect(connection);
-    io_thread_ = std::thread([this] { client_.run(); });
+    client_->connect(connection);
+    io_thread_ = std::thread([this] { client_->run(); });
 }
 
-WebSocketGameGateway::~WebSocketGameGateway() {
-    if (closed_.exchange(true) || !io_thread_.joinable()) {
+void WebSocketGameGateway::disconnect() {
+    if (!client_ || !io_thread_.joinable()) {
         return;
     }
 
-    client_.get_io_service().post([this]() {
+    client_->get_io_service().post([this]() {
         websocketpp::lib::error_code ec;
-        client_.close(hdl_, websocketpp::close::status::normal, "", ec);
-        client_.stop();
+        client_->close(hdl_, websocketpp::close::status::normal, "", ec);
+        client_->stop();
     });
     io_thread_.join();
+    connected_ = false;
+}
+
+void WebSocketGameGateway::reconnect(const std::string& host, uint16_t port, const std::string& path) {
+    disconnect();
+
+    {
+        std::lock_guard<std::mutex> lock(snapshot_mutex_);
+        pending_snapshot_.clear();
+        latest_snapshot_.reset();
+    }
+    {
+        std::lock_guard<std::mutex> lock(auth_mutex_);
+        latest_auth_reply_.reset();
+    }
+    {
+        std::lock_guard<std::mutex> lock(lobby_mutex_);
+        latest_lobby_reply_.reset();
+    }
+
+    connect_to(host, port, path);
 }
 
 void WebSocketGameGateway::on_payload(const std::string& payload) {
@@ -78,9 +109,9 @@ void WebSocketGameGateway::send(const Command& command) {
         return;
     }
 
-    client_.get_io_service().post([this, line = command.to_line()]() {
+    client_->get_io_service().post([this, line = command.to_line()]() {
         websocketpp::lib::error_code ec;
-        client_.send(hdl_, line, websocketpp::frame::opcode::text, ec);
+        client_->send(hdl_, line, websocketpp::frame::opcode::text, ec);
     });
 }
 
@@ -89,9 +120,9 @@ void WebSocketGameGateway::send_auth(const AuthCommand& command) {
         return;
     }
 
-    client_.get_io_service().post([this, line = command.to_line()]() {
+    client_->get_io_service().post([this, line = command.to_line()]() {
         websocketpp::lib::error_code ec;
-        client_.send(hdl_, line, websocketpp::frame::opcode::text, ec);
+        client_->send(hdl_, line, websocketpp::frame::opcode::text, ec);
     });
 }
 
@@ -100,9 +131,9 @@ void WebSocketGameGateway::send_lobby(const LobbyCommand& command) {
         return;
     }
 
-    client_.get_io_service().post([this, line = command.to_line()]() {
+    client_->get_io_service().post([this, line = command.to_line()]() {
         websocketpp::lib::error_code ec;
-        client_.send(hdl_, line, websocketpp::frame::opcode::text, ec);
+        client_->send(hdl_, line, websocketpp::frame::opcode::text, ec);
     });
 }
 

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "protocol/Parser.h"
@@ -56,8 +57,9 @@ TEST_CASE("a fresh match invokes the allocator exactly once with the matched roo
     SessionStore sessions;
     RecordingAllocator allocator(rooms);
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
+        rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
 
     const int account_a = create_account(accounts, "alice");
     const int account_b = create_account(accounts, "bob");
@@ -79,8 +81,9 @@ TEST_CASE("a lone waiter with no match yet never invokes the allocator") {
     SessionStore sessions;
     RecordingAllocator allocator(rooms);
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
+        rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
 
     const int account_id = create_account(accounts, "alice");
     sessions.open(1);
@@ -98,8 +101,9 @@ TEST_CASE("watching an existing room never invokes the allocator") {
     SessionStore sessions;
     RecordingAllocator allocator(rooms);
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
+        rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
 
     sessions.open(1);
 
@@ -114,8 +118,9 @@ TEST_CASE("watching a nonexistent room code never invokes the allocator") {
     SessionStore sessions;
     RecordingAllocator allocator(rooms);
     InMemoryInstanceDirectory instances;
+    InMemoryMatchHandoffStore handoffs;
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
+        rooms, sessions, accounts, instances, handoffs, [](ConnectionId, const std::string&) {}, allocator.as_allocator());
 
     sessions.open(1);
 

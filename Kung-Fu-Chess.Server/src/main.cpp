@@ -3,6 +3,8 @@
 #include "allocator/RedisInstanceDirectory.h"
 #include "auth/PostgresAccountStore.h"
 #include "auth/SqliteAccountStore.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
+#include "lobby/RedisMatchHandoffStore.h"
 #include "server/GameServer.h"
 #include "server/ServerConfig.h"
 
@@ -65,14 +67,32 @@ std::unique_ptr<InstanceDirectory> make_instance_directory() {
     return std::make_unique<InMemoryInstanceDirectory>();
 }
 
+// Same REDIS_URL as the instance directory -- one Redis serves both, per the
+// project's "one technology instead of two" preference. Without it, handoffs stay
+// in-process, correct as long as only one instance is actually running.
+std::unique_ptr<MatchHandoffStore> make_match_handoff_store() {
+    const std::optional<std::string> redis_url = read_env("REDIS_URL");
+    if (redis_url) {
+        const size_t colon = redis_url->find(':');
+        if (colon != std::string::npos) {
+            const std::string host = redis_url->substr(0, colon);
+            const int port = std::stoi(redis_url->substr(colon + 1));
+            return std::make_unique<RedisMatchHandoffStore>(host, port);
+        }
+    }
+    return std::make_unique<InMemoryMatchHandoffStore>();
+}
+
 int run() {
     auto accounts = make_account_store();
     auto instances = make_instance_directory();
+    auto handoffs = make_match_handoff_store();
     const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
     const std::string instance_id = ServerConfig::resolve_instance_id(read_env("KFC_INSTANCE_ID"), "local");
     const std::string host = ServerConfig::resolve_host(read_env("KFC_HOST"), constants::kServerHost);
 
-    GameServer server(*accounts, *instances, &Parser::standard_starting_board, GameEngine::kDefaultMoveMsPerCell,
+    GameServer server(*accounts, *instances, *handoffs, &Parser::standard_starting_board,
+                       GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
                        nullptr, instance_id, host, port);
     server.start(port);

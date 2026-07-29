@@ -20,6 +20,7 @@
 #include "Constants.h"
 #include "rating/EloRating.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/GameServer.h"
 #include "lobby/LobbyCommand.h"
@@ -191,7 +192,8 @@ TEST_SUITE("GameServer rating updates") {
 TEST_CASE("a king-capture win between two equally-rated accounts updates both ratings by the Elo deltas") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
-    GameServer server(accounts, instances, make_board, kMoveMsPerCell);
+    InMemoryMatchHandoffStore handoffs;
+    GameServer server(accounts, instances, handoffs, make_board, kMoveMsPerCell);
     server.start(0);
 
     TestClient white(server.port());
@@ -219,7 +221,8 @@ TEST_CASE("a king-capture win between two equally-rated accounts updates both ra
 TEST_CASE("a room that never finishes leaves both ratings unchanged after many ticks") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
-    GameServer server(accounts, instances, make_board, kMoveMsPerCell);
+    InMemoryMatchHandoffStore handoffs;
+    GameServer server(accounts, instances, handoffs, make_board, kMoveMsPerCell);
     server.start(0);
 
     TestClient white(server.port());
