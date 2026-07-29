@@ -4,12 +4,14 @@
 #include "auth/PostgresAccountStore.h"
 #include "auth/SqliteAccountStore.h"
 #include "server/GameServer.h"
+#include "server/ServerConfig.h"
 
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -24,18 +26,24 @@ BOOL WINAPI console_ctrl_handler(DWORD) {
     return TRUE;
 }
 
+std::optional<std::string> read_env(const char* name) {
+    char* value = nullptr;
+    size_t value_len = 0;
+    _dupenv_s(&value, &value_len, name);
+    const std::unique_ptr<char, decltype(&free)> owned(value, &free);
+    if (owned == nullptr) {
+        return std::nullopt;
+    }
+    return std::string(owned.get());
+}
+
 // DATABASE_URL selects the backend so ops can point at Postgres without a
 // rebuild; any other value (or unset) keeps the local SQLite file default.
 std::unique_ptr<AccountStore> make_account_store() {
-    char* database_url = nullptr;
-    size_t database_url_len = 0;
-    _dupenv_s(&database_url, &database_url_len, "DATABASE_URL");
-    const std::unique_ptr<char, decltype(&free)> owned_url(database_url, &free);
-
-    if (owned_url != nullptr) {
-        const std::string url = owned_url.get();
-        if (url.rfind("postgresql://", 0) == 0 || url.rfind("postgres://", 0) == 0) {
-            return std::make_unique<PostgresAccountStore>(url);
+    const std::optional<std::string> database_url = read_env("DATABASE_URL");
+    if (database_url) {
+        if (database_url->rfind("postgresql://", 0) == 0 || database_url->rfind("postgres://", 0) == 0) {
+            return std::make_unique<PostgresAccountStore>(*database_url);
         }
     }
     return std::make_unique<SqliteAccountStore>(constants::kAccountsDbPath);
@@ -45,17 +53,12 @@ std::unique_ptr<AccountStore> make_account_store() {
 // any other value (or unset) keeps a single in-process directory, correct
 // for today's one running instance.
 std::unique_ptr<InstanceDirectory> make_instance_directory() {
-    char* redis_url = nullptr;
-    size_t redis_url_len = 0;
-    _dupenv_s(&redis_url, &redis_url_len, "REDIS_URL");
-    const std::unique_ptr<char, decltype(&free)> owned_url(redis_url, &free);
-
-    if (owned_url != nullptr) {
-        const std::string url = owned_url.get();
-        const size_t colon = url.find(':');
+    const std::optional<std::string> redis_url = read_env("REDIS_URL");
+    if (redis_url) {
+        const size_t colon = redis_url->find(':');
         if (colon != std::string::npos) {
-            const std::string host = url.substr(0, colon);
-            const int port = std::stoi(url.substr(colon + 1));
+            const std::string host = redis_url->substr(0, colon);
+            const int port = std::stoi(redis_url->substr(colon + 1));
             return std::make_unique<RedisInstanceDirectory>(host, port);
         }
     }
@@ -65,9 +68,14 @@ std::unique_ptr<InstanceDirectory> make_instance_directory() {
 int run() {
     auto accounts = make_account_store();
     auto instances = make_instance_directory();
-    GameServer server(*accounts, *instances);
-    server.start(constants::kServerPort);
-    std::cout << "Listening on port " << server.port() << "...\n";
+    const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
+    const std::string instance_id = ServerConfig::resolve_instance_id(read_env("KFC_INSTANCE_ID"), "local");
+
+    GameServer server(*accounts, *instances, &Parser::standard_starting_board, GameEngine::kDefaultMoveMsPerCell,
+                       [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
+                       nullptr, instance_id);
+    server.start(port);
+    std::cout << "Listening on port " << server.port() << " as instance '" << instance_id << "'...\n";
 
     while (!shutdown_requested) {
         std::this_thread::sleep_for(std::chrono::milliseconds(constants::kShutdownPollMs));

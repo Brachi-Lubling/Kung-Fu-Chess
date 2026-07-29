@@ -204,6 +204,7 @@
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorRoomAllocatorTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorCapacityTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorInstanceDirectoryTests.cpp" />
+    <ClCompile Include="src\ServerConfig\ServerConfigTests.cpp" />
     <ClCompile Include="src\WebSocketGameGateway\WebSocketGameGatewayTests.cpp" />
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp" />
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp" />
