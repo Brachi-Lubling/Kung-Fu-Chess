@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "Constants.h"
 #include "auth/AccountStore.h"
 #include "lobby/MatchmakingQueue.h"
 #include "server/RoomRegistry.h"
@@ -17,7 +18,8 @@ public:
     using RoomAllocator = std::function<GameRoom&(const std::string& room_code)>;
 
     LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts, SendFn send,
-                      RoomAllocator allocator = nullptr);
+                      RoomAllocator allocator = nullptr,
+                      int capacity_per_instance = constants::kCapacityPerInstance);
 
     bool try_handle(ConnectionId id, int account_id, const std::string& line);
 
@@ -32,6 +34,7 @@ private:
     AccountStore& accounts_;
     SendFn send_;
     RoomAllocator allocator_;
+    int capacity_per_instance_;
 
     mutable std::mutex mutex_;
     MatchmakingQueue matchmaking_;

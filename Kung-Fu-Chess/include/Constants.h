@@ -24,4 +24,5 @@ namespace constants {
     inline constexpr int kPasswordSaltBytes = 16;
     inline constexpr int kRoomCodeLength = 6;
     inline constexpr int kShutdownPollMs = 100;
+    inline constexpr int kCapacityPerInstance = 20;
 }
