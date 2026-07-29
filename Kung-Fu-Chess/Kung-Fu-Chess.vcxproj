@@ -180,6 +180,7 @@
     <ClCompile Include="src\auth\PasswordHasher.cpp" />
     <ClCompile Include="src\auth\InMemoryAccountStore.cpp" />
     <ClCompile Include="src\auth\SqliteAccountStore.cpp" />
+    <ClCompile Include="src\auth\PostgresAccountStore.cpp" />
     <ClCompile Include="$(ThirdPartyDir)\sqlite\sqlite3.c">
       <!-- Skip sqlite3's optional use of the deprecated GetVersionEx Win32 API
            (guarded by this exact macro upstream); avoids MSVC's /sdl-promoted
@@ -233,6 +234,7 @@
     <ClInclude Include="include\auth\AccountStore.h" />
     <ClInclude Include="include\auth\InMemoryAccountStore.h" />
     <ClInclude Include="include\auth\SqliteAccountStore.h" />
+    <ClInclude Include="include\auth\PostgresAccountStore.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
