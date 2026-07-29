@@ -74,8 +74,13 @@ void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
         return;
     }
 
-    // nullopt here means this GameServer instance is full; growth spins up another instance, it does not shard a shared world.
-    if (!GameAllocator::choose_instance(instances_.live_instances(), capacity_per_instance_)) {
+    // The chosen instance must be this one: choose_instance may pick a different live
+    // instance that has room while this one is full, but a room can only be created
+    // in this process's own RoomRegistry -- treating any non-null pick as "proceed"
+    // would silently overshoot this instance's own capacity_per_instance.
+    std::optional<std::string> chosen_instance =
+        GameAllocator::choose_instance(instances_.live_instances(), capacity_per_instance_);
+    if (!chosen_instance || *chosen_instance != instance_id_) {
         send_(id, LobbyReply::play_fail(LobbyReply::PlayFailure::server_busy).to_line());
         if (matched_account_id) {
             std::optional<ConnectionId> other_id = sessions_.id_for_account(*matched_account_id);

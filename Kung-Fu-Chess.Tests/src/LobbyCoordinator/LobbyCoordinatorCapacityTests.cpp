@@ -165,6 +165,63 @@ TEST_CASE("the capacity gate never fires before a match actually exists") {
     CHECK(rooms.size() == 0);
 }
 
+TEST_CASE("a foreign instance having room does not let this full instance overshoot its own capacity") {
+    InMemoryAccountStore accounts;
+    RoomRegistry rooms(1, make_board);
+    rooms.get_or_create("PRE");
+    SessionStore sessions;
+    std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
+    LobbyCoordinator lobby(
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+            sent.push_back(SentReply{ id, line });
+        },
+        nullptr, 1);
+    instances.report_heartbeat("shard-2", 0);
+
+    const int account_c = create_account(accounts, "carl");
+    const int account_d = create_account(accounts, "dana");
+    TestClient client_c = log_in_client(sessions, account_c);
+    TestClient client_d = log_in_client(sessions, account_d);
+
+    lobby.try_handle(client_c.id, account_c, "play");
+    lobby.try_handle(client_d.id, account_d, "play");
+
+    const std::string busy = LobbyReply::play_fail(LobbyReply::PlayFailure::server_busy).to_line();
+    REQUIRE(sent.size() == 3);
+    CHECK(sent[1].line == busy);
+    CHECK(sent[2].line == busy);
+    CHECK(rooms.size() == 1);
+    CHECK(sessions.find(client_c.id)->room_id == std::nullopt);
+    CHECK(sessions.find(client_d.id)->room_id == std::nullopt);
+}
+
+TEST_CASE("this instance having room still matches locally even when a foreign instance is full") {
+    InMemoryAccountStore accounts;
+    RoomRegistry rooms(1, make_board);
+    SessionStore sessions;
+    std::vector<SentReply> sent;
+    InMemoryInstanceDirectory instances;
+    LobbyCoordinator lobby(
+        rooms, sessions, accounts, instances, [&sent](ConnectionId id, const std::string& line) {
+            sent.push_back(SentReply{ id, line });
+        },
+        nullptr, 1);
+    instances.report_heartbeat("shard-2", 1);
+
+    const int account_e = create_account(accounts, "erin");
+    const int account_f = create_account(accounts, "frank");
+    TestClient client_e = log_in_client(sessions, account_e);
+    TestClient client_f = log_in_client(sessions, account_f);
+
+    lobby.try_handle(client_e.id, account_e, "play");
+    lobby.try_handle(client_f.id, account_f, "play");
+
+    CHECK(rooms.size() == 1);
+    REQUIRE(sessions.find(client_e.id)->room_id.has_value());
+    CHECK(sessions.find(client_e.id)->room_id == sessions.find(client_f.id)->room_id);
+}
+
 TEST_CASE("watching an existing room is unaffected by a full instance") {
     InMemoryAccountStore accounts;
     RoomRegistry rooms(1, make_board);
