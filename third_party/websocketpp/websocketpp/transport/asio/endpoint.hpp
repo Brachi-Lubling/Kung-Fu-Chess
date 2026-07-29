@@ -665,7 +665,12 @@ public:
 
     /// wraps the reset method of the internal io_service object
     void reset() {
-        m_io_service->reset();
+        // io_service::reset() was renamed io_context::restart() in newer standalone
+        // Asio; the deprecated io_service alias doesn't restore the old method name.
+        // restart() is the exact modern equivalent. Never actually called by this
+        // project, but GCC (unlike MSVC) instantiates and checks this template member
+        // regardless, so it must still compile.
+        m_io_service->restart();
     }
 
     /// wraps the stopped method of the internal io_service object

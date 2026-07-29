@@ -10,6 +10,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <csignal>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -17,15 +18,23 @@
 #include <string>
 #include <thread>
 
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 namespace {
 
 std::atomic<bool> shutdown_requested{ false };
 
+#ifdef _WIN32
+
 BOOL WINAPI console_ctrl_handler(DWORD) {
     shutdown_requested = true;
     return TRUE;
+}
+
+void install_shutdown_handler() {
+    SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
 }
 
 std::optional<std::string> read_env(const char* name) {
@@ -38,6 +47,27 @@ std::optional<std::string> read_env(const char* name) {
     }
     return std::string(owned.get());
 }
+
+#else
+
+void signal_handler(int) {
+    shutdown_requested = true;
+}
+
+void install_shutdown_handler() {
+    std::signal(SIGINT, signal_handler);
+    std::signal(SIGTERM, signal_handler);
+}
+
+std::optional<std::string> read_env(const char* name) {
+    const char* value = std::getenv(name);
+    if (value == nullptr) {
+        return std::nullopt;
+    }
+    return std::string(value);
+}
+
+#endif
 
 // DATABASE_URL selects the backend so ops can point at Postgres without a
 // rebuild; any other value (or unset) keeps the local SQLite file default.
@@ -110,7 +140,7 @@ int run() {
 }
 
 int main() {
-    SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
+    install_shutdown_handler();
 
     try {
         return run();

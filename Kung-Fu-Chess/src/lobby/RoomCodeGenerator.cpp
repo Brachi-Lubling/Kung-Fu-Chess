@@ -3,11 +3,13 @@
 #include <array>
 #include <stdexcept>
 
+#include "Constants.h"
+
+#ifdef _WIN32
+
 #include <windows.h>
 
 #include <bcrypt.h>
-
-#include "Constants.h"
 
 namespace {
 
@@ -33,3 +35,32 @@ std::string RoomCodeGenerator::generate() {
 
     return code;
 }
+
+#else
+
+#include <openssl/rand.h>
+
+namespace {
+
+constexpr char kAlphabet[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+constexpr std::size_t kAlphabetSize = sizeof(kAlphabet) - 1;
+
+}
+
+std::string RoomCodeGenerator::generate() {
+    std::array<unsigned char, constants::kRoomCodeLength> random_bytes{};
+
+    if (RAND_bytes(random_bytes.data(), static_cast<int>(random_bytes.size())) != 1) {
+        throw std::runtime_error("RAND_bytes failed");
+    }
+
+    std::string code;
+    code.reserve(constants::kRoomCodeLength);
+    for (const unsigned char byte : random_bytes) {
+        code += kAlphabet[byte % kAlphabetSize];
+    }
+
+    return code;
+}
+
+#endif

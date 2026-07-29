@@ -1,0 +1,8 @@
+**/x64/
+**/.vs/
+**/*.vcxproj.user
+**/build/
+Kung-Fu-Chess.UI/
+Kung-Fu-Chess.Tests/
+scratchpad/
+.git/
