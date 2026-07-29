@@ -28,6 +28,8 @@ private:
 
     void consume_auth_reply();
     void consume_lobby_reply();
+    void pump_reconnect();
+    void handle_redirect(const LobbyReply& reply);
     void enter_lobby(int rating);
     void enter_game(const LobbyReply& reply);
 
@@ -47,4 +49,11 @@ private:
     int rating_ = 0;
     std::string room_code_;
     std::optional<Color> my_color_;
+
+    // Set while a lobby_redirect is being followed: the gateway has been pointed at
+    // the target instance and we're waiting for it to connect, re-authenticate, and
+    // resume the match already reserved there -- all before the player sees anything.
+    bool reconnecting_ = false;
+    bool auth_resent_ = false;
+    std::optional<std::string> pending_resume_room_code_;
 };

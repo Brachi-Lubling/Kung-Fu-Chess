@@ -1,7 +1,9 @@
 #include "ScreenFlow.h"
 
+#include "auth/AuthCommand.h"
 #include "auth/AuthReply.h"
 #include "Constants.h"
+#include "lobby/LobbyCommand.h"
 #include "UIManager.h"
 #include "UIText.h"
 #include "WebSocketGameGateway.h"
@@ -56,7 +58,11 @@ Img ScreenFlow::next_frame(int dt_ms) {
             consume_auth_reply();
             break;
         case Screen::lobby:
-            consume_lobby_reply();
+            if (reconnecting_) {
+                pump_reconnect();
+            } else {
+                consume_lobby_reply();
+            }
             break;
         case Screen::in_game:
             break;
@@ -113,12 +119,56 @@ void ScreenFlow::consume_lobby_reply() {
         case LobbyReply::Kind::watch_fail:
             lobby_screen_->show_error(watch_error_text(reply->reason()));
             break;
+        case LobbyReply::Kind::play_fail:
+            // The choice screen has no error-message surface (only watch_entry does);
+            // mirror timeout's existing handling and let the player just try again.
+            lobby_screen_->back_to_choice();
+            break;
+        case LobbyReply::Kind::redirect:
+            handle_redirect(*reply);
+            break;
         case LobbyReply::Kind::timeout:
             lobby_screen_->back_to_choice();
             break;
         case LobbyReply::Kind::searching:
             break;
     }
+}
+
+void ScreenFlow::handle_redirect(const LobbyReply& reply) {
+    pending_resume_room_code_ = *reply.room_code();
+    reconnecting_ = true;
+    auth_resent_ = false;
+    gateway_.reconnect(*reply.host(), *reply.port());
+}
+
+void ScreenFlow::pump_reconnect() {
+    if (!gateway_.is_connected()) {
+        return;
+    }
+
+    if (!auth_resent_) {
+        gateway_.send_auth(AuthCommand::login(login_screen_.username(), login_screen_.password()));
+        auth_resent_ = true;
+        return;
+    }
+
+    std::optional<AuthReply> auth_reply = gateway_.latest_auth_reply();
+    if (!auth_reply) {
+        return;
+    }
+
+    reconnecting_ = false;
+    if (auth_reply->kind() != AuthReply::Kind::ok) {
+        // Same "no error surface on this screen" limitation as play_fail above --
+        // just let the player try again from the choice screen.
+        lobby_screen_->back_to_choice();
+        pending_resume_room_code_.reset();
+        return;
+    }
+
+    gateway_.send_lobby(LobbyCommand::resume(*pending_resume_room_code_));
+    pending_resume_room_code_.reset();
 }
 
 void ScreenFlow::enter_lobby(int rating) {
