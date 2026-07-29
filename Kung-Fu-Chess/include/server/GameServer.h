@@ -40,7 +40,8 @@ public:
                          RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {
                              room.tick(milliseconds);
                          },
-                         SnapshotPublisher publisher = nullptr, std::string instance_id = "local");
+                         SnapshotPublisher publisher = nullptr, std::string instance_id = "local",
+                         std::string host = constants::kServerHost, uint16_t port = constants::kServerPort);
     ~GameServer();
 
     void tick(int milliseconds);

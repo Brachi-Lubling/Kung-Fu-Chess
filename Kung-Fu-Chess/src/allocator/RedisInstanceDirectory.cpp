@@ -9,6 +9,7 @@ namespace {
 
 constexpr int kHeartbeatTtlSeconds = 10;
 const char* kLoadKey = "kfc:instance:load";
+const char* kAddressKey = "kfc:instance:address";
 
 std::string heartbeat_key(const std::string& instance_id) {
     return "kfc:instance:heartbeat:" + instance_id;
@@ -48,12 +49,15 @@ RedisInstanceDirectory::~RedisInstanceDirectory() {
     redisFree(ctx_);
 }
 
-void RedisInstanceDirectory::report_heartbeat(const std::string& instance_id, int active_rooms) {
+void RedisInstanceDirectory::report_heartbeat(const std::string& instance_id, const std::string& host,
+                                               uint16_t port, int active_rooms) {
     std::lock_guard<std::mutex> lock(mutex_);
 
     const std::string key = heartbeat_key(instance_id);
+    const std::string address = host + ":" + std::to_string(port);
     freeReplyObject(exec(ctx_, "SETEX %s %d 1", key.c_str(), kHeartbeatTtlSeconds));
     freeReplyObject(exec(ctx_, "HSET %s %s %d", kLoadKey, instance_id.c_str(), active_rooms));
+    freeReplyObject(exec(ctx_, "HSET %s %s %s", kAddressKey, instance_id.c_str(), address.c_str()));
 }
 
 std::vector<InstanceLoad> RedisInstanceDirectory::live_instances() const {
@@ -70,10 +74,24 @@ std::vector<InstanceLoad> RedisInstanceDirectory::live_instances() const {
         redisReply* exists = exec(ctx_, "EXISTS %s", key.c_str());
         const bool alive = exists->integer == 1;
         freeReplyObject(exists);
-
-        if (alive) {
-            instances.push_back(InstanceLoad{ instance_id, active_rooms });
+        if (!alive) {
+            continue;
         }
+
+        redisReply* address_reply = exec(ctx_, "HGET %s %s", kAddressKey, instance_id.c_str());
+        std::string host;
+        uint16_t port = 0;
+        if (address_reply->type == REDIS_REPLY_STRING) {
+            const std::string address = address_reply->str;
+            const size_t colon = address.rfind(':');
+            if (colon != std::string::npos) {
+                host = address.substr(0, colon);
+                port = static_cast<uint16_t>(std::stoi(address.substr(colon + 1)));
+            }
+        }
+        freeReplyObject(address_reply);
+
+        instances.push_back(InstanceLoad{ instance_id, active_rooms, host, port });
     }
 
     freeReplyObject(loads);

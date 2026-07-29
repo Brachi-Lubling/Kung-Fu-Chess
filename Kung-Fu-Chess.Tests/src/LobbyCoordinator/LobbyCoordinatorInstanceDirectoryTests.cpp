@@ -185,4 +185,33 @@ TEST_CASE("instance_id is honored when supplied") {
     CHECK(live[0].instance_id == "instance-b");
 }
 
+TEST_CASE("host and port default to the standard server address when unspecified") {
+    InMemoryAccountStore accounts;
+    RoomRegistry rooms(1, make_board);
+    SessionStore sessions;
+    InMemoryInstanceDirectory instances;
+
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {});
+
+    std::vector<InstanceLoad> live = instances.live_instances();
+    REQUIRE(live.size() == 1);
+    CHECK(live[0].host == constants::kServerHost);
+    CHECK(live[0].port == constants::kServerPort);
+}
+
+TEST_CASE("host and port are honored when supplied") {
+    InMemoryAccountStore accounts;
+    RoomRegistry rooms(1, make_board);
+    SessionStore sessions;
+    InMemoryInstanceDirectory instances;
+
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, [](ConnectionId, const std::string&) {}, nullptr,
+                            constants::kCapacityPerInstance, "instance-b", "shard2.internal", 9010);
+
+    std::vector<InstanceLoad> live = instances.live_instances();
+    REQUIRE(live.size() == 1);
+    CHECK(live[0].host == "shard2.internal");
+    CHECK(live[0].port == 9010);
+}
+
 }

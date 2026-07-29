@@ -49,3 +49,19 @@ TEST_CASE("an explicit value is passed through verbatim") {
 }
 
 }
+
+TEST_SUITE("ServerConfig::resolve_host") {
+
+TEST_CASE("an unset value falls back to the default") {
+    CHECK(ServerConfig::resolve_host(std::nullopt, "localhost") == "localhost");
+}
+
+TEST_CASE("an empty string falls back to the default") {
+    CHECK(ServerConfig::resolve_host(std::string(""), "localhost") == "localhost");
+}
+
+TEST_CASE("an explicit value is passed through verbatim") {
+    CHECK(ServerConfig::resolve_host(std::string("shard2.internal"), "localhost") == "shard2.internal");
+}
+
+}

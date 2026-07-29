@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -13,7 +14,8 @@ public:
     RedisInstanceDirectory(const std::string& host, int port);
     ~RedisInstanceDirectory() override;
 
-    void report_heartbeat(const std::string& instance_id, int active_rooms) override;
+    void report_heartbeat(const std::string& instance_id, const std::string& host, uint16_t port,
+                           int active_rooms) override;
 
     std::vector<InstanceLoad> live_instances() const override;
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <mutex>
 #include <optional>
@@ -21,7 +22,8 @@ public:
     LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts,
                       InstanceDirectory& instances, SendFn send, RoomAllocator allocator = nullptr,
                       int capacity_per_instance = constants::kCapacityPerInstance,
-                      std::string instance_id = "local");
+                      std::string instance_id = "local", std::string host = constants::kServerHost,
+                      uint16_t port = constants::kServerPort);
 
     bool try_handle(ConnectionId id, int account_id, const std::string& line);
 
@@ -41,6 +43,8 @@ private:
     RoomAllocator allocator_;
     int capacity_per_instance_;
     std::string instance_id_;
+    std::string host_;
+    uint16_t port_;
 
     mutable std::mutex mutex_;
     MatchmakingQueue matchmaking_;

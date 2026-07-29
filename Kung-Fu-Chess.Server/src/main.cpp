@@ -70,10 +70,11 @@ int run() {
     auto instances = make_instance_directory();
     const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
     const std::string instance_id = ServerConfig::resolve_instance_id(read_env("KFC_INSTANCE_ID"), "local");
+    const std::string host = ServerConfig::resolve_host(read_env("KFC_HOST"), constants::kServerHost);
 
     GameServer server(*accounts, *instances, &Parser::standard_starting_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
-                       nullptr, instance_id);
+                       nullptr, instance_id, host, port);
     server.start(port);
     std::cout << "Listening on port " << server.port() << " as instance '" << instance_id << "'...\n";
 

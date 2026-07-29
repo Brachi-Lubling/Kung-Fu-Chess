@@ -19,3 +19,10 @@ std::string ServerConfig::resolve_instance_id(const std::optional<std::string>& 
     }
     return *raw;
 }
+
+std::string ServerConfig::resolve_host(const std::optional<std::string>& raw, const std::string& default_host) {
+    if (!raw || raw->empty()) {
+        return default_host;
+    }
+    return *raw;
+}

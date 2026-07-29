@@ -9,10 +9,11 @@
 
 LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts,
                                     InstanceDirectory& instances, SendFn send, RoomAllocator allocator,
-                                    int capacity_per_instance, std::string instance_id)
+                                    int capacity_per_instance, std::string instance_id, std::string host,
+                                    uint16_t port)
     : rooms_(rooms), sessions_(sessions), accounts_(accounts), instances_(instances), send_(std::move(send)),
       allocator_(std::move(allocator)), capacity_per_instance_(capacity_per_instance),
-      instance_id_(std::move(instance_id)) {
+      instance_id_(std::move(instance_id)), host_(std::move(host)), port_(port) {
     if (!allocator_) {
         allocator_ = [this](const std::string& room_code) -> GameRoom& { return rooms_.get_or_create(room_code); };
     }
@@ -136,5 +137,5 @@ void LobbyCoordinator::handle_watch(ConnectionId id, int account_id, const std::
 }
 
 void LobbyCoordinator::report_heartbeat() {
-    instances_.report_heartbeat(instance_id_, static_cast<int>(rooms_.size()));
+    instances_.report_heartbeat(instance_id_, host_, port_, static_cast<int>(rooms_.size()));
 }

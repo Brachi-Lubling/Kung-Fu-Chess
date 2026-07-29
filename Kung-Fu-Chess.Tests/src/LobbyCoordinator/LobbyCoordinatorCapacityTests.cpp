@@ -177,7 +177,7 @@ TEST_CASE("a foreign instance having room does not let this full instance oversh
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 1);
-    instances.report_heartbeat("shard-2", 0);
+    instances.report_heartbeat("shard-2", "localhost", 9003, 0);
 
     const int account_c = create_account(accounts, "carl");
     const int account_d = create_account(accounts, "dana");
@@ -207,7 +207,7 @@ TEST_CASE("this instance having room still matches locally even when a foreign i
             sent.push_back(SentReply{ id, line });
         },
         nullptr, 1);
-    instances.report_heartbeat("shard-2", 1);
+    instances.report_heartbeat("shard-2", "localhost", 9003, 1);
 
     const int account_e = create_account(accounts, "erin");
     const int account_f = create_account(accounts, "frank");

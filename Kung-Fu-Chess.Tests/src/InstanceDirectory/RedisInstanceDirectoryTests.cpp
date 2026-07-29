@@ -49,13 +49,13 @@ void expire_heartbeat(const std::string& host, int port, const std::string& inst
     redisFree(ctx);
 }
 
-std::optional<int> load_of(const std::vector<InstanceLoad>& instances, const std::string& instance_id) {
+std::optional<InstanceLoad> load_of(const std::vector<InstanceLoad>& instances, const std::string& instance_id) {
     auto it = std::find_if(instances.begin(), instances.end(),
                             [&](const InstanceLoad& load) { return load.instance_id == instance_id; });
     if (it == instances.end()) {
         return std::nullopt;
     }
-    return it->active_rooms;
+    return *it;
 }
 
 }
@@ -76,9 +76,9 @@ TEST_CASE("reporting one instance's heartbeat makes it the sole live instance wi
     flush_redis(host, port);
     RedisInstanceDirectory directory(host, port);
 
-    directory.report_heartbeat("local", 3);
+    directory.report_heartbeat("local", "localhost", 9002, 3);
 
-    CHECK(load_of(directory.live_instances(), "local") == 3);
+    CHECK(load_of(directory.live_instances(), "local")->active_rooms == 3);
 }
 
 TEST_CASE("re-reporting the same instance id updates its load instead of duplicating the entry" *
@@ -86,9 +86,9 @@ TEST_CASE("re-reporting the same instance id updates its load instead of duplica
     const auto [host, port] = *test_host_port();
     flush_redis(host, port);
     RedisInstanceDirectory directory(host, port);
-    directory.report_heartbeat("local", 3);
+    directory.report_heartbeat("local", "localhost", 9002, 3);
 
-    directory.report_heartbeat("local", 7);
+    directory.report_heartbeat("local", "localhost", 9002, 7);
 
     std::vector<InstanceLoad> instances = directory.live_instances();
     REQUIRE(instances.size() == 1);
@@ -100,13 +100,13 @@ TEST_CASE("two distinct instance ids both appear as separate live instances" * d
     flush_redis(host, port);
     RedisInstanceDirectory directory(host, port);
 
-    directory.report_heartbeat("a", 2);
-    directory.report_heartbeat("b", 5);
+    directory.report_heartbeat("a", "localhost", 9002, 2);
+    directory.report_heartbeat("b", "localhost", 9003, 5);
 
     std::vector<InstanceLoad> instances = directory.live_instances();
     REQUIRE(instances.size() == 2);
-    CHECK(load_of(instances, "a") == 2);
-    CHECK(load_of(instances, "b") == 5);
+    CHECK(load_of(instances, "a")->active_rooms == 2);
+    CHECK(load_of(instances, "b")->active_rooms == 5);
 }
 
 TEST_CASE("an instance whose heartbeat is gone is excluded even though its load entry remains" *
@@ -114,14 +114,28 @@ TEST_CASE("an instance whose heartbeat is gone is excluded even though its load 
     const auto [host, port] = *test_host_port();
     flush_redis(host, port);
     RedisInstanceDirectory directory(host, port);
-    directory.report_heartbeat("a", 2);
-    directory.report_heartbeat("b", 5);
+    directory.report_heartbeat("a", "localhost", 9002, 2);
+    directory.report_heartbeat("b", "localhost", 9003, 5);
 
     expire_heartbeat(host, port, "a");
 
     std::vector<InstanceLoad> instances = directory.live_instances();
     REQUIRE(instances.size() == 1);
     CHECK(instances[0].instance_id == "b");
+}
+
+TEST_CASE("a heartbeat's host and port round-trip through real Redis" * doctest::skip(kSkipIfNoLiveRedis)) {
+    const auto [host, port] = *test_host_port();
+    flush_redis(host, port);
+    RedisInstanceDirectory directory(host, port);
+
+    directory.report_heartbeat("shard-x", "localhost", 9010, 2);
+
+    std::optional<InstanceLoad> load = load_of(directory.live_instances(), "shard-x");
+    REQUIRE(load.has_value());
+    CHECK(load->host == "localhost");
+    CHECK(load->port == 9010);
+    CHECK(load->active_rooms == 2);
 }
 
 }
