@@ -1,5 +1,6 @@
 #include "Constants.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "allocator/RedisInstanceDirectory.h"
 #include "auth/PostgresAccountStore.h"
 #include "auth/SqliteAccountStore.h"
 #include "server/GameServer.h"
@@ -40,14 +41,35 @@ std::unique_ptr<AccountStore> make_account_store() {
     return std::make_unique<SqliteAccountStore>(constants::kAccountsDbPath);
 }
 
+// REDIS_URL ("host:port") selects a real Redis-backed instance directory;
+// any other value (or unset) keeps a single in-process directory, correct
+// for today's one running instance.
+std::unique_ptr<InstanceDirectory> make_instance_directory() {
+    char* redis_url = nullptr;
+    size_t redis_url_len = 0;
+    _dupenv_s(&redis_url, &redis_url_len, "REDIS_URL");
+    const std::unique_ptr<char, decltype(&free)> owned_url(redis_url, &free);
+
+    if (owned_url != nullptr) {
+        const std::string url = owned_url.get();
+        const size_t colon = url.find(':');
+        if (colon != std::string::npos) {
+            const std::string host = url.substr(0, colon);
+            const int port = std::stoi(url.substr(colon + 1));
+            return std::make_unique<RedisInstanceDirectory>(host, port);
+        }
+    }
+    return std::make_unique<InMemoryInstanceDirectory>();
+}
+
 }
 
 int main() {
     SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
 
     auto accounts = make_account_store();
-    InMemoryInstanceDirectory instances;
-    GameServer server(*accounts, instances);
+    auto instances = make_instance_directory();
+    GameServer server(*accounts, *instances);
     server.start(constants::kServerPort);
     std::cout << "Listening on port " << server.port() << "...\n";
 
