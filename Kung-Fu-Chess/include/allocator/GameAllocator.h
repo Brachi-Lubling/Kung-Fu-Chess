@@ -4,13 +4,13 @@
 #include <string>
 #include <vector>
 
-struct ShardLoad {
-    std::string shard_id;
+struct InstanceLoad {
+    std::string instance_id;
     int active_rooms;
 };
 
 class GameAllocator {
 public:
-    static std::optional<std::string> choose_shard(
-        const std::vector<ShardLoad>& live_shards, int capacity_per_shard);
+    static std::optional<std::string> choose_instance(
+        const std::vector<InstanceLoad>& live_instances, int capacity_per_instance);
 };
