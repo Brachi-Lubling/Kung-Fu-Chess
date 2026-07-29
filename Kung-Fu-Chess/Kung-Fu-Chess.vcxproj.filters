@@ -90,6 +90,9 @@
     <ClCompile Include="src\rating\GameRatingUpdater.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\allocator\GameAllocator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\lobby\LobbyCoordinator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -216,6 +219,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rating\GameRatingUpdater.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\allocator\GameAllocator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\protocol\Command.h">

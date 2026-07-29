@@ -49,6 +49,9 @@
     <Filter Include="GameRatingUpdater">
       <UniqueIdentifier>{7a1b3c5d-9e2f-4a6b-8c1d-3e5f7a9b1c3d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameAllocator">
+      <UniqueIdentifier>{2f4e6d8a-1c3b-4e5f-9a7b-8c0d2e4f6a81}</UniqueIdentifier>
+    </Filter>
     <Filter Include="LobbyCoordinator">
       <UniqueIdentifier>{5e6f7081-9203-4e1f-c031-4c5d6e7f8091}</UniqueIdentifier>
     </Filter>
@@ -210,6 +213,9 @@
     </ClCompile>
     <ClCompile Include="src\EloRating\EloRatingTests.cpp">
       <Filter>EloRating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GameAllocator\GameAllocatorTests.cpp">
+      <Filter>GameAllocator</Filter>
     </ClCompile>
     <ClCompile Include="src\GameRatingUpdater\GameRatingUpdaterTests.cpp">
       <Filter>GameRatingUpdater</Filter>

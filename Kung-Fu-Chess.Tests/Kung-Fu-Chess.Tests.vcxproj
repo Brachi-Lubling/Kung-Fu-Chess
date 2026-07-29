@@ -196,6 +196,7 @@
     <ClCompile Include="src\ConnectionRegistry\SessionStoreTests.cpp" />
     <ClCompile Include="src\MatchmakingQueue\MatchmakingQueueTests.cpp" />
     <ClCompile Include="src\EloRating\EloRatingTests.cpp" />
+    <ClCompile Include="src\GameAllocator\GameAllocatorTests.cpp" />
     <ClCompile Include="src\GameRatingUpdater\GameRatingUpdaterTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorTests.cpp" />
     <ClCompile Include="src\LobbyCoordinator\LobbyCoordinatorRoomAllocatorTests.cpp" />
