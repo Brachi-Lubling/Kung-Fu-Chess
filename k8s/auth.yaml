@@ -1,0 +1,37 @@
+# kfc_auth: the one service left that talks to Postgres directly (see
+# Kung-Fu-Chess.Auth/, RemoteAccountStore, AUTH_SERVICE in main.cpp). No client-facing
+# port at all -- it only ever consumes work off a Redis queue (RedisRequestServer /
+# constants::kAuthRequestQueue), so this gets no Service object, same as the
+# docker-compose.yml comment already says ("only ever reachable over Redis").
+#
+# Safe to scale replicas > 1: each replica is just another BRPOP consumer racing for
+# items off the same shared work queue, and AccountStore calls are independent per
+# request (no in-process state to fragment across replicas) -- unlike matchmaker.yaml,
+# where scaling is NOT safe. Left at 1 here for dev/compose parity; bump freely.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kfc-auth
+  namespace: kungfuchess
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kfc-auth
+  template:
+    metadata:
+      labels:
+        app: kfc-auth
+    spec:
+      containers:
+        - name: kfc-auth
+          image: kungfuchess/kfc-auth:latest # placeholder -- build target `auth`, push to your registry
+          envFrom:
+            - configMapRef:
+                name: kfc-config
+            - secretRef:
+                name: kfc-secrets
+          # No readiness/liveness probe: kfc_auth exposes no HTTP endpoint to poll (the
+          # existing docker-compose.yml has no healthcheck for it either, only
+          # `depends_on: service_started`) -- k8s falls back to "container running" as
+          # ready, the same semantics compose already relies on.

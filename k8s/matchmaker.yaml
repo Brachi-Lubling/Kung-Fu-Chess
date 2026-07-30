@@ -1,0 +1,36 @@
+# kfc_matchmaker: owns the real, GLOBAL MatchmakingQueue (see Kung-Fu-Chess.Matchmaker/,
+# InMemoryMatchmaker, MATCHMAKER_SERVICE in main.cpp) -- this is what lets two players
+# pinned to two different shard instances actually match each other (Phase 4's whole
+# reason for existing). No client-facing port -- Redis work queue only, same shape as
+# auth.yaml, no Service object.
+#
+# replicas MUST STAY 1 -- do not scale this one, unlike kfc-auth. InMemoryMatchmaker's
+# queue state lives in ONE process's memory; a second replica would run its own
+# independent queue and silently reintroduce the exact cross-instance-matching bug this
+# service was built to fix, just one level up (two players' `play` requests landing on
+# two different matchmaker replicas via the shared work queue would never see each
+# other). Only safe to scale once the queue itself moves to shared storage -- not
+# attempted yet, flag to Brachi before ever bumping this replica count.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kfc-matchmaker
+  namespace: kungfuchess
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kfc-matchmaker
+  template:
+    metadata:
+      labels:
+        app: kfc-matchmaker
+    spec:
+      containers:
+        - name: kfc-matchmaker
+          image: kungfuchess/kfc-matchmaker:latest # placeholder -- build target `matchmaker`, push to your registry
+          envFrom:
+            - configMapRef:
+                name: kfc-config
+          # No readiness/liveness probe -- same reasoning as auth.yaml, no HTTP endpoint
+          # exists to poll.
