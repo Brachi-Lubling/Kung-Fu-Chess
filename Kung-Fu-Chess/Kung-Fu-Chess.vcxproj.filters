@@ -114,6 +114,9 @@
     <ClCompile Include="src\protocol\ShardEnvelope.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\protocol\RequestEnvelope.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\gateway\GatewayRoutingTable.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -121,6 +124,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\server\RedisPubSubChannel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\server\RedisRequestClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\server\RedisRequestServer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\auth\AuthCommand.cpp">
@@ -269,6 +278,9 @@
     <ClInclude Include="include\protocol\ShardEnvelope.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\protocol\RequestEnvelope.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="include\gateway\GatewayRoutingTable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -276,6 +288,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\server\RedisPubSubChannel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\server\RedisRequestClient.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\server\RedisRequestServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\server\ShardChannelNames.h">

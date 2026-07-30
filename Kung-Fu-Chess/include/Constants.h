@@ -33,4 +33,10 @@ namespace constants {
     // wire line to signal a client socket closed. Never collides with real
     // AuthCommand/LobbyCommand/Command syntax, all of which start with a plain token.
     inline const std::string kDisconnectSentinel = "__gateway_disconnect__";
+
+    // How long a RedisRequestServer leaves an unclaimed reply key alive -- generous
+    // headroom over any single request/reply timeout a caller might use, so a slow-to-poll
+    // caller still finds its reply, without leaking keys forever if a caller crashes
+    // mid-request.
+    inline constexpr int kRpcReplyTtlSeconds = 30;
 }

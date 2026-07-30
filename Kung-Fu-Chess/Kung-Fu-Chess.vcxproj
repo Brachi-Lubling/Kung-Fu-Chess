@@ -177,9 +177,12 @@
     <ClCompile Include="src\lobby\LobbyCoordinator.cpp" />
     <ClCompile Include="src\protocol\Command.cpp" />
     <ClCompile Include="src\protocol\ShardEnvelope.cpp" />
+    <ClCompile Include="src\protocol\RequestEnvelope.cpp" />
     <ClCompile Include="src\gateway\GatewayRoutingTable.cpp" />
     <ClCompile Include="src\gateway\GatewayServer.cpp" />
     <ClCompile Include="src\server\RedisPubSubChannel.cpp" />
+    <ClCompile Include="src\server\RedisRequestClient.cpp" />
+    <ClCompile Include="src\server\RedisRequestServer.cpp" />
     <ClCompile Include="src\auth\AuthCommand.cpp" />
     <ClCompile Include="src\lobby\LobbyCommand.cpp" />
     <ClCompile Include="src\auth\AuthReply.cpp" />
@@ -242,9 +245,12 @@
     <ClInclude Include="include\lobby\LobbyCoordinator.h" />
     <ClInclude Include="include\protocol\Command.h" />
     <ClInclude Include="include\protocol\ShardEnvelope.h" />
+    <ClInclude Include="include\protocol\RequestEnvelope.h" />
     <ClInclude Include="include\gateway\GatewayRoutingTable.h" />
     <ClInclude Include="include\gateway\GatewayServer.h" />
     <ClInclude Include="include\server\RedisPubSubChannel.h" />
+    <ClInclude Include="include\server\RedisRequestClient.h" />
+    <ClInclude Include="include\server\RedisRequestServer.h" />
     <ClInclude Include="include\server\ShardChannelNames.h" />
     <ClInclude Include="include\auth\AuthCommand.h" />
     <ClInclude Include="include\lobby\LobbyCommand.h" />

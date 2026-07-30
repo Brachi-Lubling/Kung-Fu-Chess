@@ -91,6 +91,9 @@
     <Filter Include="AccountStore">
       <UniqueIdentifier>{3048ed30-2828-4227-b027-071829304ab2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Rpc">
+      <UniqueIdentifier>{c3d4e5f6-3456-4c3d-9e4f-5a6b7c8d9e0f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="AuthCommandProcessor">
       <UniqueIdentifier>{cfca12b1-c8f4-435e-84b9-6ae2c4806342}</UniqueIdentifier>
     </Filter>
@@ -235,6 +238,9 @@
     <ClCompile Include="src\Protocol\ShardEnvelopeTests.cpp">
       <Filter>Protocol</Filter>
     </ClCompile>
+    <ClCompile Include="src\Protocol\RequestEnvelopeTests.cpp">
+      <Filter>Protocol</Filter>
+    </ClCompile>
     <ClCompile Include="src\Gateway\GatewayRoutingTableTests.cpp">
       <Filter>Gateway</Filter>
     </ClCompile>
@@ -243,6 +249,9 @@
     </ClCompile>
     <ClCompile Include="src\Gateway\RedisPubSubChannelTests.cpp">
       <Filter>Gateway</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Rpc\RedisRequestQueueTests.cpp">
+      <Filter>Rpc</Filter>
     </ClCompile>
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp">
       <Filter>AuthCommand</Filter>
