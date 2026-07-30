@@ -92,6 +92,7 @@ add_library(kfc_core STATIC
     src/server/RoomRegistry.cpp
     src/server/SessionStore.cpp
     src/lobby/MatchmakingQueue.cpp
+    src/matchmaker/InMemoryMatchmaker.cpp
     src/rating/EloRating.cpp
     src/rating/GameRatingUpdater.cpp
     src/lobby/InMemoryMatchHandoffStore.cpp

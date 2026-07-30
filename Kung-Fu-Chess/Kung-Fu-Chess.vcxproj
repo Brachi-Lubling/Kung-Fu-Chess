@@ -167,6 +167,7 @@
     <ClCompile Include="src\server\SessionStore.cpp" />
     <ClCompile Include="src\server\ServerConfig.cpp" />
     <ClCompile Include="src\lobby\MatchmakingQueue.cpp" />
+    <ClCompile Include="src\matchmaker\InMemoryMatchmaker.cpp" />
     <ClCompile Include="src\rating\EloRating.cpp" />
     <ClCompile Include="src\rating\GameRatingUpdater.cpp" />
     <ClCompile Include="src\allocator\GameAllocator.cpp" />
@@ -239,6 +240,8 @@
     <ClInclude Include="include\server\SessionStore.h" />
     <ClInclude Include="include\server\ServerConfig.h" />
     <ClInclude Include="include\lobby\MatchmakingQueue.h" />
+    <ClInclude Include="include\matchmaker\Matchmaker.h" />
+    <ClInclude Include="include\matchmaker\InMemoryMatchmaker.h" />
     <ClInclude Include="include\rating\EloRating.h" />
     <ClInclude Include="include\rating\GameRatingUpdater.h" />
     <ClInclude Include="include\allocator\GameAllocator.h" />

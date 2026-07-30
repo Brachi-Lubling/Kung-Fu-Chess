@@ -84,6 +84,9 @@
     <ClCompile Include="src\lobby\MatchmakingQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\matchmaker\InMemoryMatchmaker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\rating\EloRating.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -264,6 +267,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\lobby\MatchmakingQueue.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\matchmaker\Matchmaker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\matchmaker\InMemoryMatchmaker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rating\EloRating.h">

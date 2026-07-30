@@ -274,6 +274,9 @@
     <ClCompile Include="src\Matchmaker\MatchmakingQueryReplyTests.cpp">
       <Filter>Matchmaker</Filter>
     </ClCompile>
+    <ClCompile Include="src\Matchmaker\InMemoryMatchmakerTests.cpp">
+      <Filter>Matchmaker</Filter>
+    </ClCompile>
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp">
       <Filter>AuthCommand</Filter>
     </ClCompile>
