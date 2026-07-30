@@ -76,7 +76,7 @@ add_library(kfc_core STATIC
     src/server/GameServer.cpp
     src/server/GameRoom.cpp
     src/server/RoomRegistry.cpp
-    src/server/RedisShardChannel.cpp
+    src/server/RedisPubSubChannel.cpp
     src/server/SessionStore.cpp
     src/server/ServerConfig.cpp
     src/lobby/MatchmakingQueue.cpp

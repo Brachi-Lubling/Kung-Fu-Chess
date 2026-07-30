@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "server/RedisShardChannel.h"
+#include "server/RedisPubSubChannel.h"
 
 #include <hiredis/hiredis.h>
 
@@ -13,6 +13,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+#include "server/ShardChannelNames.h"
 
 namespace {
 
@@ -50,12 +52,12 @@ struct ReceivedEnvelope {
     std::string line;
 };
 
-// Runs a RedisShardChannel's blocking run() on a background thread and lets a test
+// Runs a RedisPubSubChannel's blocking run() on a background thread and lets a test
 // thread wait for the handler to observe an envelope, with proper teardown either way.
 class Subscriber {
 public:
-    Subscriber(const std::string& host, int port, std::string instance_id)
-        : channel_(host, port, std::move(instance_id)), thread_([this] {
+    Subscriber(const std::string& host, int port, std::string subscribe_channel, std::string publish_channel)
+        : channel_(host, port, std::move(subscribe_channel), std::move(publish_channel)), thread_([this] {
               channel_.run([this](ConnectionId id, const std::string& line) {
                   std::lock_guard<std::mutex> lock(mutex_);
                   received_.push_back({ id, line });
@@ -79,7 +81,7 @@ public:
     }
 
 private:
-    RedisShardChannel channel_;
+    RedisPubSubChannel channel_;
     std::mutex mutex_;
     std::condition_variable cv_;
     std::vector<ReceivedEnvelope> received_;
@@ -88,14 +90,13 @@ private:
 
 }
 
-TEST_SUITE("RedisShardChannel") {
+TEST_SUITE("RedisPubSubChannel") {
 
-TEST_CASE("run() dispatches an envelope published on this instance's command channel" *
-          doctest::skip(kSkipIfNoLiveRedis)) {
+TEST_CASE("run() dispatches an envelope published on the subscribe channel" * doctest::skip(kSkipIfNoLiveRedis)) {
     const auto [host, port] = *test_host_port();
-    Subscriber subscriber(host, port, "chan-test-a");
+    Subscriber subscriber(host, port, shard_channel_names::cmd("chan-test-a"), shard_channel_names::reply("chan-test-a"));
 
-    publish_raw(host, port, "kfc:shard:chan-test-a:cmd", "5 click 3 4");
+    publish_raw(host, port, shard_channel_names::cmd("chan-test-a"), "5 click 3 4");
 
     std::optional<ReceivedEnvelope> received = subscriber.wait_for_one();
     REQUIRE(received.has_value());
@@ -103,13 +104,12 @@ TEST_CASE("run() dispatches an envelope published on this instance's command cha
     CHECK(received->line == "click 3 4");
 }
 
-TEST_CASE("a different instance id's command channel is not delivered to this subscriber" *
-          doctest::skip(kSkipIfNoLiveRedis)) {
+TEST_CASE("a different channel's traffic is not delivered to this subscriber" * doctest::skip(kSkipIfNoLiveRedis)) {
     const auto [host, port] = *test_host_port();
-    Subscriber subscriber(host, port, "chan-test-b");
+    Subscriber subscriber(host, port, shard_channel_names::cmd("chan-test-b"), shard_channel_names::reply("chan-test-b"));
 
-    publish_raw(host, port, "kfc:shard:some-other-instance:cmd", "5 click 3 4");
-    publish_raw(host, port, "kfc:shard:chan-test-b:cmd", "9 play");
+    publish_raw(host, port, shard_channel_names::cmd("some-other-instance"), "5 click 3 4");
+    publish_raw(host, port, shard_channel_names::cmd("chan-test-b"), "9 play");
 
     std::optional<ReceivedEnvelope> received = subscriber.wait_for_one();
     REQUIRE(received.has_value());
@@ -117,16 +117,17 @@ TEST_CASE("a different instance id's command channel is not delivered to this su
     CHECK(received->line == "play");
 }
 
-TEST_CASE("publish_reply publishes an envelope onto this instance's reply channel" *
-          doctest::skip(kSkipIfNoLiveRedis)) {
+TEST_CASE("publish sends an envelope onto the publish channel" * doctest::skip(kSkipIfNoLiveRedis)) {
     const auto [host, port] = *test_host_port();
-    RedisShardChannel channel(host, port, "chan-test-c");
+    RedisPubSubChannel channel(host, port, shard_channel_names::cmd("chan-test-c"),
+                                shard_channel_names::reply("chan-test-c"));
 
     redisContext* raw = redisConnect(host.c_str(), port);
-    redisReply* sub_reply = static_cast<redisReply*>(redisCommand(raw, "SUBSCRIBE kfc:shard:chan-test-c:reply"));
+    redisReply* sub_reply =
+        static_cast<redisReply*>(redisCommand(raw, "SUBSCRIBE %s", shard_channel_names::reply("chan-test-c").c_str()));
     freeReplyObject(sub_reply);
 
-    channel.publish_reply(7, "lobby_matched R1 w");
+    channel.publish(7, "lobby_matched R1 w");
 
     redisReply* message = nullptr;
     redisGetReply(raw, reinterpret_cast<void**>(&message));
@@ -138,9 +139,27 @@ TEST_CASE("publish_reply publishes an envelope onto this instance's reply channe
     redisFree(raw);
 }
 
+TEST_CASE("the same pair of channel names works with subscribe/publish swapped, mirroring the Gateway's use" *
+          doctest::skip(kSkipIfNoLiveRedis)) {
+    const auto [host, port] = *test_host_port();
+    // Shard side: subscribes to cmd, publishes to reply.
+    Subscriber shard_side(host, port, shard_channel_names::cmd("chan-test-e"), shard_channel_names::reply("chan-test-e"));
+    // Gateway side: the exact inverse -- subscribes to reply, publishes to cmd.
+    RedisPubSubChannel gateway_side(host, port, shard_channel_names::reply("chan-test-e"),
+                                     shard_channel_names::cmd("chan-test-e"));
+
+    gateway_side.publish(3, "play");
+
+    std::optional<ReceivedEnvelope> received = shard_side.wait_for_one();
+    REQUIRE(received.has_value());
+    CHECK(received->connection_id == 3);
+    CHECK(received->line == "play");
+}
+
 TEST_CASE("stop unblocks a concurrent run() even with nothing published" * doctest::skip(kSkipIfNoLiveRedis)) {
     const auto [host, port] = *test_host_port();
-    RedisShardChannel channel(host, port, "chan-test-d");
+    RedisPubSubChannel channel(host, port, shard_channel_names::cmd("chan-test-d"),
+                                shard_channel_names::reply("chan-test-d"));
 
     std::thread runner([&channel] { channel.run([](ConnectionId, const std::string&) {}); });
     std::this_thread::sleep_for(std::chrono::milliseconds(100));

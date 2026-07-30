@@ -1,4 +1,4 @@
-#include "server/RedisShardChannel.h"
+#include "server/RedisPubSubChannel.h"
 
 #include <optional>
 #include <stdexcept>
@@ -15,14 +15,6 @@
 
 namespace {
 
-std::string cmd_channel(const std::string& instance_id) {
-    return "kfc:shard:" + instance_id + ":cmd";
-}
-
-std::string reply_channel(const std::string& instance_id) {
-    return "kfc:shard:" + instance_id + ":reply";
-}
-
 redisContext* connect(const std::string& host, int port) {
     redisContext* ctx = redisConnect(host.c_str(), port);
     if (ctx == nullptr || ctx->err) {
@@ -37,35 +29,36 @@ redisContext* connect(const std::string& host, int port) {
 
 }
 
-RedisShardChannel::RedisShardChannel(const std::string& host, int port, std::string instance_id)
-    : instance_id_(std::move(instance_id)) {
+RedisPubSubChannel::RedisPubSubChannel(const std::string& host, int port, std::string subscribe_channel,
+                                        std::string publish_channel)
+    : publish_channel_(std::move(publish_channel)) {
     publish_ctx_ = connect(host, port);
     subscribe_ctx_ = connect(host, port);
 
     redisReply* reply =
-        static_cast<redisReply*>(redisCommand(subscribe_ctx_, "SUBSCRIBE %s", cmd_channel(instance_id_).c_str()));
+        static_cast<redisReply*>(redisCommand(subscribe_ctx_, "SUBSCRIBE %s", subscribe_channel.c_str()));
     if (reply == nullptr) {
         throw std::runtime_error("Failed to subscribe to Redis channel: " + std::string(subscribe_ctx_->errstr));
     }
     freeReplyObject(reply);
 }
 
-RedisShardChannel::~RedisShardChannel() {
+RedisPubSubChannel::~RedisPubSubChannel() {
     redisFree(publish_ctx_);
     redisFree(subscribe_ctx_);
 }
 
-void RedisShardChannel::publish_reply(ConnectionId connection_id, const std::string& line) {
+void RedisPubSubChannel::publish(ConnectionId connection_id, const std::string& line) {
     const std::string payload = ShardEnvelope(connection_id, line).to_line();
     redisReply* reply = static_cast<redisReply*>(
-        redisCommand(publish_ctx_, "PUBLISH %s %s", reply_channel(instance_id_).c_str(), payload.c_str()));
+        redisCommand(publish_ctx_, "PUBLISH %s %s", publish_channel_.c_str(), payload.c_str()));
     if (reply == nullptr) {
         throw std::runtime_error("Failed to publish to Redis channel: " + std::string(publish_ctx_->errstr));
     }
     freeReplyObject(reply);
 }
 
-void RedisShardChannel::run(const EnvelopeHandler& handler) {
+void RedisPubSubChannel::run(const EnvelopeHandler& handler) {
     running_ = true;
     while (running_) {
         redisReply* reply = nullptr;
@@ -84,7 +77,7 @@ void RedisShardChannel::run(const EnvelopeHandler& handler) {
     }
 }
 
-void RedisShardChannel::stop() {
+void RedisPubSubChannel::stop() {
     running_ = false;
     // Forcibly closes the subscribe socket's read side so a concurrent, blocked run()
     // wakes up immediately instead of waiting for the next published message.
