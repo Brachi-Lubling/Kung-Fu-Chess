@@ -96,6 +96,7 @@ add_library(kfc_core STATIC
     src/lobby/RedisMatchHandoffStore.cpp
     src/lobby/LobbyCoordinator.cpp
     src/auth/AuthCommandProcessor.cpp
+    src/auth/AccountRequestDispatcher.cpp
     src/auth/PasswordHasher.cpp
     src/auth/InMemoryAccountStore.cpp
     src/auth/SqliteAccountStore.cpp

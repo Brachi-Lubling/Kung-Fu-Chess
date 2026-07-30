@@ -97,6 +97,9 @@
     <Filter Include="AccountQuery">
       <UniqueIdentifier>{d4e5f6a7-4567-4d4e-af5a-6b7c8d9e0f1a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="AccountRequestDispatcher">
+      <UniqueIdentifier>{e5f6a7b8-5678-4e5f-b06b-7c8d9e0f1a2b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="AuthCommandProcessor">
       <UniqueIdentifier>{cfca12b1-c8f4-435e-84b9-6ae2c4806342}</UniqueIdentifier>
     </Filter>
@@ -294,6 +297,9 @@
     </ClCompile>
     <ClCompile Include="src\AccountStore\RemoteAccountStoreTests.cpp">
       <Filter>AccountStore</Filter>
+    </ClCompile>
+    <ClCompile Include="src\AccountRequestDispatcher\AccountRequestDispatcherTests.cpp">
+      <Filter>AccountRequestDispatcher</Filter>
     </ClCompile>
     <ClCompile Include="src\AuthCommandProcessor\AuthCommandProcessorTests.cpp">
       <Filter>AuthCommandProcessor</Filter>

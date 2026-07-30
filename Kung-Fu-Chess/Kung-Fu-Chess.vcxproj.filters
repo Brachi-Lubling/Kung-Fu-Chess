@@ -153,6 +153,9 @@
     <ClCompile Include="src\auth\AuthCommandProcessor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\auth\AccountRequestDispatcher.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\auth\BCryptAlgorithmHandle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -330,6 +333,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\auth\AuthCommandProcessor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\auth\AccountRequestDispatcher.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\auth\BCryptAlgorithmHandle.h">

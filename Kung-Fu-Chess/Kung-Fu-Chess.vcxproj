@@ -190,6 +190,7 @@
     <ClCompile Include="src\auth\AccountQuery.cpp" />
     <ClCompile Include="src\auth\AccountQueryReply.cpp" />
     <ClCompile Include="src\auth\AuthCommandProcessor.cpp" />
+    <ClCompile Include="src\auth\AccountRequestDispatcher.cpp" />
     <ClCompile Include="src\auth\BCryptAlgorithmHandle.cpp" />
     <ClCompile Include="src\auth\BCryptHashHandle.cpp" />
     <ClCompile Include="src\auth\PasswordHasher.cpp" />
@@ -262,6 +263,7 @@
     <ClInclude Include="include\auth\AccountQuery.h" />
     <ClInclude Include="include\auth\AccountQueryReply.h" />
     <ClInclude Include="include\auth\AuthCommandProcessor.h" />
+    <ClInclude Include="include\auth\AccountRequestDispatcher.h" />
     <ClInclude Include="include\auth\BCryptAlgorithmHandle.h" />
     <ClInclude Include="include\auth\BCryptHashHandle.h" />
     <ClInclude Include="include\auth\PasswordHasher.h" />

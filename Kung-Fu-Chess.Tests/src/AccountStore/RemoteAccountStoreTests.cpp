@@ -11,10 +11,7 @@
 #include <utility>
 
 #include "Constants.h"
-#include "auth/AccountQuery.h"
-#include "auth/AccountStore.h"
-#include "auth/AuthCommand.h"
-#include "auth/AuthCommandProcessor.h"
+#include "auth/AccountRequestDispatcher.h"
 #include "auth/InMemoryAccountStore.h"
 #include "server/RedisRequestServer.h"
 
@@ -42,34 +39,8 @@ std::optional<std::pair<std::string, int>> test_host_port() {
 
 const bool kSkipIfNoLiveRedis = !test_host_port().has_value();
 
-// Dispatches one RPC request against a real AccountStore -- the exact same dispatch
-// logic kfc_auth's own request handler uses, kept in lockstep by living right next to
-// the test that exercises RemoteAccountStore's client side against it.
-std::string handle_account_request(AccountStore& accounts, const std::string& payload) {
-    if (std::optional<AuthCommand> cmd = AuthCommand::from_line(payload)) {
-        return AuthCommandProcessor::apply(accounts, *cmd).to_line();
-    }
-
-    if (std::optional<AccountQuery> query = AccountQuery::from_line(payload)) {
-        try {
-            switch (query->kind()) {
-                case AccountQuery::Kind::rating:
-                    return AccountQueryReply::ok(accounts.rating(query->account_id())).to_line();
-                case AccountQuery::Kind::apply_rating_delta:
-                    return AccountQueryReply::ok(accounts.apply_rating_delta(query->account_id(), *query->delta()))
-                        .to_line();
-            }
-        } catch (const std::out_of_range&) {
-            return AccountQueryReply::not_found().to_line();
-        } catch (const std::exception& e) {
-            return AccountQueryReply::error(e.what()).to_line();
-        }
-    }
-
-    return AccountQueryReply::error("unrecognized request").to_line();
-}
-
-// Runs a RedisRequestServer dispatching onto a real AccountStore on a background thread.
+// Runs a RedisRequestServer dispatching onto a real AccountStore on a background thread,
+// via AccountRequestDispatcher -- the exact same class kfc_auth's own main.cpp uses.
 // Listens on the same fixed constants::kAuthRequestQueue every RemoteAccountStore instance
 // pushes onto -- that queue name is a real constant, not test-configurable, so unlike
 // RedisRequestQueueTests.cpp's tests, these can't use a per-test queue key to isolate
@@ -79,7 +50,11 @@ class AuthWorker {
 public:
     AuthWorker(const std::string& host, int port)
         : server_(host, port, constants::kAuthRequestQueue, /*reply_ttl_seconds=*/5),
-          thread_([this] { server_.run([this](const std::string& payload) { return handle_account_request(accounts_, payload); }); }) {
+          thread_([this] {
+              server_.run([this](const std::string& payload) {
+                  return AccountRequestDispatcher::dispatch(accounts_, payload);
+              });
+          }) {
     }
 
     ~AuthWorker() {
