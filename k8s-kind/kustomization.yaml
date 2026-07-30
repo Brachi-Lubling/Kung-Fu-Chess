@@ -1,0 +1,63 @@
+# Local-dev overlay for a `kind` cluster: skips the registry entirely by relying on
+# `kind load docker-image` (loads the exact `docker build --target ...` output straight
+# into the cluster's containerd, same image name/tag the base manifests already
+# reference). The only thing the base manifests get wrong for this path is
+# `imagePullPolicy` -- Kubernetes defaults a `:latest` tag to `Always`, which would try
+# (and fail) to pull from a real registry even though the image is already on the node.
+# This overlay patches that one field on all 6 workloads (the 4 kfc-* services plus
+# redis/postgres, `kind load docker-image`d too since this machine's Docker Desktop has
+# an outbound-proxy quirk that blocks a kind node's own registry pulls -- see
+# project_scalable_server_prep memory); nothing else differs from the base, so `k8s/`
+# itself stays production-clean. See k8s/README.md for the real registry +
+# `kubectl apply -k k8s/` path.
+#
+# Usage: kind create cluster --name kfc && <docker build the 4 targets, same tags as
+# k8s/*.yaml> && kind load docker-image kungfuchess/kfc-{shard,gateway,auth,matchmaker}:latest
+# --name kfc && kubectl apply -k k8s-kind/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../k8s
+patches:
+  - target:
+      kind: StatefulSet
+      name: kfc-shard
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: kfc-gateway
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: kfc-auth
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: kfc-matchmaker
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: redis
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: StatefulSet
+      name: postgres
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
