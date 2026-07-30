@@ -36,6 +36,19 @@ services:
       postgres:
         condition: service_healthy
 
+  matchmaker:
+    build:
+      context: .
+      target: matchmaker
+    # No ports exposed -- kfc_matchmaker is only ever reachable over Redis, same as
+    # kfc_auth. Owns the real MatchmakingQueue/GameAllocator pairing so accounts on
+    # different Shards can actually match each other (see MATCHMAKER_SERVICE below).
+    environment:
+      REDIS_URL: redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
   server:
     build:
       context: .
@@ -45,6 +58,7 @@ services:
     environment:
       REDIS_URL: redis:6379
       AUTH_SERVICE: "1"
+      MATCHMAKER_SERVICE: "1"
       KFC_PORT: "9002"
       KFC_INSTANCE_ID: local
       KFC_HOST: server
@@ -52,6 +66,8 @@ services:
       redis:
         condition: service_healthy
       auth:
+        condition: service_started
+      matchmaker:
         condition: service_started
 
   server2:
@@ -65,6 +81,7 @@ services:
     environment:
       REDIS_URL: redis:6379
       AUTH_SERVICE: "1"
+      MATCHMAKER_SERVICE: "1"
       KFC_PORT: "9002"
       KFC_INSTANCE_ID: shard-2
       KFC_HOST: server2
@@ -72,6 +89,8 @@ services:
       redis:
         condition: service_healthy
       auth:
+        condition: service_started
+      matchmaker:
         condition: service_started
 
   gateway:
