@@ -1,0 +1,51 @@
+# Redis backs InstanceDirectory (heartbeat/load), MatchHandoffStore, and the
+# RedisRequestClient/Server work queues (auth, matchmaker) -- everything ephemeral.
+# No PersistentVolumeClaim here, same as docker-compose.yml's redis service (it mounts no
+# volume either): a pod restart/reschedule wipes all of that state, exactly like a
+# `docker compose restart redis` already does today. The difference in k8s is that a node
+# drain or routine rescheduling can trigger this far more often than a manual docker
+# restart -- if that blast radius ever becomes a real problem, the fix is a managed Redis
+# (ElastiCache / Memorystore / Redis Enterprise Cloud) instead of adding a PVC here, since
+# the data is designed to be disposable, not designed to be durable-but-slow.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: kungfuchess
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: kungfuchess
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379

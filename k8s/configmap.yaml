@@ -1,0 +1,15 @@
+# Non-secret env vars shared across services, mirrors the plain-value entries in
+# docker-compose.yml's per-service `environment:` blocks. Every value here is safe to
+# read in plaintext (no credentials) -- DATABASE_URL/POSTGRES_PASSWORD live in secret.yaml
+# instead because they carry the Postgres password.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kfc-config
+  namespace: kungfuchess
+data:
+  REDIS_URL: "redis:6379"
+  KFC_PORT: "9002"
+  AUTH_SERVICE: "1"
+  MATCHMAKER_SERVICE: "1"
+  POSTGRES_DB: "kungfuchess"

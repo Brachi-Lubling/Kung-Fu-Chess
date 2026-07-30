@@ -1,0 +1,77 @@
+# Postgres is the one durable store in the system (accounts/ratings, owned exclusively by
+# kfc_auth -- see auth.yaml). Unlike redis.yaml, this gets a StatefulSet + PersistentVolumeClaim
+# because losing this data is a real incident, not disposable cache state.
+# STRONG RECOMMENDATION for any real deployment: replace this StatefulSet with a managed
+# Postgres (RDS / Cloud SQL / Azure Database for PostgreSQL) and point auth's DATABASE_URL
+# at it instead. Self-hosting stateful Postgres in k8s means you now own backups, failover,
+# and patching yourself -- this manifest exists for dev/local-cluster parity with
+# docker-compose.yml's postgres service, not as a production recommendation.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: kungfuchess
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: kfc-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kfc-secrets
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+---
+# Headless (clusterIP: None) -- a StatefulSet's own stable network identity needs this,
+# even though nothing addresses postgres pods individually today (kfc_auth just connects
+# to "postgres:5432", which round-robins fine with replicas: 1).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: kungfuchess
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
