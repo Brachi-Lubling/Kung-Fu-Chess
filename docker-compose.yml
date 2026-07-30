@@ -38,6 +38,26 @@ services:
       postgres:
         condition: service_healthy
 
+  server2:
+    build:
+      context: .
+      target: runtime
+    # A second Shard replica -- same image as `server`, distinct instance identity, so
+    # the Gateway's InstanceDirectory/GameAllocator see two live instances to spread
+    # matches across (see GatewayServerTests.cpp for the routing/redirect logic this
+    # exercises for real).
+    environment:
+      REDIS_URL: redis:6379
+      DATABASE_URL: postgresql://postgres:kfcdev@postgres:5432/kungfuchess
+      KFC_PORT: "9002"
+      KFC_INSTANCE_ID: shard-2
+      KFC_HOST: server2
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
   gateway:
     build:
       context: .
