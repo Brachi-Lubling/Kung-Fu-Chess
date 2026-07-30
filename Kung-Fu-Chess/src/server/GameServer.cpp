@@ -131,11 +131,15 @@ void GameServer::on_close(websocketpp::connection_hdl hdl) {
     if (!id) {
         return;
     }
-    std::optional<Session> closed = sessions_.close(*id);
+    handle_disconnect(*id);
+}
+
+void GameServer::handle_disconnect(ConnectionId id) {
+    std::optional<Session> closed = sessions_.close(id);
     if (closed && closed->room_id) {
         GameRoom* room = rooms_.find(*closed->room_id);
         if (room) {
-            room->disconnect_member(*id);
+            room->disconnect_member(id);
         }
     }
 }
@@ -149,6 +153,11 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
 }
 
 void GameServer::handle_line(ConnectionId id, const std::string& line) {
+    if (line == constants::kDisconnectSentinel) {
+        handle_disconnect(id);
+        return;
+    }
+
     std::optional<Session> session = sessions_.find(id);
     if (!session) {
         return;

@@ -82,8 +82,13 @@ private:
     void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
 
     // Transport-agnostic dispatch: auth vs lobby vs in-room command, purely by
-    // ConnectionId. Never touches a websocketpp handle directly.
+    // ConnectionId. Never touches a websocketpp handle directly. Recognizes
+    // constants::kDisconnectSentinel as a Gateway-forwarded disconnect notification.
     void handle_line(ConnectionId id, const std::string& line);
+
+    // Runs the same forfeit-routing on_close already does, but by ConnectionId alone --
+    // callable both from a real socket close and from a Gateway's forwarded sentinel.
+    void handle_disconnect(ConnectionId id);
 
     bool try_handle_auth(ConnectionId id, bool already_logged_in, const std::string& line);
 

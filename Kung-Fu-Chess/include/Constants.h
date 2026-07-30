@@ -29,4 +29,8 @@ namespace constants {
     // A redirected client is expected to resume within one matchmaking timeout; past
     // that the handoff is presumed abandoned so a real Redis backend can expire it.
     inline constexpr int kMatchHandoffTtlSeconds = kMatchmakingTimeoutSeconds;
+    // Reserved token a Gateway sends on a Shard's command channel in place of a real
+    // wire line to signal a client socket closed. Never collides with real
+    // AuthCommand/LobbyCommand/Command syntax, all of which start with a plain token.
+    inline const std::string kDisconnectSentinel = "__gateway_disconnect__";
 }
