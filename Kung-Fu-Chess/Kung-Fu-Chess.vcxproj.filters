@@ -117,6 +117,9 @@
     <ClCompile Include="src\gateway\GatewayRoutingTable.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\gateway\GatewayServer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\server\RedisPubSubChannel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -267,6 +270,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\gateway\GatewayRoutingTable.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\gateway\GatewayServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\server\RedisPubSubChannel.h">

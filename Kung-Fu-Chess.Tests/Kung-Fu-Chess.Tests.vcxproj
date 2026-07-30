@@ -179,6 +179,7 @@
     <ClCompile Include="src\Command\CommandTests.cpp" />
     <ClCompile Include="src\Protocol\ShardEnvelopeTests.cpp" />
     <ClCompile Include="src\Gateway\GatewayRoutingTableTests.cpp" />
+    <ClCompile Include="src\Gateway\GatewayServerTests.cpp" />
     <ClCompile Include="src\Gateway\RedisPubSubChannelTests.cpp" />
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp" />
     <ClCompile Include="src\LobbyCommand\LobbyCommandTests.cpp" />

@@ -238,6 +238,9 @@
     <ClCompile Include="src\Gateway\GatewayRoutingTableTests.cpp">
       <Filter>Gateway</Filter>
     </ClCompile>
+    <ClCompile Include="src\Gateway\GatewayServerTests.cpp">
+      <Filter>Gateway</Filter>
+    </ClCompile>
     <ClCompile Include="src\Gateway\RedisPubSubChannelTests.cpp">
       <Filter>Gateway</Filter>
     </ClCompile>
