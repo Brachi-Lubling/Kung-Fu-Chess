@@ -20,6 +20,7 @@
 #include "engine/GameEngine.h"
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/MatchHandoffStore.h"
+#include "matchmaker/Matchmaker.h"
 #include "server/ConnectionRegistry.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
@@ -40,7 +41,7 @@ public:
     using ReplySender = std::function<void(ConnectionId connection_id, const std::string& line)>;
 
     explicit GameServer(AccountStore& accounts, InstanceDirectory& instances, MatchHandoffStore& handoffs,
-                         BoardFactory board_factory = &Parser::standard_starting_board,
+                         Matchmaker& matchmaker, BoardFactory board_factory = &Parser::standard_starting_board,
                          long long move_ms_per_cell = GameEngine::kDefaultMoveMsPerCell,
                          RoomTicker room_ticker = [](const std::string&, GameRoom& room, int milliseconds) {
                              room.tick(milliseconds);

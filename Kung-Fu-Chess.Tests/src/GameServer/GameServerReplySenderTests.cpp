@@ -11,6 +11,7 @@
 #include "auth/AuthReply.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
 #include "board/Position.h"
@@ -58,7 +59,8 @@ TEST_CASE("a successful registration is sent through the injected ReplySender, n
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, GameEngine::kDefaultMoveMsPerCell,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); }, nullptr,
                        "local", constants::kServerHost, constants::kServerPort, recorder.as_reply_sender());
 
@@ -76,7 +78,8 @@ TEST_CASE("replies for different connections carry their own connection_id") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, GameEngine::kDefaultMoveMsPerCell,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); }, nullptr,
                        "local", constants::kServerHost, constants::kServerPort, recorder.as_reply_sender());
 
@@ -96,7 +99,8 @@ TEST_CASE("start_ticking advances rooms without ever opening a socket") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.apply_command("ROOM1", "click 0 2");
     server.start_ticking();
@@ -111,7 +115,8 @@ TEST_CASE("stop after start_ticking is idempotent when called twice") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.start_ticking();
     server.stop();

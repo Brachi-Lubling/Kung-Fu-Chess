@@ -10,6 +10,7 @@
 #include "auth/InMemoryAccountStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/LobbyReply.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "protocol/Parser.h"
 
 namespace {
@@ -65,11 +66,11 @@ TEST_CASE("capacity available, two compatible players still match into a new roo
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 1);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 1);
+        });
 
     const int account_a = create_account(accounts, "alice");
     const int account_b = create_account(accounts, "bob");
@@ -93,11 +94,11 @@ TEST_CASE("capacity exactly exhausted at match time rejects both players with se
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 1);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 1);
+        });
 
     const int account_c = create_account(accounts, "carl");
     const int account_d = create_account(accounts, "dana");
@@ -127,11 +128,11 @@ TEST_CASE("one room of headroom just under capacity still lets a match through")
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 2);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 2);
+        });
 
     const int account_e = create_account(accounts, "erin");
     const int account_f = create_account(accounts, "frank");
@@ -154,11 +155,11 @@ TEST_CASE("the capacity gate never fires before a match actually exists") {
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 0);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 0);
+        });
 
     const int account_g = create_account(accounts, "gina");
     TestClient client_g = log_in_client(sessions, account_g);
@@ -179,11 +180,11 @@ TEST_CASE("a foreign instance having room redirects both players there instead o
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 1);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 1);
+        });
     instances.report_heartbeat("shard-2", "localhost", 9003, 0);
 
     const int account_c = create_account(accounts, "carl");
@@ -219,11 +220,11 @@ TEST_CASE("this instance having room still matches locally even when a foreign i
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 1);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 1);
+        });
     instances.report_heartbeat("shard-2", "localhost", 9003, 1);
 
     const int account_e = create_account(accounts, "erin");
@@ -248,11 +249,11 @@ TEST_CASE("watching an existing room is unaffected by a full instance") {
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
+    InMemoryMatchmaker matchmaker(instances, 0);
     LobbyCoordinator lobby(
-        rooms, sessions, accounts, instances, handoffs, [&sent](ConnectionId id, const std::string& line) {
+        rooms, sessions, accounts, instances, handoffs, matchmaker, [&sent](ConnectionId id, const std::string& line) {
             sent.push_back(SentReply{ id, line });
-        },
-        nullptr, 0);
+        });
 
     TestClient client = open_client(sessions);
 

@@ -23,6 +23,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
@@ -241,7 +242,8 @@ TEST_CASE("a connected client receives a JSON broadcast after start") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -262,7 +264,8 @@ TEST_CASE("two independently connected clients in the same room both receive the
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -287,7 +290,8 @@ TEST_CASE("a client that disconnects mid-session is dropped without affecting th
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -309,7 +313,8 @@ TEST_CASE("two independently matched game pairs get independent games") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient white_a(server.port());
@@ -345,7 +350,8 @@ TEST_CASE("a valid command line sent from a matched client is applied to the ser
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -368,7 +374,8 @@ TEST_CASE("a malformed command line sent from a connected client does not crash 
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -393,7 +400,8 @@ TEST_CASE("the earlier-arriving matched client can select and move a white piece
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client_a(server.port());
@@ -432,7 +440,8 @@ TEST_CASE("the later-arriving matched client (black) sending a command targeting
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client_a(server.port());
@@ -459,7 +468,8 @@ TEST_CASE("a game command sent before logging in is silently dropped") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -482,7 +492,8 @@ TEST_CASE("registering a fresh account succeeds and the reply carries the starti
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -502,7 +513,8 @@ TEST_CASE("after a successful register and being matched via play, a game comman
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -525,7 +537,8 @@ TEST_CASE("logging in with correct credentials from a second, fresh connection s
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient registerer(server.port());
@@ -553,7 +566,8 @@ TEST_CASE("logging in with the wrong password fails") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient registerer(server.port());
@@ -577,7 +591,8 @@ TEST_CASE("a second login attempt on an already-authenticated connection is reje
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -621,7 +636,8 @@ TEST_CASE("registering a duplicate username fails") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient first(server.port());
@@ -649,7 +665,8 @@ TEST_CASE("a lone play request gets an immediate lobby_searching reply") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -669,7 +686,8 @@ TEST_CASE("two play requests from two different logged-in clients get matched in
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient white(server.port());
@@ -687,7 +705,8 @@ TEST_CASE("after matching, a game command sent by the matched connection reaches
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient white(server.port());
@@ -710,7 +729,8 @@ TEST_CASE("watching a room code that doesn't exist gets lobby_watch_fail room_no
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient client(server.port());
@@ -731,7 +751,8 @@ TEST_CASE("watching a room after one player disconnects still reports that playe
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
 
     TestClient white(server.port());
@@ -762,7 +783,8 @@ TEST_CASE("a spectator joined via watch sending a game command does not affect t
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 

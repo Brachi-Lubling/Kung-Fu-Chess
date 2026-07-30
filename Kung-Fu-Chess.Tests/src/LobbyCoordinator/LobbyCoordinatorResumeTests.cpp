@@ -7,9 +7,11 @@
 
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "auth/InMemoryAccountStore.h"
+#include "Constants.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/LobbyReply.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "protocol/Parser.h"
 
 namespace {
@@ -65,7 +67,8 @@ TEST_CASE("resuming as the white account of a pending handoff seats them white a
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, matchmaker,
                             [&sent](ConnectionId id, const std::string& line) { sent.push_back(SentReply{ id, line }); });
     const int white_id = create_account(accounts, "alice");
     const int black_id = create_account(accounts, "bob");
@@ -86,7 +89,8 @@ TEST_CASE("resuming as the black account of a pending handoff seats them black a
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, matchmaker,
                             [&sent](ConnectionId id, const std::string& line) { sent.push_back(SentReply{ id, line }); });
     const int white_id = create_account(accounts, "alice");
     const int black_id = create_account(accounts, "bob");
@@ -107,7 +111,8 @@ TEST_CASE("resuming a room code with no pending handoff replies server_busy and 
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, matchmaker,
                             [&sent](ConnectionId id, const std::string& line) { sent.push_back(SentReply{ id, line }); });
     const int account_id = create_account(accounts, "alice");
     TestClient client = log_in_client(sessions, account_id);
@@ -127,7 +132,8 @@ TEST_CASE("resuming with an account that is neither seat of the handoff replies 
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, matchmaker,
                             [&sent](ConnectionId id, const std::string& line) { sent.push_back(SentReply{ id, line }); });
     const int white_id = create_account(accounts, "alice");
     const int black_id = create_account(accounts, "bob");
@@ -149,7 +155,8 @@ TEST_CASE("the handoff is only removed once both seats have resumed") {
     std::vector<SentReply> sent;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    LobbyCoordinator lobby(rooms, sessions, accounts, instances, handoffs, matchmaker,
                             [&sent](ConnectionId id, const std::string& line) { sent.push_back(SentReply{ id, line }); });
     const int white_id = create_account(accounts, "alice");
     const int black_id = create_account(accounts, "bob");

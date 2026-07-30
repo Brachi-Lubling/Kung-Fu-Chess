@@ -11,6 +11,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
 
@@ -74,7 +75,8 @@ TEST_CASE("a ticking room's snapshot is published with its room_id and a parseab
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, GameEngine::kDefaultMoveMsPerCell,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
                        recorder.as_publisher());
 
@@ -97,7 +99,8 @@ TEST_CASE("two distinct rooms are each published under their own room_id") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, GameEngine::kDefaultMoveMsPerCell,
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, GameEngine::kDefaultMoveMsPerCell,
                        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
                        recorder.as_publisher());
 

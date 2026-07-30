@@ -22,6 +22,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
@@ -193,7 +194,8 @@ TEST_CASE("a king-capture win between two equally-rated accounts updates both ra
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, kMoveMsPerCell);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, kMoveMsPerCell);
     server.start(0);
 
     TestClient white(server.port());
@@ -222,7 +224,8 @@ TEST_CASE("a room that never finishes leaves both ratings unchanged after many t
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, kMoveMsPerCell);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, kMoveMsPerCell);
     server.start(0);
 
     TestClient white(server.port());

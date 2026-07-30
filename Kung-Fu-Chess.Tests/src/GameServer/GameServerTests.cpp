@@ -8,6 +8,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
 #include "board/Position.h"
@@ -42,7 +43,8 @@ TEST_CASE("tick advances the clock like Controller::wait, arriving after the ful
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.apply_command(kTestRoomId, "click 0 2");
     server.apply_command(kTestRoomId, "click 0 1");
 
@@ -58,7 +60,8 @@ TEST_CASE("tick one millisecond short of the travel time leaves the move mid-fli
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.apply_command(kTestRoomId, "click 0 2");
     server.apply_command(kTestRoomId, "click 0 1");
 
@@ -77,7 +80,8 @@ TEST_CASE("a well-formed click line selects the piece at that cell") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.apply_command(kTestRoomId, "click 0 2");
 
@@ -88,7 +92,8 @@ TEST_CASE("a well-formed jump line on an already-selected piece clears the selec
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.apply_command(kTestRoomId, "click 0 2");
     REQUIRE(server.snapshot(kTestRoomId)->selected_w == Position{ 0, 2 });
 
@@ -101,7 +106,8 @@ TEST_CASE("a wait command sent through apply_command is ignored; GameServer stay
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.apply_command(kTestRoomId, "click 0 2");
     server.apply_command(kTestRoomId, "click 0 1");
 
@@ -118,7 +124,8 @@ TEST_CASE("a print command is ignored") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.apply_command(kTestRoomId, "print board");
 
@@ -134,7 +141,8 @@ TEST_CASE("malformed or empty input is ignored without throwing") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     SUBCASE("wrong arg count") {
         server.apply_command(kTestRoomId, "click 5");
@@ -160,7 +168,8 @@ TEST_CASE("a freshly created room's snapshot reflects the board it was created w
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.apply_command(kTestRoomId, "print board");
 
     std::optional<GameSnapshot> snap = server.snapshot(kTestRoomId);

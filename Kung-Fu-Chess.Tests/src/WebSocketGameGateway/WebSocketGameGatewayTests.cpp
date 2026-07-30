@@ -19,8 +19,10 @@
 #include "auth/AuthReply.h"
 #include "protocol/Command.h"
 #include "allocator/InMemoryInstanceDirectory.h"
+#include "Constants.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "protocol/GameSnapshotJson.h"
 #include "lobby/LobbyCommand.h"
@@ -276,7 +278,8 @@ TEST_CASE("a valid broadcast from a real GameServer is reflected after one tick"
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 
@@ -299,7 +302,8 @@ TEST_CASE("a second, later broadcast overwrites the first rather than accumulati
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     server.start(0);
     server.apply_command(kRoomId, "print board");
 

@@ -27,16 +27,16 @@ void sleep_until_next_tick(std::chrono::steady_clock::time_point& deadline) {
 }
 
 GameServer::GameServer(AccountStore& accounts, InstanceDirectory& instances, MatchHandoffStore& handoffs,
-                        BoardFactory board_factory, long long move_ms_per_cell, RoomTicker room_ticker,
-                        SnapshotPublisher publisher, std::string instance_id, std::string host, uint16_t port,
-                        ReplySender reply_sender)
+                        Matchmaker& matchmaker, BoardFactory board_factory, long long move_ms_per_cell,
+                        RoomTicker room_ticker, SnapshotPublisher publisher, std::string instance_id,
+                        std::string host, uint16_t port, ReplySender reply_sender)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
       room_ticker_(std::move(room_ticker)), publisher_(std::move(publisher)), reply_sender_(std::move(reply_sender)),
       accounts_(accounts), rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(
-          rooms_, sessions_, accounts_, instances, handoffs,
+          rooms_, sessions_, accounts_, instances, handoffs, matchmaker,
           [this](ConnectionId id, const std::string& line) { send_to_id(id, line); },
-          nullptr, constants::kCapacityPerInstance, std::move(instance_id), std::move(host), port) {
+          nullptr, std::move(instance_id), std::move(host), port) {
     if (!publisher_) {
         publisher_ = [this](const std::string&, const GameRoom& room, const std::string& payload) {
             broadcast(room, payload);

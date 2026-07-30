@@ -22,6 +22,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "auth/InMemoryAccountStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
 #include "server/GameServer.h"
 #include "protocol/Parser.h"
 #include "board/Position.h"
@@ -148,7 +149,8 @@ TEST_CASE("start then stop returns promptly without hanging or crashing") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.start(0);
     server.stop();
@@ -160,7 +162,8 @@ TEST_CASE("a command applied while the tick thread is running is eventually refl
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.start(0);
     server.apply_command(kTestRoomId, "click 0 2");
@@ -175,7 +178,8 @@ TEST_CASE("the tick thread advances the clock on its own with no external tick c
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, move_ms_per_cell);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, move_ms_per_cell);
 
     server.start(0);
     server.apply_command(kTestRoomId, "click 0 2");
@@ -193,7 +197,8 @@ TEST_CASE("stop is idempotent when called twice in a row") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.start(0);
     server.stop();
@@ -207,7 +212,8 @@ TEST_CASE("a server that goes out of scope while still running tears down cleanl
         InMemoryAccountStore accounts;
         InMemoryInstanceDirectory instances;
         InMemoryMatchHandoffStore handoffs;
-        GameServer server(accounts, instances, handoffs, make_board);
+        InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+        GameServer server(accounts, instances, handoffs, matchmaker, make_board);
         server.start(0);
     }
 
@@ -218,7 +224,8 @@ TEST_CASE("stop joins every partition's tick thread, not just one") {
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
 
     server.start(0);
     for (int i = 0; i < 3 * constants::kTickThreadCount; ++i) {
@@ -234,7 +241,8 @@ TEST_CASE("many rooms spanning every partition tick independently with no cross-
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board, move_ms_per_cell);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board, move_ms_per_cell);
     const int room_count = 3 * constants::kTickThreadCount;
 
     server.start(0);
@@ -259,7 +267,8 @@ TEST_CASE("creating many rooms while tick threads are already running doesn't cr
     InMemoryAccountStore accounts;
     InMemoryInstanceDirectory instances;
     InMemoryMatchHandoffStore handoffs;
-    GameServer server(accounts, instances, handoffs, make_board);
+    InMemoryMatchmaker matchmaker(instances, constants::kCapacityPerInstance);
+    GameServer server(accounts, instances, handoffs, matchmaker, make_board);
     const int room_count = 20;
 
     server.start(0);
@@ -279,11 +288,13 @@ TEST_CASE("start() throws when the requested port is already bound by another se
     InMemoryAccountStore accounts_a;
     InMemoryInstanceDirectory instances_a;
     InMemoryMatchHandoffStore handoffs_a;
-    GameServer server_a(accounts_a, instances_a, handoffs_a, make_board);
+    InMemoryMatchmaker matchmaker_a(instances_a, constants::kCapacityPerInstance);
+    GameServer server_a(accounts_a, instances_a, handoffs_a, matchmaker_a, make_board);
     InMemoryAccountStore accounts_b;
     InMemoryInstanceDirectory instances_b;
     InMemoryMatchHandoffStore handoffs_b;
-    GameServer server_b(accounts_b, instances_b, handoffs_b, make_board);
+    InMemoryMatchmaker matchmaker_b(instances_b, constants::kCapacityPerInstance);
+    GameServer server_b(accounts_b, instances_b, handoffs_b, matchmaker_b, make_board);
 
     server_a.start(0);
 
@@ -296,11 +307,13 @@ TEST_CASE("after a failed start(), the same server can be started again on a dif
     InMemoryAccountStore accounts_a;
     InMemoryInstanceDirectory instances_a;
     InMemoryMatchHandoffStore handoffs_a;
-    GameServer server_a(accounts_a, instances_a, handoffs_a, make_board);
+    InMemoryMatchmaker matchmaker_a(instances_a, constants::kCapacityPerInstance);
+    GameServer server_a(accounts_a, instances_a, handoffs_a, matchmaker_a, make_board);
     InMemoryAccountStore accounts_b;
     InMemoryInstanceDirectory instances_b;
     InMemoryMatchHandoffStore handoffs_b;
-    GameServer server_b(accounts_b, instances_b, handoffs_b, make_board);
+    InMemoryMatchmaker matchmaker_b(instances_b, constants::kCapacityPerInstance);
+    GameServer server_b(accounts_b, instances_b, handoffs_b, matchmaker_b, make_board);
 
     server_a.start(0);
     CHECK_THROWS_AS(server_b.start(server_a.port()), websocketpp::exception);
@@ -326,11 +339,13 @@ TEST_CASE("stop() after a failed start() is a safe no-op with no hang or crash")
     InMemoryAccountStore accounts_a;
     InMemoryInstanceDirectory instances_a;
     InMemoryMatchHandoffStore handoffs_a;
-    GameServer server_a(accounts_a, instances_a, handoffs_a, make_board);
+    InMemoryMatchmaker matchmaker_a(instances_a, constants::kCapacityPerInstance);
+    GameServer server_a(accounts_a, instances_a, handoffs_a, matchmaker_a, make_board);
     InMemoryAccountStore accounts_b;
     InMemoryInstanceDirectory instances_b;
     InMemoryMatchHandoffStore handoffs_b;
-    GameServer server_b(accounts_b, instances_b, handoffs_b, make_board);
+    InMemoryMatchmaker matchmaker_b(instances_b, constants::kCapacityPerInstance);
+    GameServer server_b(accounts_b, instances_b, handoffs_b, matchmaker_b, make_board);
 
     server_a.start(0);
     CHECK_THROWS_AS(server_b.start(server_a.port()), websocketpp::exception);

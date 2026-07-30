@@ -3,16 +3,15 @@
 #include <algorithm>
 
 #include "Constants.h"
-#include "allocator/GameAllocator.h"
 #include "lobby/LobbyCommand.h"
 #include "lobby/LobbyReply.h"
 
 LobbyCoordinator::LobbyCoordinator(RoomRegistry& rooms, SessionStore& sessions, AccountStore& accounts,
-                                    InstanceDirectory& instances, MatchHandoffStore& handoffs, SendFn send,
-                                    RoomAllocator allocator, int capacity_per_instance, std::string instance_id,
-                                    std::string host, uint16_t port)
+                                    InstanceDirectory& instances, MatchHandoffStore& handoffs, Matchmaker& matchmaker,
+                                    SendFn send, RoomAllocator allocator, std::string instance_id, std::string host,
+                                    uint16_t port)
     : rooms_(rooms), sessions_(sessions), accounts_(accounts), instances_(instances), handoffs_(handoffs),
-      send_(std::move(send)), allocator_(std::move(allocator)), capacity_per_instance_(capacity_per_instance),
+      matchmaker_(matchmaker), send_(std::move(send)), allocator_(std::move(allocator)),
       instance_id_(std::move(instance_id)), host_(std::move(host)), port_(port) {
     if (!allocator_) {
         allocator_ = [this](const std::string& room_code) -> GameRoom& { return rooms_.get_or_create(room_code); };
@@ -41,7 +40,7 @@ bool LobbyCoordinator::try_handle(ConnectionId id, int account_id, const std::st
 
 void LobbyCoordinator::tick(int milliseconds) {
     std::lock_guard<std::mutex> lock(mutex_);
-    matchmaking_.tick(milliseconds);
+    matchmaker_.tick(milliseconds);
 
     ms_since_heartbeat_ += milliseconds;
     if (ms_since_heartbeat_ >= constants::kInstanceHeartbeatIntervalMs) {
@@ -50,9 +49,21 @@ void LobbyCoordinator::tick(int milliseconds) {
     }
     for (auto it = waiting_account_ids_.begin(); it != waiting_account_ids_.end();) {
         const int account_id = *it;
-        std::optional<long long> waiting_ms = matchmaking_.waiting_ms(account_id);
+
+        // Discovers a match formed by another instance's enqueue() call.
+        std::optional<MatchedInstance> match = matchmaker_.poll(account_id);
+        if (match) {
+            std::optional<ConnectionId> waiting_id = sessions_.id_for_account(account_id);
+            if (waiting_id) {
+                seat_redirect_or_fail(*waiting_id, account_id, *match);
+            }
+            it = waiting_account_ids_.erase(it);
+            continue;
+        }
+
+        std::optional<long long> waiting_ms = matchmaker_.waiting_ms(account_id);
         if (waiting_ms && *waiting_ms >= constants::kMatchmakingTimeoutSeconds * 1000LL) {
-            matchmaking_.cancel(account_id);
+            matchmaker_.cancel(account_id);
             std::optional<ConnectionId> waiting_id = sessions_.id_for_account(account_id);
             if (waiting_id) {
                 send_(*waiting_id, LobbyReply::timeout().to_line());
@@ -67,9 +78,8 @@ void LobbyCoordinator::tick(int milliseconds) {
 void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
     std::lock_guard<std::mutex> lock(mutex_);
     const int rating = accounts_.rating(account_id);
-    std::optional<int> matched_account_id = matchmaking_.enqueue(account_id, rating);
-    std::optional<Match> match = matchmaking_.poll(account_id);
-    if (!match) {
+    EnqueueOutcome outcome = matchmaker_.enqueue(account_id, rating);
+    if (!outcome.own_outcome) {
         if (std::find(waiting_account_ids_.begin(), waiting_account_ids_.end(), account_id) ==
             waiting_account_ids_.end()) {
             waiting_account_ids_.push_back(account_id);
@@ -78,77 +88,54 @@ void LobbyCoordinator::handle_play(ConnectionId id, int account_id) {
         return;
     }
 
-    // The chosen instance must be this one: choose_instance may pick a different live
-    // instance that has room while this one is full, but a room can only be created
-    // in this process's own RoomRegistry -- treating any non-null pick as "proceed"
-    // would silently overshoot this instance's own capacity_per_instance.
-    const std::vector<InstanceLoad> live_instances = instances_.live_instances();
-    std::optional<std::string> chosen_instance = GameAllocator::choose_instance(live_instances, capacity_per_instance_);
-    if (!chosen_instance || *chosen_instance != instance_id_) {
-        // A different live instance has room: redirect there instead of failing
-        // outright, so the target instance can seat both players without re-running
-        // matchmaking. matched_account_id is only set on the call that completed the
-        // pairing -- that's the one call with both account ids in hand to record the
-        // handoff; the other player is notified directly within that same call.
-        std::optional<InstanceLoad> target;
-        if (chosen_instance) {
-            auto it = std::find_if(live_instances.begin(), live_instances.end(),
-                                    [&](const InstanceLoad& load) { return load.instance_id == *chosen_instance; });
-            if (it != live_instances.end()) {
-                target = *it;
-            }
-        }
-        if (target) {
-            if (matched_account_id) {
-                const int white_id = match->color == Color::w ? account_id : *matched_account_id;
-                const int black_id = match->color == Color::w ? *matched_account_id : account_id;
-                handoffs_.put(MatchHandoff{ match->room_code, white_id, black_id });
-            }
-            const std::string redirect_line =
-                LobbyReply::redirect(match->room_code, target->host, target->port).to_line();
-            send_(id, redirect_line);
-            if (matched_account_id) {
-                waiting_account_ids_.erase(
-                    std::remove(waiting_account_ids_.begin(), waiting_account_ids_.end(), *matched_account_id),
-                    waiting_account_ids_.end());
-                std::optional<ConnectionId> other_id = sessions_.id_for_account(*matched_account_id);
-                if (other_id) {
-                    send_(*other_id, redirect_line);
-                }
-            }
-            return;
-        }
-        send_(id, LobbyReply::play_fail(LobbyReply::PlayFailure::server_busy).to_line());
-        if (matched_account_id) {
-            std::optional<ConnectionId> other_id = sessions_.id_for_account(*matched_account_id);
-            if (other_id) {
-                send_(*other_id, LobbyReply::play_fail(LobbyReply::PlayFailure::server_busy).to_line());
-            }
-        }
-        return;
+    const MatchedInstance& own_match = *outcome.own_outcome;
+
+    // Handoff must be recorded here -- this is the only call site with BOTH account ids in
+    // hand. Only for a genuine redirect (a different live instance resolved), NOT for
+    // capacity-exhausted (own_match.instance_id == nullopt).
+    if (outcome.paired_account_id && own_match.instance_id && *own_match.instance_id != instance_id_) {
+        const int white_id = own_match.color == Color::w ? account_id : *outcome.paired_account_id;
+        const int black_id = own_match.color == Color::w ? *outcome.paired_account_id : account_id;
+        handoffs_.put(MatchHandoff{ own_match.room_code, white_id, black_id });
     }
 
-    GameRoom& room = allocator_(match->room_code);
-    sessions_.set_room_id(id, match->room_code);
-    room.add_member(id, match->color, account_id);
-    send_(id, LobbyReply::matched(match->room_code, match->color).to_line());
+    seat_redirect_or_fail(id, account_id, own_match);
 
-    if (!matched_account_id) {
+    if (!outcome.paired_account_id) {
         return;
     }
     waiting_account_ids_.erase(
-        std::remove(waiting_account_ids_.begin(), waiting_account_ids_.end(), *matched_account_id),
+        std::remove(waiting_account_ids_.begin(), waiting_account_ids_.end(), *outcome.paired_account_id),
         waiting_account_ids_.end());
-    std::optional<Match> other_match = matchmaking_.poll(*matched_account_id);
+    std::optional<ConnectionId> other_id = sessions_.id_for_account(*outcome.paired_account_id);
+    if (!other_id) {
+        return; // not co-located; their own instance's tick loop will discover it via poll()
+    }
+    std::optional<MatchedInstance> other_match = matchmaker_.poll(*outcome.paired_account_id);
     if (!other_match) {
+        return; // defensive: shouldn't happen, their match was just created
+    }
+    seat_redirect_or_fail(*other_id, *outcome.paired_account_id, *other_match);
+}
+
+void LobbyCoordinator::seat_redirect_or_fail(ConnectionId id, int account_id, const MatchedInstance& match) {
+    if (!match.instance_id) {
+        send_(id, LobbyReply::play_fail(LobbyReply::PlayFailure::server_busy).to_line());
         return;
     }
-    std::optional<ConnectionId> other_id = sessions_.id_for_account(*matched_account_id);
-    if (other_id) {
-        sessions_.set_room_id(*other_id, other_match->room_code);
-        room.add_member(*other_id, other_match->color, *matched_account_id);
-        send_(*other_id, LobbyReply::matched(other_match->room_code, other_match->color).to_line());
+    if (*match.instance_id != instance_id_) {
+        send_(id, LobbyReply::redirect(match.room_code, *match.host, *match.port).to_line());
+        return;
     }
+    // A fresh pairing seats both accounts across two seat_redirect_or_fail calls in the
+    // same handle_play -- find() before allocator_() so the second call reuses the room
+    // the first call just created instead of invoking the allocator a second time for
+    // what is, from the allocator's perspective, the same placement decision.
+    GameRoom* existing_room = rooms_.find(match.room_code);
+    GameRoom& room = existing_room ? *existing_room : allocator_(match.room_code);
+    sessions_.set_room_id(id, match.room_code);
+    room.add_member(id, match.color, account_id);
+    send_(id, LobbyReply::matched(match.room_code, match.color).to_line());
 }
 
 void LobbyCoordinator::handle_resume(ConnectionId id, int account_id, const std::string& room_code) {
