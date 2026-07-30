@@ -6,7 +6,9 @@
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "lobby/RedisMatchHandoffStore.h"
 #include "server/GameServer.h"
+#include "server/RedisPubSubChannel.h"
 #include "server/ServerConfig.h"
+#include "server/ShardChannelNames.h"
 
 #include <atomic>
 #include <chrono>
@@ -15,8 +17,10 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <thread>
+#include <utility>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -113,26 +117,60 @@ std::unique_ptr<MatchHandoffStore> make_match_handoff_store() {
     return std::make_unique<InMemoryMatchHandoffStore>();
 }
 
+// A Shard never listens for clients directly -- it only ever talks to a Gateway, over
+// the same REDIS_URL already used for InstanceDirectory/MatchHandoffStore. Required,
+// not optional: without it there is no way for this process to receive anything.
+std::pair<std::string, int> require_redis_url() {
+    const std::optional<std::string> redis_url = read_env("REDIS_URL");
+    if (!redis_url) {
+        throw std::runtime_error("REDIS_URL is required -- a Shard only talks to a Gateway, never to clients directly");
+    }
+    const size_t colon = redis_url->find(':');
+    if (colon == std::string::npos) {
+        throw std::runtime_error("REDIS_URL must be host:port, got: " + *redis_url);
+    }
+    return { redis_url->substr(0, colon), std::stoi(redis_url->substr(colon + 1)) };
+}
+
 int run() {
     auto accounts = make_account_store();
     auto instances = make_instance_directory();
     auto handoffs = make_match_handoff_store();
-    const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
     const std::string instance_id = ServerConfig::resolve_instance_id(read_env("KFC_INSTANCE_ID"), "local");
     const std::string host = ServerConfig::resolve_host(read_env("KFC_HOST"), constants::kServerHost);
+    const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
+    const auto [redis_host, redis_port] = require_redis_url();
 
-    GameServer server(*accounts, *instances, *handoffs, &Parser::standard_starting_board,
-                       GameEngine::kDefaultMoveMsPerCell,
-                       [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
-                       nullptr, instance_id, host, port);
-    server.start(port);
-    std::cout << "Listening on port " << server.port() << " as instance '" << instance_id << "'...\n";
+    RedisPubSubChannel channel(redis_host, redis_port, shard_channel_names::cmd(instance_id),
+                                shard_channel_names::reply(instance_id));
+
+    GameServer server(
+        *accounts, *instances, *handoffs, &Parser::standard_starting_board, GameEngine::kDefaultMoveMsPerCell,
+        [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
+        [&channel](const std::string&, const GameRoom& room, const std::string& payload) {
+            for (const Member& member : room.members()) {
+                channel.publish(member.id, payload);
+            }
+        },
+        instance_id, host, port, [&channel](ConnectionId id, const std::string& line) { channel.publish(id, line); });
+
+    server.start_ticking();
+    std::thread redis_thread([&channel, &server] {
+        channel.run([&server](ConnectionId id, const std::string& line) { server.handle_line(id, line); });
+    });
+
+    std::cout << "Listening as instance '" << instance_id << "' via Redis (" << redis_host << ":" << redis_port
+              << ")...\n";
 
     while (!shutdown_requested) {
         std::this_thread::sleep_for(std::chrono::milliseconds(constants::kShutdownPollMs));
     }
 
     std::cout << "Shutting down...\n";
+    channel.stop();
+    if (redis_thread.joinable()) {
+        redis_thread.join();
+    }
     server.stop();
     return 0;
 }
