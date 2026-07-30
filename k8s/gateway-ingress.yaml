@@ -1,0 +1,32 @@
+# OPTIONAL alternative to gateway.yaml's LoadBalancer Service -- use this instead if you
+# want the gateway behind a shared Ingress controller (e.g. to reuse one cloud LB/domain
+# across multiple apps) rather than provisioning a dedicated cloud LoadBalancer just for
+# this service. If you use this file, change gateway.yaml's Service `type` from
+# LoadBalancer to ClusterIP first (an Ingress routes to a ClusterIP Service; running both
+# just gives you two public entry points to the same pods).
+#
+# Assumes an nginx ingress controller (the annotations below are nginx-specific). The
+# raised proxy timeouts matter here specifically because this is a long-lived websocket
+# connection, not a request/response HTTP call -- nginx's defaults (60s) would silently
+# drop an idle-but-alive game connection.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kfc-gateway
+  namespace: kungfuchess
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: kungfuchess.example.com # replace with your real hostname
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kfc-gateway
+                port:
+                  number: 9002

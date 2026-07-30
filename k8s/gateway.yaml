@@ -1,0 +1,50 @@
+# kfc_gateway: the ONLY client-facing service (see docker-compose.yml's `gateway`, the
+# lone `ports:` entry in the whole stack). Safe to run multiple replicas: each real
+# websocket connection lives on exactly one gateway pod for its whole lifetime (a normal
+# Service just picks one pod at connect time), and that pod's GatewayRoutingTable only
+# ever tracks the connections it personally holds -- unlike matchmaker.yaml, there's no
+# shared in-process state here that a second replica would fragment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kfc-gateway
+  namespace: kungfuchess
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kfc-gateway
+  template:
+    metadata:
+      labels:
+        app: kfc-gateway
+    spec:
+      containers:
+        - name: kfc-gateway
+          image: kungfuchess/kfc-gateway:latest # placeholder -- build target `gateway`, push to your registry
+          envFrom:
+            - configMapRef:
+                name: kfc-config
+          ports:
+            - containerPort: 9002
+          # No readiness/liveness probe: no HTTP endpoint exists, the client protocol is
+          # raw websocket only -- same "container running = ready" fallback used
+          # elsewhere in this manifest set.
+---
+# Public entry point. LoadBalancer is the simplest correct choice for a raw
+# websocket/TCP service (works with any cloud LB, no L7 websocket-upgrade config to get
+# right). If you'd rather route through a shared Ingress controller instead of one
+# cloud LoadBalancer per service, see gateway-ingress.yaml for the alternative -- pick
+# ONE of the two, not both.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kfc-gateway
+  namespace: kungfuchess
+spec:
+  type: LoadBalancer
+  selector:
+    app: kfc-gateway
+  ports:
+    - port: 9002
+      targetPort: 9002
