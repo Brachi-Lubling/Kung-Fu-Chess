@@ -1,0 +1,67 @@
+# Game Shard (kfc_server / Kung-Fu-Chess.Server) -- the authoritative GameEngine
+# instances. docker-compose.yml models this as two hand-written services (`server`,
+# `server2`) with distinct KFC_INSTANCE_ID/KFC_HOST literals. That doesn't translate
+# 1:1 to k8s: a plain Deployment with replicas: 2 would give every pod the SAME
+# KFC_INSTANCE_ID/KFC_HOST, which breaks InstanceDirectory (two "different" instances
+# reporting identical identity/address) and the redirect/resume handoff (which needs a
+# real, reachable host:port per instance to send a client to).
+#
+# Mapped instead to a StatefulSet: each pod gets a stable name (kfc-shard-0,
+# kfc-shard-1, ...) and, via the headless Service below, a stable DNS name
+# (kfc-shard-0.kfc-shard-headless.kungfuchess.svc.cluster.local). The downward API
+# injects that pod's own name, which becomes both KFC_INSTANCE_ID and the host half of
+# KFC_HOST -- so this scales to N shards by editing `replicas:` alone, no per-pod
+# manifest needed the way docker-compose.yml needed a whole extra `server2:` block.
+# replicas: 2 here only because that's what docker-compose.yml currently runs; raise
+# it freely (this is exactly the case GameAllocator's bin-packing / InstanceDirectory
+# were built to handle).
+apiVersion: v1
+kind: Service
+metadata:
+  name: kfc-shard-headless
+  namespace: kungfuchess
+spec:
+  clusterIP: None
+  selector:
+    app: kfc-shard
+  ports:
+    - port: 9002
+      targetPort: 9002
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kfc-shard
+  namespace: kungfuchess
+spec:
+  serviceName: kfc-shard-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kfc-shard
+  template:
+    metadata:
+      labels:
+        app: kfc-shard
+    spec:
+      containers:
+        - name: kfc-shard
+          image: kungfuchess/kfc-shard:latest # placeholder -- build target `runtime`, push to your registry
+          envFrom:
+            - configMapRef:
+                name: kfc-config
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: KFC_INSTANCE_ID
+              value: "$(POD_NAME)"
+            - name: KFC_HOST
+              value: "$(POD_NAME).kfc-shard-headless.kungfuchess.svc.cluster.local"
+          ports:
+            - containerPort: 9002
+          # No readiness/liveness probe: a Shard has no client-facing port to poll in
+          # production (it only ever talks to the Gateway/other shards over Redis) and
+          # no HTTP healthcheck exists -- same "container running = ready" fallback as
+          # auth.yaml/matchmaker.yaml, matching compose's `service_started` semantics.
