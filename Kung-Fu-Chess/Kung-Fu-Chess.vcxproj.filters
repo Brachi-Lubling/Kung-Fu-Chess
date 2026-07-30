@@ -150,6 +150,12 @@
     <ClCompile Include="src\auth\AccountQueryReply.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\matchmaker\MatchmakingQuery.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\matchmaker\MatchmakingQueryReply.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\auth\AuthCommandProcessor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -330,6 +336,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\auth\AccountQueryReply.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\matchmaker\MatchmakingQuery.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\matchmaker\MatchmakingQueryReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\auth\AuthCommandProcessor.h">

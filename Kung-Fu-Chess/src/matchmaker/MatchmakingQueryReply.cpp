@@ -1,0 +1,148 @@
+#include "matchmaker/MatchmakingQueryReply.h"
+
+#include "protocol/ProtocolTokens.h"
+#include "protocol/TokenUtils.h"
+
+namespace {
+
+std::string color_to_token(Color color) {
+    return std::string(1, TokenUtils::char_from_color(color));
+}
+
+std::optional<Color> color_from_token(const std::string& token) {
+    if (token.size() != 1) {
+        return std::nullopt;
+    }
+    return TokenUtils::color_from_char(token[0]);
+}
+
+std::optional<uint16_t> port_from_token(const std::string& token) {
+    try {
+        const int parsed = std::stoi(token);
+        if (parsed < 1 || parsed > 65535) {
+            return std::nullopt;
+        }
+        return static_cast<uint16_t>(parsed);
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+}
+
+}
+
+MatchmakingQueryReply::MatchmakingQueryReply(Kind kind, std::optional<std::string> room_code,
+                                              std::optional<Color> color, std::optional<std::string> instance_id,
+                                              std::optional<std::string> host, std::optional<uint16_t> port,
+                                              std::optional<bool> did_cancel, std::optional<long long> waiting_ms)
+    : kind_(kind),
+      room_code_(std::move(room_code)),
+      color_(color),
+      instance_id_(std::move(instance_id)),
+      host_(std::move(host)),
+      port_(port),
+      did_cancel_(did_cancel),
+      waiting_ms_(waiting_ms) {
+}
+
+MatchmakingQueryReply MatchmakingQueryReply::matched(const std::string& room_code, Color color,
+                                                      const std::string& instance_id, const std::string& host,
+                                                      uint16_t port) {
+    return MatchmakingQueryReply(Kind::matched, room_code, color, instance_id, host, port, std::nullopt,
+                                  std::nullopt);
+}
+
+MatchmakingQueryReply MatchmakingQueryReply::waiting() {
+    return MatchmakingQueryReply(Kind::waiting, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                                  std::nullopt, std::nullopt);
+}
+
+MatchmakingQueryReply MatchmakingQueryReply::not_found() {
+    return MatchmakingQueryReply(Kind::not_found, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                                  std::nullopt, std::nullopt, std::nullopt);
+}
+
+MatchmakingQueryReply MatchmakingQueryReply::cancelled(bool did_cancel) {
+    return MatchmakingQueryReply(Kind::cancelled, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                                  std::nullopt, did_cancel, std::nullopt);
+}
+
+MatchmakingQueryReply MatchmakingQueryReply::elapsed(std::optional<long long> waiting_ms) {
+    return MatchmakingQueryReply(Kind::elapsed, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                                  std::nullopt, waiting_ms);
+}
+
+std::string MatchmakingQueryReply::to_line() const {
+    switch (kind_) {
+        case Kind::matched:
+            return protocol_tokens::kMatchmakingMatched + " " + *room_code_ + " " + color_to_token(*color_) + " " +
+                   *instance_id_ + " " + *host_ + " " + std::to_string(*port_);
+        case Kind::waiting:
+            return protocol_tokens::kMatchmakingWaiting;
+        case Kind::not_found:
+            return protocol_tokens::kMatchmakingNotFound;
+        case Kind::cancelled:
+            return protocol_tokens::kMatchmakingCancelled + " " + (*did_cancel_ ? "1" : "0");
+        case Kind::elapsed:
+            if (waiting_ms_.has_value()) {
+                return protocol_tokens::kMatchmakingElapsed + " " + std::to_string(*waiting_ms_);
+            }
+            return protocol_tokens::kMatchmakingElapsed;
+    }
+    return protocol_tokens::kMatchmakingNotFound;
+}
+
+std::optional<MatchmakingQueryReply> MatchmakingQueryReply::from_line(const std::string& line) {
+    std::vector<std::string> tokens = TokenUtils::tokenize(line);
+    if (tokens.empty()) {
+        return std::nullopt;
+    }
+
+    if (tokens[0] == protocol_tokens::kMatchmakingMatched && tokens.size() == 6) {
+        std::optional<Color> color = color_from_token(tokens[2]);
+        std::optional<uint16_t> port = port_from_token(tokens[5]);
+        if (!color.has_value() || !port.has_value()) {
+            return std::nullopt;
+        }
+        return MatchmakingQueryReply::matched(tokens[1], *color, tokens[3], tokens[4], *port);
+    }
+
+    if (tokens[0] == protocol_tokens::kMatchmakingWaiting && tokens.size() == 1) {
+        return MatchmakingQueryReply::waiting();
+    }
+
+    if (tokens[0] == protocol_tokens::kMatchmakingNotFound && tokens.size() == 1) {
+        return MatchmakingQueryReply::not_found();
+    }
+
+    if (tokens[0] == protocol_tokens::kMatchmakingCancelled && tokens.size() == 2) {
+        if (tokens[1] == "1") {
+            return MatchmakingQueryReply::cancelled(true);
+        }
+        if (tokens[1] == "0") {
+            return MatchmakingQueryReply::cancelled(false);
+        }
+        return std::nullopt;
+    }
+
+    if (tokens[0] == protocol_tokens::kMatchmakingElapsed) {
+        if (tokens.size() == 1) {
+            return MatchmakingQueryReply::elapsed(std::nullopt);
+        }
+        if (tokens.size() == 2) {
+            try {
+                return MatchmakingQueryReply::elapsed(std::stoll(tokens[1]));
+            } catch (const std::exception&) {
+                return std::nullopt;
+            }
+        }
+        return std::nullopt;
+    }
+
+    return std::nullopt;
+}
+
+bool MatchmakingQueryReply::operator==(const MatchmakingQueryReply& other) const {
+    return kind_ == other.kind_ && room_code_ == other.room_code_ && color_ == other.color_ &&
+           instance_id_ == other.instance_id_ && host_ == other.host_ && port_ == other.port_ &&
+           did_cancel_ == other.did_cancel_ && waiting_ms_ == other.waiting_ms_;
+}

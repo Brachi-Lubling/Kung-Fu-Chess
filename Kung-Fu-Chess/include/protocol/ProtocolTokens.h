@@ -51,6 +51,19 @@ inline const std::string kAccountQueryOk = "account_query_ok";
 inline const std::string kAccountQueryNotFound = "account_query_not_found";
 inline const std::string kAccountQueryError = "account_query_error";
 
+// Shard -> Matchmaker service (internal RPC, never seen by a game client)
+inline const std::string kMatchmakingEnqueue = "mm_enqueue";
+inline const std::string kMatchmakingPoll = "mm_poll";
+inline const std::string kMatchmakingCancel = "mm_cancel";
+inline const std::string kMatchmakingWaitingMs = "mm_waiting_ms";
+
+// Matchmaker service -> Shard
+inline const std::string kMatchmakingMatched = "mm_matched";
+inline const std::string kMatchmakingWaiting = "mm_waiting";
+inline const std::string kMatchmakingNotFound = "mm_not_found";
+inline const std::string kMatchmakingCancelled = "mm_cancelled";
+inline const std::string kMatchmakingElapsed = "mm_elapsed";
+
 // Seat occupancy payload
 inline const std::string kSeatTaken = "1";
 inline const std::string kSeatFree = "0";

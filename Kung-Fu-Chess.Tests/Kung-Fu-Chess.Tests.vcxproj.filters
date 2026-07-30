@@ -100,6 +100,9 @@
     <Filter Include="AccountRequestDispatcher">
       <UniqueIdentifier>{e5f6a7b8-5678-4e5f-b06b-7c8d9e0f1a2b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Matchmaker">
+      <UniqueIdentifier>{f6a7b8c9-6789-4f6a-b17c-8d9e0f1a2b3c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="AuthCommandProcessor">
       <UniqueIdentifier>{cfca12b1-c8f4-435e-84b9-6ae2c4806342}</UniqueIdentifier>
     </Filter>
@@ -264,6 +267,12 @@
     </ClCompile>
     <ClCompile Include="src\AccountQuery\AccountQueryReplyTests.cpp">
       <Filter>AccountQuery</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Matchmaker\MatchmakingQueryTests.cpp">
+      <Filter>Matchmaker</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Matchmaker\MatchmakingQueryReplyTests.cpp">
+      <Filter>Matchmaker</Filter>
     </ClCompile>
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp">
       <Filter>AuthCommand</Filter>
