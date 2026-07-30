@@ -12,6 +12,7 @@ WORKDIR /src
 COPY CMakeLists.txt ./
 COPY Kung-Fu-Chess ./Kung-Fu-Chess
 COPY Kung-Fu-Chess.Server ./Kung-Fu-Chess.Server
+COPY Kung-Fu-Chess.Gateway ./Kung-Fu-Chess.Gateway
 COPY third_party ./third_party
 
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \

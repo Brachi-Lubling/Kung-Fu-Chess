@@ -3,9 +3,11 @@
 # wire-protocol/allocation layer without pulling in the game engine at all:
 #
 # - kfc_wire: wire DTOs (Command/LobbyCommand/AuthCommand/LobbyReply/AuthReply),
-#   ConnectionRegistry (hdl<->ConnectionId), and instance allocation/discovery
-#   (GameAllocator, InstanceDirectory). Zero GameEngine/GameRoom/AccountStore
-#   dependency -- verified by reading every #include in this file list.
+#   ConnectionRegistry (hdl<->ConnectionId), instance allocation/discovery
+#   (GameAllocator, InstanceDirectory), env-var config parsing (ServerConfig), and the
+#   Gateway's own routing core (GatewayRoutingTable, GatewayServer). Zero GameEngine/
+#   GameRoom/AccountStore dependency -- verified by reading every #include in this file
+#   list. This is what kfc_gateway links; kfc_server never needs it in isolation.
 # - kfc_core: everything else (engine, pieces, board rules, GameServer,
 #   LobbyCoordinator, RoomRegistry, SessionStore, AccountStore backends,
 #   MatchHandoffStore backends, rating). Publicly links kfc_wire, since GameServer/
@@ -29,21 +31,25 @@ add_library(kfc_wire STATIC
     src/gateway/GatewayRoutingTable.cpp
     src/gateway/GatewayServer.cpp
     src/server/ConnectionRegistry.cpp
+    src/server/RedisPubSubChannel.cpp
     src/allocator/GameAllocator.cpp
     src/allocator/InMemoryInstanceDirectory.cpp
     src/allocator/RedisInstanceDirectory.cpp
+    src/server/ServerConfig.cpp
 )
 
 target_include_directories(kfc_wire PUBLIC
     include
+    ${THIRD_PARTY_DIR}/asio/include
     ${THIRD_PARTY_DIR}/websocketpp
     ${HIREDIS_INCLUDE_DIRS}
 )
 
-# _WEBSOCKETPP_CPP11_STL_ is needed here too: ConnectionRegistry.h includes
-# websocketpp/common/connection_hdl.hpp, which picks std:: smart pointers only when
-# this is defined (falls back to Boost otherwise, which isn't vendored in this repo).
+# ASIO_STANDALONE/_WEBSOCKETPP_CPP11_STL_ are needed here (not just kfc_core): the
+# Gateway (kfc_gateway, linking kfc_wire only) runs a full websocketpp::server<asio> to
+# accept client sockets, the same real transport GameServer uses.
 target_compile_definitions(kfc_wire PUBLIC
+    ASIO_STANDALONE
     _WEBSOCKETPP_CPP11_STL_
 )
 
@@ -77,9 +83,7 @@ add_library(kfc_core STATIC
     src/server/GameServer.cpp
     src/server/GameRoom.cpp
     src/server/RoomRegistry.cpp
-    src/server/RedisPubSubChannel.cpp
     src/server/SessionStore.cpp
-    src/server/ServerConfig.cpp
     src/lobby/MatchmakingQueue.cpp
     src/rating/EloRating.cpp
     src/rating/GameRatingUpdater.cpp
@@ -94,17 +98,12 @@ add_library(kfc_core STATIC
     ${THIRD_PARTY_DIR}/sqlite/sqlite3.c
 )
 
+# asio/websocketpp include dirs and ASIO_STANDALONE/_WEBSOCKETPP_CPP11_STL_ come
+# transitively from the PUBLIC link to kfc_wire below -- no need to repeat them here.
 target_include_directories(kfc_core PUBLIC
     include
-    ${THIRD_PARTY_DIR}/asio/include
-    ${THIRD_PARTY_DIR}/websocketpp
     ${THIRD_PARTY_DIR}/json
     ${THIRD_PARTY_DIR}/sqlite
-)
-
-target_compile_definitions(kfc_core PUBLIC
-    ASIO_STANDALONE
-    _WEBSOCKETPP_CPP11_STL_
 )
 
 target_link_libraries(kfc_core PUBLIC

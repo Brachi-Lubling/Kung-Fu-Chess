@@ -16,3 +16,4 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(Kung-Fu-Chess)
 add_subdirectory(Kung-Fu-Chess.Server)
+add_subdirectory(Kung-Fu-Chess.Gateway)
