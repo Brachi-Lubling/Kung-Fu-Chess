@@ -144,6 +144,12 @@
     <ClCompile Include="src\lobby\LobbyReply.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\auth\AccountQuery.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\auth\AccountQueryReply.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\auth\AuthCommandProcessor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -312,6 +318,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\lobby\LobbyReply.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\auth\AccountQuery.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\auth\AccountQueryReply.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\auth\AuthCommandProcessor.h">

@@ -41,6 +41,16 @@ inline const std::string kServerBusy = "server_busy";
 // Any reason or failure a peer sent that this build does not recognise.
 inline const std::string kUnknown = "unknown";
 
+// Shard -> Auth service (internal RPC over RedisRequestClient/RedisRequestServer, never
+// seen by a game client)
+inline const std::string kAccountRating = "account_rating";
+inline const std::string kAccountApplyRatingDelta = "account_apply_rating_delta";
+
+// Auth service -> Shard
+inline const std::string kAccountQueryOk = "account_query_ok";
+inline const std::string kAccountQueryNotFound = "account_query_not_found";
+inline const std::string kAccountQueryError = "account_query_error";
+
 // Seat occupancy payload
 inline const std::string kSeatTaken = "1";
 inline const std::string kSeatFree = "0";

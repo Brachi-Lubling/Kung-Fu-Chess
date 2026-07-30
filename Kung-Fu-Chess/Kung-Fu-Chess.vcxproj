@@ -187,6 +187,8 @@
     <ClCompile Include="src\lobby\LobbyCommand.cpp" />
     <ClCompile Include="src\auth\AuthReply.cpp" />
     <ClCompile Include="src\lobby\LobbyReply.cpp" />
+    <ClCompile Include="src\auth\AccountQuery.cpp" />
+    <ClCompile Include="src\auth\AccountQueryReply.cpp" />
     <ClCompile Include="src\auth\AuthCommandProcessor.cpp" />
     <ClCompile Include="src\auth\BCryptAlgorithmHandle.cpp" />
     <ClCompile Include="src\auth\BCryptHashHandle.cpp" />
@@ -256,6 +258,8 @@
     <ClInclude Include="include\lobby\LobbyCommand.h" />
     <ClInclude Include="include\auth\AuthReply.h" />
     <ClInclude Include="include\lobby\LobbyReply.h" />
+    <ClInclude Include="include\auth\AccountQuery.h" />
+    <ClInclude Include="include\auth\AccountQueryReply.h" />
     <ClInclude Include="include\auth\AuthCommandProcessor.h" />
     <ClInclude Include="include\auth\BCryptAlgorithmHandle.h" />
     <ClInclude Include="include\auth\BCryptHashHandle.h" />
