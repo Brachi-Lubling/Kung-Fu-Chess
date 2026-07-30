@@ -34,12 +34,7 @@ GameServer::GameServer(AccountStore& accounts, InstanceDirectory& instances, Mat
       rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(
           rooms_, sessions_, accounts_, instances, handoffs,
-          [this](ConnectionId id, const std::string& line) {
-              std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);
-              if (hdl) {
-                  send_to(*hdl, line);
-              }
-          },
+          [this](ConnectionId id, const std::string& line) { send_to_id(id, line); },
           nullptr, constants::kCapacityPerInstance, std::move(instance_id), std::move(host), port) {
     if (!publisher_) {
         publisher_ = [this](const std::string&, const GameRoom& room, const std::string& payload) {
@@ -150,41 +145,50 @@ void GameServer::on_message(websocketpp::connection_hdl hdl, WsServer::message_p
     if (!id) {
         return;
     }
-    std::optional<Session> session = sessions_.find(*id);
+    handle_line(*id, msg->get_payload());
+}
+
+void GameServer::handle_line(ConnectionId id, const std::string& line) {
+    std::optional<Session> session = sessions_.find(id);
     if (!session) {
         return;
     }
-    const std::string& line = msg->get_payload();
 
-    if (try_handle_auth(hdl, *id, session->account_id.has_value(), line)) {
+    if (try_handle_auth(id, session->account_id.has_value(), line)) {
         return;
     }
     if (session->account_id.has_value() && !session->room_id.has_value() &&
-        lobby_.try_handle(*id, *session->account_id, line)) {
+        lobby_.try_handle(id, *session->account_id, line)) {
         return;
     }
     if (!session->account_id.has_value() || !session->room_id.has_value()) {
         return;
     }
-    rooms_.get_or_create(*session->room_id).apply_command(*id, line);
+    rooms_.get_or_create(*session->room_id).apply_command(id, line);
 }
 
-bool GameServer::try_handle_auth(websocketpp::connection_hdl hdl, ConnectionId id, bool already_logged_in,
-                                  const std::string& line) {
+bool GameServer::try_handle_auth(ConnectionId id, bool already_logged_in, const std::string& line) {
     std::optional<AuthCommand> auth_command = AuthCommand::from_line(line);
     if (!auth_command) {
         return false;
     }
     if (already_logged_in) {
-        send_to(hdl, AuthReply::fail(AuthReply::Reason::already_logged_in).to_line());
+        send_to_id(id, AuthReply::fail(AuthReply::Reason::already_logged_in).to_line());
         return true;
     }
     AuthReply reply = AuthCommandProcessor::apply(accounts_, *auth_command);
-    send_to(hdl, reply.to_line());
+    send_to_id(id, reply.to_line());
     if (reply.kind() == AuthReply::Kind::ok) {
         sessions_.set_account_id(id, *reply.account_id());
     }
     return true;
+}
+
+void GameServer::send_to_id(ConnectionId id, const std::string& payload) {
+    std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);
+    if (hdl) {
+        send_to(*hdl, payload);
+    }
 }
 
 uint16_t GameServer::port() const {

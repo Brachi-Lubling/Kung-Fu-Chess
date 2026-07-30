@@ -81,8 +81,13 @@ private:
 
     void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
 
-    bool try_handle_auth(websocketpp::connection_hdl hdl, ConnectionId id, bool already_logged_in,
-                          const std::string& line);
+    // Transport-agnostic dispatch: auth vs lobby vs in-room command, purely by
+    // ConnectionId. Never touches a websocketpp handle directly.
+    void handle_line(ConnectionId id, const std::string& line);
+
+    bool try_handle_auth(ConnectionId id, bool already_logged_in, const std::string& line);
+
+    void send_to_id(ConnectionId id, const std::string& payload);
 
     BoardFactory board_factory_;
     long long move_ms_per_cell_;
