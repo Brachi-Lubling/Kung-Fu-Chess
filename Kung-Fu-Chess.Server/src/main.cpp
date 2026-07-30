@@ -2,6 +2,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "allocator/RedisInstanceDirectory.h"
 #include "auth/PostgresAccountStore.h"
+#include "auth/RemoteAccountStore.h"
 #include "auth/SqliteAccountStore.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "lobby/RedisMatchHandoffStore.h"
@@ -73,9 +74,17 @@ std::optional<std::string> read_env(const char* name) {
 
 #endif
 
-// DATABASE_URL selects the backend so ops can point at Postgres without a
+// AUTH_SERVICE (any non-empty value) routes account calls through kfc_auth over the same
+// Redis connection every other Shard-wide seam already uses -- DATABASE_URL is then
+// ignored, since kfc_auth is the one process left that still owns a real DB connection.
+// Otherwise DATABASE_URL selects a local backend so ops can point at Postgres without a
 // rebuild; any other value (or unset) keeps the local SQLite file default.
-std::unique_ptr<AccountStore> make_account_store() {
+std::unique_ptr<AccountStore> make_account_store(const std::string& redis_host, int redis_port,
+                                                  const std::string& instance_id) {
+    if (read_env("AUTH_SERVICE")) {
+        return std::make_unique<RemoteAccountStore>(redis_host, redis_port, instance_id);
+    }
+
     const std::optional<std::string> database_url = read_env("DATABASE_URL");
     if (database_url) {
         if (database_url->rfind("postgresql://", 0) == 0 || database_url->rfind("postgres://", 0) == 0) {
@@ -133,13 +142,14 @@ std::pair<std::string, int> require_redis_url() {
 }
 
 int run() {
-    auto accounts = make_account_store();
+    const auto [redis_host, redis_port] = require_redis_url();
+    const std::string instance_id = ServerConfig::resolve_instance_id(read_env("KFC_INSTANCE_ID"), "local");
+
+    auto accounts = make_account_store(redis_host, redis_port, instance_id);
     auto instances = make_instance_directory();
     auto handoffs = make_match_handoff_store();
-    const std::string instance_id = ServerConfig::resolve_instance_id(read_env("KFC_INSTANCE_ID"), "local");
     const std::string host = ServerConfig::resolve_host(read_env("KFC_HOST"), constants::kServerHost);
     const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
-    const auto [redis_host, redis_port] = require_redis_url();
 
     RedisPubSubChannel channel(redis_host, redis_port, shard_channel_names::cmd(instance_id),
                                 shard_channel_names::reply(instance_id));
