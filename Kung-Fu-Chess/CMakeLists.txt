@@ -100,6 +100,7 @@ add_library(kfc_core STATIC
     src/auth/InMemoryAccountStore.cpp
     src/auth/SqliteAccountStore.cpp
     src/auth/PostgresAccountStore.cpp
+    src/auth/RemoteAccountStore.cpp
     ${THIRD_PARTY_DIR}/sqlite/sqlite3.c
 )
 

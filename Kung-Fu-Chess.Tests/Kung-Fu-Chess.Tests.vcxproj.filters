@@ -292,6 +292,9 @@
     <ClCompile Include="src\AccountStore\AccountStoreTests.cpp">
       <Filter>AccountStore</Filter>
     </ClCompile>
+    <ClCompile Include="src\AccountStore\RemoteAccountStoreTests.cpp">
+      <Filter>AccountStore</Filter>
+    </ClCompile>
     <ClCompile Include="src\AuthCommandProcessor\AuthCommandProcessorTests.cpp">
       <Filter>AuthCommandProcessor</Filter>
     </ClCompile>

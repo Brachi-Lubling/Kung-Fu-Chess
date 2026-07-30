@@ -39,4 +39,12 @@ namespace constants {
     // caller still finds its reply, without leaking keys forever if a caller crashes
     // mid-request.
     inline constexpr int kRpcReplyTtlSeconds = 30;
+
+    // The one shared work queue every Shard's RemoteAccountStore pushes onto and every
+    // kfc_auth replica BRPOPs from.
+    inline const std::string kAuthRequestQueue = "kfc:auth:requests";
+    // How long a Shard's RemoteAccountStore waits for kfc_auth to reply before treating the
+    // call as failed -- long enough to tolerate a brief kfc_auth restart, short enough that
+    // a player logging in notices a real failure rather than an indefinite hang.
+    inline constexpr int kAuthRequestTimeoutSeconds = 5;
 }
