@@ -35,6 +35,11 @@ public:
     Matchmaker(const Matchmaker&) = delete;
     Matchmaker& operator=(const Matchmaker&) = delete;
 
+    // Mirrors MatchmakingQueue::tick exactly -- advances the clock waiting_ms() reports
+    // against. Something must call this periodically in real wall-clock terms, or
+    // waiting_ms() stays frozen and no caller can ever detect a real timeout.
+    virtual void tick(int milliseconds) = 0;
+
     // Mirrors MatchmakingQueue::enqueue's own signature exactly: returns the other
     // account's id if this call completed a pairing with someone already waiting.
     virtual std::optional<int> enqueue(int account_id, int rating) = 0;

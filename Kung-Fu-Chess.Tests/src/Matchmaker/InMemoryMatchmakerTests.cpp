@@ -87,6 +87,18 @@ TEST_CASE("when no live instance has room, the match still resolves but with no 
     CHECK(outcome->port == std::nullopt);
 }
 
+TEST_CASE("tick advances the clock waiting_ms reports against") {
+    InMemoryInstanceDirectory instances;
+    instances.report_heartbeat("local", "localhost", 9002, 0);
+    InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/20);
+
+    matchmaker.enqueue(1, 1200);
+    matchmaker.tick(500);
+    matchmaker.tick(250);
+
+    CHECK(matchmaker.waiting_ms(1) == 750);
+}
+
 TEST_CASE("cancel and waiting_ms pass through to the underlying queue") {
     InMemoryInstanceDirectory instances;
     instances.report_heartbeat("local", "localhost", 9002, 0);

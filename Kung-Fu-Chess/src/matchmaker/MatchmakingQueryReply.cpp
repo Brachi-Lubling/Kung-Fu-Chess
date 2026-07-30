@@ -66,6 +66,11 @@ MatchmakingQueryReply MatchmakingQueryReply::cancelled(bool did_cancel) {
                                   std::nullopt, did_cancel, std::nullopt);
 }
 
+MatchmakingQueryReply MatchmakingQueryReply::capacity_exhausted() {
+    return MatchmakingQueryReply(Kind::capacity_exhausted, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                                  std::nullopt, std::nullopt, std::nullopt);
+}
+
 MatchmakingQueryReply MatchmakingQueryReply::elapsed(std::optional<long long> waiting_ms) {
     return MatchmakingQueryReply(Kind::elapsed, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
                                   std::nullopt, waiting_ms);
@@ -87,6 +92,8 @@ std::string MatchmakingQueryReply::to_line() const {
                 return protocol_tokens::kMatchmakingElapsed + " " + std::to_string(*waiting_ms_);
             }
             return protocol_tokens::kMatchmakingElapsed;
+        case Kind::capacity_exhausted:
+            return protocol_tokens::kMatchmakingCapacityExhausted;
     }
     return protocol_tokens::kMatchmakingNotFound;
 }
@@ -122,6 +129,10 @@ std::optional<MatchmakingQueryReply> MatchmakingQueryReply::from_line(const std:
             return MatchmakingQueryReply::cancelled(false);
         }
         return std::nullopt;
+    }
+
+    if (tokens[0] == protocol_tokens::kMatchmakingCapacityExhausted && tokens.size() == 1) {
+        return MatchmakingQueryReply::capacity_exhausted();
     }
 
     if (tokens[0] == protocol_tokens::kMatchmakingElapsed) {

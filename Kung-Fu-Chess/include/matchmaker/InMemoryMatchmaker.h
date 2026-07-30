@@ -17,6 +17,8 @@ class InMemoryMatchmaker : public Matchmaker {
 public:
     InMemoryMatchmaker(InstanceDirectory& instances, int capacity_per_instance);
 
+    void tick(int milliseconds) override;
+
     std::optional<int> enqueue(int account_id, int rating) override;
 
     std::optional<MatchedInstance> poll(int account_id) override;

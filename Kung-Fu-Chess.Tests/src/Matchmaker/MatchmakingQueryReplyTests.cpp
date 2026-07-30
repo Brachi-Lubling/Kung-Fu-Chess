@@ -62,6 +62,14 @@ TEST_CASE("to_line encodes every kind") {
     CHECK(MatchmakingQueryReply::cancelled(false).to_line() == "mm_cancelled 0");
     CHECK(MatchmakingQueryReply::elapsed(std::nullopt).to_line() == "mm_elapsed");
     CHECK(MatchmakingQueryReply::elapsed(3600000).to_line() == "mm_elapsed 3600000");
+    CHECK(MatchmakingQueryReply::capacity_exhausted().to_line() == "mm_capacity_exhausted");
+}
+
+TEST_CASE("capacity_exhausted carries nothing and round-trips") {
+    MatchmakingQueryReply reply = MatchmakingQueryReply::capacity_exhausted();
+    CHECK(reply.kind() == MatchmakingQueryReply::Kind::capacity_exhausted);
+    CHECK(reply.room_code() == std::nullopt);
+    CHECK(MatchmakingQueryReply::from_line("mm_capacity_exhausted") == reply);
 }
 
 TEST_CASE("from_line is the inverse of to_line for every kind") {

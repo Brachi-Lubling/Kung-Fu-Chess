@@ -192,6 +192,7 @@
     <ClCompile Include="src\Matchmaker\MatchmakingQueryTests.cpp" />
     <ClCompile Include="src\Matchmaker\MatchmakingQueryReplyTests.cpp" />
     <ClCompile Include="src\Matchmaker\InMemoryMatchmakerTests.cpp" />
+    <ClCompile Include="src\Matchmaker\MatchmakingRequestDispatcherTests.cpp" />
     <ClCompile Include="src\TokenUtils\TokenUtilsTests.cpp" />
     <ClCompile Include="src\RoomCodeGenerator\RoomCodeGeneratorTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerTests.cpp" />

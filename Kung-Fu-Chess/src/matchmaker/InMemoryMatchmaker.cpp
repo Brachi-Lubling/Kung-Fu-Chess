@@ -8,6 +8,10 @@ InMemoryMatchmaker::InMemoryMatchmaker(InstanceDirectory& instances, int capacit
     : instances_(instances), capacity_per_instance_(capacity_per_instance) {
 }
 
+void InMemoryMatchmaker::tick(int milliseconds) {
+    queue_.tick(milliseconds);
+}
+
 std::optional<int> InMemoryMatchmaker::enqueue(int account_id, int rating) {
     return queue_.enqueue(account_id, rating);
 }

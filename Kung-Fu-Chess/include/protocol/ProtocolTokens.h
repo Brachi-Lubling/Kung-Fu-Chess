@@ -63,6 +63,7 @@ inline const std::string kMatchmakingWaiting = "mm_waiting";
 inline const std::string kMatchmakingNotFound = "mm_not_found";
 inline const std::string kMatchmakingCancelled = "mm_cancelled";
 inline const std::string kMatchmakingElapsed = "mm_elapsed";
+inline const std::string kMatchmakingCapacityExhausted = "mm_capacity_exhausted";
 
 // Seat occupancy payload
 inline const std::string kSeatTaken = "1";

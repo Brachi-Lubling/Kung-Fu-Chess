@@ -47,4 +47,11 @@ namespace constants {
     // call as failed -- long enough to tolerate a brief kfc_auth restart, short enough that
     // a player logging in notices a real failure rather than an indefinite hang.
     inline constexpr int kAuthRequestTimeoutSeconds = 5;
+
+    // The one shared work queue every Shard's RemoteMatchmaker pushes onto and kfc_matchmaker
+    // BRPOPs from -- mirrors kAuthRequestQueue's role exactly.
+    inline const std::string kMatchmakingRequestQueue = "kfc:matchmaker:requests";
+    // Same reasoning as kAuthRequestTimeoutSeconds -- a matchmaking call is on a player's
+    // "play" click, same latency budget as a login.
+    inline constexpr int kMatchmakingRequestTimeoutSeconds = 5;
 }

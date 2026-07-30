@@ -14,10 +14,11 @@ COPY Kung-Fu-Chess ./Kung-Fu-Chess
 COPY Kung-Fu-Chess.Server ./Kung-Fu-Chess.Server
 COPY Kung-Fu-Chess.Gateway ./Kung-Fu-Chess.Gateway
 COPY Kung-Fu-Chess.Auth ./Kung-Fu-Chess.Auth
+COPY Kung-Fu-Chess.Matchmaker ./Kung-Fu-Chess.Matchmaker
 COPY third_party ./third_party
 
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    && cmake --build build --target kfc_server kfc_gateway kfc_auth -j "$(nproc)"
+    && cmake --build build --target kfc_server kfc_gateway kfc_auth kfc_matchmaker -j "$(nproc)"
 
 # ---- runtime stage: Shard. No client-facing port at all -- it only ever talks to a
 # Gateway over Redis (see Kung-Fu-Chess.Server/src/main.cpp, which now requires
@@ -58,3 +59,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=build /src/build/Kung-Fu-Chess.Auth/kfc_auth /usr/local/bin/kfc_auth
 
 ENTRYPOINT ["/usr/local/bin/kfc_auth"]
+
+# ---- runtime stage: Matchmaker service. Links kfc_core, but ldd-verified it needs only
+# libcrypto (not libssl's TLS half, not libpq at all) -- MatchmakingQueue pulls in
+# RoomCodeGenerator, whose Linux implementation calls OpenSSL's RAND_bytes for room codes;
+# nothing in this service's call graph touches AccountStore, unlike kfc_auth. libcrypto.so.3
+# ships inside the libssl3 Debian package (no separate libcrypto-only package exists), so
+# libssl3 is still required here even though libssl.so.3 itself goes unused. No
+# client-facing port, same as Auth. ----
+FROM debian:bookworm-slim AS matchmaker
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libssl3 libhiredis0.14 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /src/build/Kung-Fu-Chess.Matchmaker/kfc_matchmaker /usr/local/bin/kfc_matchmaker
+
+ENTRYPOINT ["/usr/local/bin/kfc_matchmaker"]

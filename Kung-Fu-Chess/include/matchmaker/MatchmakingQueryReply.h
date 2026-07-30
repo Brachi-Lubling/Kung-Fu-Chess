@@ -16,7 +16,8 @@ public:
         waiting,
         not_found,
         cancelled,
-        elapsed
+        elapsed,
+        capacity_exhausted
     };
 
     static MatchmakingQueryReply matched(const std::string& room_code, Color color,
@@ -24,6 +25,10 @@ public:
     static MatchmakingQueryReply waiting();
     static MatchmakingQueryReply not_found();
     static MatchmakingQueryReply cancelled(bool did_cancel);
+    // A pairing formed, but every live instance was full when placement was resolved --
+    // mirrors LobbyCoordinator::handle_play's existing "no target instance found at all"
+    // branch (today client-visible as play_fail(server_busy)).
+    static MatchmakingQueryReply capacity_exhausted();
     // nullopt mirrors MatchmakingQueue::waiting_ms's own "not currently waiting" case.
     static MatchmakingQueryReply elapsed(std::optional<long long> waiting_ms);
 
