@@ -6,6 +6,8 @@
 #include "auth/SqliteAccountStore.h"
 #include "lobby/InMemoryMatchHandoffStore.h"
 #include "lobby/RedisMatchHandoffStore.h"
+#include "matchmaker/InMemoryMatchmaker.h"
+#include "matchmaker/RemoteMatchmaker.h"
 #include "server/GameServer.h"
 #include "server/RedisPubSubChannel.h"
 #include "server/ServerConfig.h"
@@ -126,6 +128,18 @@ std::unique_ptr<MatchHandoffStore> make_match_handoff_store() {
     return std::make_unique<InMemoryMatchHandoffStore>();
 }
 
+// MATCHMAKER_SERVICE (any non-empty value) routes matchmaking calls through kfc_matchmaker
+// over the same Redis connection every other Shard-wide seam already uses -- mirrors
+// AUTH_SERVICE/RemoteAccountStore exactly. Otherwise keeps a local InMemoryMatchmaker,
+// correct as long as only one instance is actually running.
+std::unique_ptr<Matchmaker> make_matchmaker(const std::string& redis_host, int redis_port,
+                                             const std::string& instance_id, InstanceDirectory& instances) {
+    if (read_env("MATCHMAKER_SERVICE")) {
+        return std::make_unique<RemoteMatchmaker>(redis_host, redis_port, instance_id);
+    }
+    return std::make_unique<InMemoryMatchmaker>(instances, constants::kCapacityPerInstance);
+}
+
 // A Shard never listens for clients directly -- it only ever talks to a Gateway, over
 // the same REDIS_URL already used for InstanceDirectory/MatchHandoffStore. Required,
 // not optional: without it there is no way for this process to receive anything.
@@ -148,6 +162,7 @@ int run() {
     auto accounts = make_account_store(redis_host, redis_port, instance_id);
     auto instances = make_instance_directory();
     auto handoffs = make_match_handoff_store();
+    auto matchmaker = make_matchmaker(redis_host, redis_port, instance_id, *instances);
     const std::string host = ServerConfig::resolve_host(read_env("KFC_HOST"), constants::kServerHost);
     const uint16_t port = ServerConfig::resolve_port(read_env("KFC_PORT"), constants::kServerPort);
 
@@ -155,7 +170,7 @@ int run() {
                                 shard_channel_names::reply(instance_id));
 
     GameServer server(
-        *accounts, *instances, *handoffs, &Parser::standard_starting_board, GameEngine::kDefaultMoveMsPerCell,
+        *accounts, *instances, *handoffs, *matchmaker, &Parser::standard_starting_board, GameEngine::kDefaultMoveMsPerCell,
         [](const std::string&, GameRoom& room, int milliseconds) { room.tick(milliseconds); },
         [&channel](const std::string&, const GameRoom& room, const std::string& payload) {
             for (const Member& member : room.members()) {
