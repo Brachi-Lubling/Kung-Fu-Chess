@@ -19,7 +19,7 @@ std::string encode_poll_outcome(const std::optional<MatchedInstance>& outcome,
         return MatchmakingQueryReply::waiting().to_line();
     }
     if (!outcome->instance_id) {
-        return MatchmakingQueryReply::capacity_exhausted().to_line();
+        return MatchmakingQueryReply::capacity_exhausted(paired_account_id).to_line();
     }
     return MatchmakingQueryReply::matched(outcome->room_code, outcome->color, *outcome->instance_id, *outcome->host,
                                           *outcome->port, paired_account_id)

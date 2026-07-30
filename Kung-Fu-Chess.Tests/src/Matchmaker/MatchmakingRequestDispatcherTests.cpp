@@ -112,7 +112,8 @@ TEST_CASE("waiting_ms for an account nobody enqueued replies elapsed(nullopt)") 
     CHECK(MatchmakingQueryReply::from_line(reply_line) == MatchmakingQueryReply::elapsed(std::nullopt));
 }
 
-TEST_CASE("a pairing with no live instance under capacity replies capacity_exhausted") {
+TEST_CASE("a pairing with no live instance under capacity replies capacity_exhausted, carrying "
+          "paired_account_id so a co-located other player can be notified too") {
     InMemoryInstanceDirectory instances;
     instances.report_heartbeat("local", "localhost", 9002, /*active_rooms=*/5);
     InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/5);
@@ -120,7 +121,7 @@ TEST_CASE("a pairing with no live instance under capacity replies capacity_exhau
     MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::enqueue(1, 1200).to_line());
     std::string reply_line = MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::enqueue(2, 1200).to_line());
 
-    CHECK(MatchmakingQueryReply::from_line(reply_line) == MatchmakingQueryReply::capacity_exhausted());
+    CHECK(MatchmakingQueryReply::from_line(reply_line) == MatchmakingQueryReply::capacity_exhausted(1));
 }
 
 TEST_CASE("a line that isn't a MatchmakingQuery replies not_found, not a crash") {

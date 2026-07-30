@@ -34,8 +34,10 @@ public:
     static MatchmakingQueryReply cancelled(bool did_cancel);
     // A pairing formed, but every live instance was full when placement was resolved --
     // mirrors LobbyCoordinator::handle_play's existing "no target instance found at all"
-    // branch (today client-visible as play_fail(server_busy)).
-    static MatchmakingQueryReply capacity_exhausted();
+    // branch (today client-visible as play_fail(server_busy)). `paired_account_id`: same
+    // meaning and same enqueue-only rule as matched()'s -- lets the calling Shard notify a
+    // co-located other player of the failure too, instead of only its own caller.
+    static MatchmakingQueryReply capacity_exhausted(std::optional<int> paired_account_id = std::nullopt);
     // nullopt mirrors MatchmakingQueue::waiting_ms's own "not currently waiting" case.
     static MatchmakingQueryReply elapsed(std::optional<long long> waiting_ms);
 
