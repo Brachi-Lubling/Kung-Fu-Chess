@@ -20,6 +20,22 @@ services:
       interval: 2s
       retries: 10
 
+  auth:
+    build:
+      context: .
+      target: auth
+    # No ports exposed -- kfc_auth is only ever reachable over Redis, same as a Shard.
+    # The one service left that talks to Postgres directly; Shards route account calls
+    # through it instead (see AUTH_SERVICE below).
+    environment:
+      REDIS_URL: redis:6379
+      DATABASE_URL: postgresql://postgres:kfcdev@postgres:5432/kungfuchess
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
   server:
     build:
       context: .
@@ -28,15 +44,15 @@ services:
     # Gateway over Redis (see Kung-Fu-Chess.Server/src/main.cpp).
     environment:
       REDIS_URL: redis:6379
-      DATABASE_URL: postgresql://postgres:kfcdev@postgres:5432/kungfuchess
+      AUTH_SERVICE: "1"
       KFC_PORT: "9002"
       KFC_INSTANCE_ID: local
       KFC_HOST: server
     depends_on:
       redis:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
+      auth:
+        condition: service_started
 
   server2:
     build:
@@ -48,15 +64,15 @@ services:
     # exercises for real).
     environment:
       REDIS_URL: redis:6379
-      DATABASE_URL: postgresql://postgres:kfcdev@postgres:5432/kungfuchess
+      AUTH_SERVICE: "1"
       KFC_PORT: "9002"
       KFC_INSTANCE_ID: shard-2
       KFC_HOST: server2
     depends_on:
       redis:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
+      auth:
+        condition: service_started
 
   gateway:
     build:
