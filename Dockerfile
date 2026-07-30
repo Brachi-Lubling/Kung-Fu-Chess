@@ -16,9 +16,11 @@ COPY Kung-Fu-Chess.Gateway ./Kung-Fu-Chess.Gateway
 COPY third_party ./third_party
 
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    && cmake --build build --target kfc_server -j "$(nproc)"
+    && cmake --build build --target kfc_server kfc_gateway -j "$(nproc)"
 
-# ---- runtime stage: just the binary + whatever it actually links against ----
+# ---- runtime stage: Shard. No client-facing port at all -- it only ever talks to a
+# Gateway over Redis (see Kung-Fu-Chess.Server/src/main.cpp, which now requires
+# REDIS_URL and never opens a socket in production). ----
 FROM debian:bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -27,5 +29,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=build /src/build/Kung-Fu-Chess.Server/kfc_server /usr/local/bin/kfc_server
 
-EXPOSE 9002
 ENTRYPOINT ["/usr/local/bin/kfc_server"]
+
+# ---- runtime stage: Gateway. The one client-facing service; needs only hiredis
+# (ldd-verified) -- it never links AccountStore/libpq/OpenSSL at all. ----
+FROM debian:bookworm-slim AS gateway
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libhiredis0.14 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /src/build/Kung-Fu-Chess.Gateway/kfc_gateway /usr/local/bin/kfc_gateway
+
+EXPOSE 9002
+ENTRYPOINT ["/usr/local/bin/kfc_gateway"]

@@ -21,9 +21,11 @@ services:
       retries: 10
 
   server:
-    build: .
-    ports:
-      - "9002:9002"
+    build:
+      context: .
+      target: runtime
+    # No ports exposed -- a Shard never talks to clients directly, only to its
+    # Gateway over Redis (see Kung-Fu-Chess.Server/src/main.cpp).
     environment:
       REDIS_URL: redis:6379
       DATABASE_URL: postgresql://postgres:kfcdev@postgres:5432/kungfuchess
@@ -35,3 +37,18 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      target: gateway
+    ports:
+      - "9002:9002"
+    environment:
+      REDIS_URL: redis:6379
+      KFC_PORT: "9002"
+    depends_on:
+      redis:
+        condition: service_healthy
+      server:
+        condition: service_started
