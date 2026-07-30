@@ -34,6 +34,10 @@ public:
     using RoomTicker = std::function<void(const std::string& room_id, GameRoom& room, int milliseconds)>;
     using SnapshotPublisher =
         std::function<void(const std::string& room_id, const GameRoom& room, const std::string& payload)>;
+    // Sends a single reply line (auth/lobby) to one connection. Defaults to a real
+    // socket send via ConnectionRegistry; a production Shard (no socket of its own --
+    // see start_ticking()) injects one that publishes onto a Redis reply channel instead.
+    using ReplySender = std::function<void(ConnectionId connection_id, const std::string& line)>;
 
     explicit GameServer(AccountStore& accounts, InstanceDirectory& instances, MatchHandoffStore& handoffs,
                          BoardFactory board_factory = &Parser::standard_starting_board,
@@ -42,7 +46,8 @@ public:
                              room.tick(milliseconds);
                          },
                          SnapshotPublisher publisher = nullptr, std::string instance_id = "local",
-                         std::string host = constants::kServerHost, uint16_t port = constants::kServerPort);
+                         std::string host = constants::kServerHost, uint16_t port = constants::kServerPort,
+                         ReplySender reply_sender = nullptr);
     ~GameServer();
 
     void tick(int milliseconds);
@@ -51,6 +56,20 @@ public:
 
     std::optional<GameSnapshot> snapshot(const std::string& room_id) const;
 
+    // Transport-agnostic dispatch: auth vs lobby vs in-room command, purely by
+    // ConnectionId. Recognizes constants::kDisconnectSentinel as a Gateway-forwarded
+    // disconnect notification. The real socket path (on_message) and a production
+    // Shard's Redis command-channel subscriber both call this directly.
+    void handle_line(ConnectionId id, const std::string& line);
+
+    // Starts just the tick/matchmaking threads, no socket -- what a production Shard
+    // uses (it talks to its Gateway over Redis instead, wired by the caller through
+    // ReplySender/SnapshotPublisher and by calling handle_line directly).
+    void start_ticking();
+
+    // Starts a real listening socket in addition to the tick/matchmaking threads. Kept
+    // for tests that want to drive GameServer over an actual websocket end-to-end;
+    // production no longer calls this (see start_ticking()).
     void start(uint16_t port);
 
     uint16_t port() const;
@@ -58,6 +77,8 @@ public:
     void stop();
 
 private:
+    void launch_worker_threads();
+
     void run_partition_tick_loop(size_t partition_index);
 
     void tick_and_publish_room(const RoomRegistry::Entry& entry);
@@ -81,11 +102,6 @@ private:
 
     void on_message(websocketpp::connection_hdl hdl, WsServer::message_ptr msg);
 
-    // Transport-agnostic dispatch: auth vs lobby vs in-room command, purely by
-    // ConnectionId. Never touches a websocketpp handle directly. Recognizes
-    // constants::kDisconnectSentinel as a Gateway-forwarded disconnect notification.
-    void handle_line(ConnectionId id, const std::string& line);
-
     // Runs the same forfeit-routing on_close already does, but by ConnectionId alone --
     // callable both from a real socket close and from a Gateway's forwarded sentinel.
     void handle_disconnect(ConnectionId id);
@@ -98,6 +114,7 @@ private:
     long long move_ms_per_cell_;
     RoomTicker room_ticker_;
     SnapshotPublisher publisher_;
+    ReplySender reply_sender_;
     AccountStore& accounts_;
 
     RoomRegistry rooms_;

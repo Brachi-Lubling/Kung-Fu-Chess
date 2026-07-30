@@ -194,6 +194,7 @@
     <ClCompile Include="src\GameServer\GameServerRoomTickerTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerSnapshotPublisherTests.cpp" />
     <ClCompile Include="src\GameServer\GameServerRatingTests.cpp" />
+    <ClCompile Include="src\GameServer\GameServerReplySenderTests.cpp" />
     <ClCompile Include="src\GameRoom\GameRoomTests.cpp" />
     <ClCompile Include="src\RoomRegistry\RoomRegistryTests.cpp" />
     <ClCompile Include="src\ConnectionRegistry\ConnectionRegistryTests.cpp" />

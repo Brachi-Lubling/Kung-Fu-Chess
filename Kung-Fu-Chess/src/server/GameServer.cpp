@@ -28,10 +28,11 @@ void sleep_until_next_tick(std::chrono::steady_clock::time_point& deadline) {
 
 GameServer::GameServer(AccountStore& accounts, InstanceDirectory& instances, MatchHandoffStore& handoffs,
                         BoardFactory board_factory, long long move_ms_per_cell, RoomTicker room_ticker,
-                        SnapshotPublisher publisher, std::string instance_id, std::string host, uint16_t port)
+                        SnapshotPublisher publisher, std::string instance_id, std::string host, uint16_t port,
+                        ReplySender reply_sender)
     : board_factory_(std::move(board_factory)), move_ms_per_cell_(move_ms_per_cell),
-      room_ticker_(std::move(room_ticker)), publisher_(std::move(publisher)), accounts_(accounts),
-      rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
+      room_ticker_(std::move(room_ticker)), publisher_(std::move(publisher)), reply_sender_(std::move(reply_sender)),
+      accounts_(accounts), rooms_(static_cast<size_t>(constants::kTickThreadCount), board_factory_, move_ms_per_cell_),
       lobby_(
           rooms_, sessions_, accounts_, instances, handoffs,
           [this](ConnectionId id, const std::string& line) { send_to_id(id, line); },
@@ -39,6 +40,14 @@ GameServer::GameServer(AccountStore& accounts, InstanceDirectory& instances, Mat
     if (!publisher_) {
         publisher_ = [this](const std::string&, const GameRoom& room, const std::string& payload) {
             broadcast(room, payload);
+        };
+    }
+    if (!reply_sender_) {
+        reply_sender_ = [this](ConnectionId id, const std::string& payload) {
+            std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);
+            if (hdl) {
+                send_to(*hdl, payload);
+            }
         };
     }
 }
@@ -69,6 +78,21 @@ std::optional<GameSnapshot> GameServer::snapshot(const std::string& room_id) con
     return room->snapshot();
 }
 
+void GameServer::start_ticking() {
+    if (running_.exchange(true)) {
+        return;
+    }
+    launch_worker_threads();
+}
+
+void GameServer::launch_worker_threads() {
+    tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
+    for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
+        tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
+    }
+    matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
+}
+
 void GameServer::start(uint16_t port) {
     if (running_.exchange(true)) {
         return;
@@ -88,11 +112,7 @@ void GameServer::start(uint16_t port) {
         port_ = ec ? port : endpoint.port();
 
         io_thread_ = std::thread([this] { ws_server_.run(); });
-        tick_threads_.reserve(static_cast<size_t>(constants::kTickThreadCount));
-        for (size_t i = 0; i < static_cast<size_t>(constants::kTickThreadCount); ++i) {
-            tick_threads_.emplace_back(&GameServer::run_partition_tick_loop, this, i);
-        }
-        matchmaking_thread_ = std::thread(&GameServer::run_matchmaking_loop, this);
+        launch_worker_threads();
     } catch (...) {
         running_ = false;
         if (started_ && !io_thread_.joinable()) {
@@ -160,7 +180,11 @@ void GameServer::handle_line(ConnectionId id, const std::string& line) {
 
     std::optional<Session> session = sessions_.find(id);
     if (!session) {
-        return;
+        // The real socket path opens a session eagerly (see on_open) before any line
+        // can arrive; a Shard fed over Redis has no such notification, so the first
+        // line ever seen for a connection id implicitly opens it here instead.
+        sessions_.open(id);
+        session = sessions_.find(id);
     }
 
     if (try_handle_auth(id, session->account_id.has_value(), line)) {
@@ -194,10 +218,7 @@ bool GameServer::try_handle_auth(ConnectionId id, bool already_logged_in, const 
 }
 
 void GameServer::send_to_id(ConnectionId id, const std::string& payload) {
-    std::optional<websocketpp::connection_hdl> hdl = connections_.hdl_for(id);
-    if (hdl) {
-        send_to(*hdl, payload);
-    }
+    reply_sender_(id, payload);
 }
 
 uint16_t GameServer::port() const {
