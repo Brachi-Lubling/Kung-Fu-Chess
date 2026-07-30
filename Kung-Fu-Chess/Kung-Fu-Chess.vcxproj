@@ -177,6 +177,7 @@
     <ClCompile Include="src\lobby\LobbyCoordinator.cpp" />
     <ClCompile Include="src\protocol\Command.cpp" />
     <ClCompile Include="src\protocol\ShardEnvelope.cpp" />
+    <ClCompile Include="src\gateway\GatewayRoutingTable.cpp" />
     <ClCompile Include="src\auth\AuthCommand.cpp" />
     <ClCompile Include="src\lobby\LobbyCommand.cpp" />
     <ClCompile Include="src\auth\AuthReply.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="include\lobby\LobbyCoordinator.h" />
     <ClInclude Include="include\protocol\Command.h" />
     <ClInclude Include="include\protocol\ShardEnvelope.h" />
+    <ClInclude Include="include\gateway\GatewayRoutingTable.h" />
     <ClInclude Include="include\auth\AuthCommand.h" />
     <ClInclude Include="include\lobby\LobbyCommand.h" />
     <ClInclude Include="include\auth\AuthReply.h" />

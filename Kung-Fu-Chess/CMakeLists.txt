@@ -26,6 +26,7 @@ add_library(kfc_wire STATIC
     src/auth/AuthReply.cpp
     src/lobby/LobbyReply.cpp
     src/protocol/ShardEnvelope.cpp
+    src/gateway/GatewayRoutingTable.cpp
     src/server/ConnectionRegistry.cpp
     src/allocator/GameAllocator.cpp
     src/allocator/InMemoryInstanceDirectory.cpp
