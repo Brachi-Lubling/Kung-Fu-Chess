@@ -280,6 +280,9 @@
     <ClCompile Include="src\Matchmaker\MatchmakingRequestDispatcherTests.cpp">
       <Filter>Matchmaker</Filter>
     </ClCompile>
+    <ClCompile Include="src\Matchmaker\RemoteMatchmakerTests.cpp">
+      <Filter>Matchmaker</Filter>
+    </ClCompile>
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp">
       <Filter>AuthCommand</Filter>
     </ClCompile>

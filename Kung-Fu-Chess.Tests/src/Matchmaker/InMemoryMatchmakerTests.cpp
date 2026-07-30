@@ -6,23 +6,30 @@
 
 TEST_SUITE("InMemoryMatchmaker") {
 
-TEST_CASE("enqueue returns nullopt for the first waiting account") {
+TEST_CASE("enqueue returns no own_outcome for the first waiting account") {
     InMemoryInstanceDirectory instances;
     instances.report_heartbeat("local", "localhost", 9002, 0);
     InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/20);
 
-    CHECK(matchmaker.enqueue(1, 1200) == std::nullopt);
+    EnqueueOutcome outcome = matchmaker.enqueue(1, 1200);
+
+    CHECK(outcome.own_outcome == std::nullopt);
+    CHECK(outcome.paired_account_id == std::nullopt);
 }
 
-TEST_CASE("a second compatible-rating enqueue completes the pairing and returns the first account's id") {
+TEST_CASE("a second compatible-rating enqueue completes the pairing: returns the first account's id and its own "
+          "match immediately") {
     InMemoryInstanceDirectory instances;
     instances.report_heartbeat("local", "localhost", 9002, 0);
     InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/20);
 
     matchmaker.enqueue(1, 1200);
-    std::optional<int> paired = matchmaker.enqueue(2, 1200);
+    EnqueueOutcome second = matchmaker.enqueue(2, 1200);
 
-    CHECK(paired == 1);
+    REQUIRE(second.paired_account_id == 1);
+    REQUIRE(second.own_outcome.has_value());
+    CHECK_FALSE(second.own_outcome->room_code.empty());
+    CHECK(second.own_outcome->instance_id == "local");
 }
 
 TEST_CASE("poll returns nullopt before a match forms") {
@@ -35,27 +42,26 @@ TEST_CASE("poll returns nullopt before a match forms") {
     CHECK(matchmaker.poll(1) == std::nullopt);
 }
 
-TEST_CASE("both paired accounts' polls resolve the same room and the same live instance") {
+TEST_CASE("the waiting account's later poll and the completing account's own_outcome agree on room and instance, "
+          "with opposite colors") {
     InMemoryInstanceDirectory instances;
     instances.report_heartbeat("local", "localhost", 9002, 0);
     InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/20);
 
     matchmaker.enqueue(1, 1200);
-    matchmaker.enqueue(2, 1200);
-
+    EnqueueOutcome second = matchmaker.enqueue(2, 1200);
     std::optional<MatchedInstance> first = matchmaker.poll(1);
-    std::optional<MatchedInstance> second = matchmaker.poll(2);
 
     REQUIRE(first.has_value());
-    REQUIRE(second.has_value());
-    CHECK(first->room_code == second->room_code);
-    CHECK(first->color != second->color);
+    REQUIRE(second.own_outcome.has_value());
+    CHECK(first->room_code == second.own_outcome->room_code);
+    CHECK(first->color != second.own_outcome->color);
     CHECK(first->instance_id == "local");
-    CHECK(second->instance_id == "local");
+    CHECK(second.own_outcome->instance_id == "local");
     CHECK(first->host == "localhost");
     CHECK(first->port == 9002);
-    CHECK(second->host == first->host);
-    CHECK(second->port == first->port);
+    CHECK(second.own_outcome->host == first->host);
+    CHECK(second.own_outcome->port == first->port);
 }
 
 TEST_CASE("poll consumes the match once, like MatchmakingQueue::poll") {
@@ -68,6 +74,17 @@ TEST_CASE("poll consumes the match once, like MatchmakingQueue::poll") {
     matchmaker.poll(1);
 
     CHECK(matchmaker.poll(1) == std::nullopt);
+}
+
+TEST_CASE("a completing enqueue's own_outcome is not repeatable via a later poll for the same account") {
+    InMemoryInstanceDirectory instances;
+    instances.report_heartbeat("local", "localhost", 9002, 0);
+    InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/20);
+
+    matchmaker.enqueue(1, 1200);
+    matchmaker.enqueue(2, 1200);
+
+    CHECK(matchmaker.poll(2) == std::nullopt);
 }
 
 TEST_CASE("when no live instance has room, the match still resolves but with no instance placement") {

@@ -12,8 +12,12 @@ void InMemoryMatchmaker::tick(int milliseconds) {
     queue_.tick(milliseconds);
 }
 
-std::optional<int> InMemoryMatchmaker::enqueue(int account_id, int rating) {
-    return queue_.enqueue(account_id, rating);
+EnqueueOutcome InMemoryMatchmaker::enqueue(int account_id, int rating) {
+    std::optional<int> paired_account_id = queue_.enqueue(account_id, rating);
+    // If this call completed a pairing, this account's own match is already known --
+    // resolve and return it now instead of requiring a separate poll(account_id) call,
+    // which would otherwise find nothing (there's nothing left for it to discover).
+    return EnqueueOutcome{ poll(account_id), paired_account_id };
 }
 
 std::optional<MatchedInstance> InMemoryMatchmaker::poll(int account_id) {

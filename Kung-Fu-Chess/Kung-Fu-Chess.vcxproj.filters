@@ -90,6 +90,9 @@
     <ClCompile Include="src\matchmaker\MatchmakingRequestDispatcher.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\matchmaker\RemoteMatchmaker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\rating\EloRating.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -279,6 +282,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\matchmaker\MatchmakingRequestDispatcher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\matchmaker\RemoteMatchmaker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rating\EloRating.h">

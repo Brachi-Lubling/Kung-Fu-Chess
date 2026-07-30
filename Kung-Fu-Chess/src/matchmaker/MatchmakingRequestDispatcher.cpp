@@ -8,11 +8,11 @@
 
 namespace {
 
-// Shared by both `enqueue` (which polls immediately after enqueuing, folding the two
-// calls LobbyCoordinator::handle_play makes today into one wire round trip) and `poll`
-// itself. `paired_account_id` is only ever non-nullopt for the `enqueue` case -- it's the
-// other account this call itself just paired with (see MatchmakingQueryReply::matched's
-// own doc comment for why the calling Shard needs this).
+// Shared by both `enqueue` (whose EnqueueOutcome already resolved this account's own
+// match, if any, as part of the single Matchmaker::enqueue() call) and `poll` itself.
+// `paired_account_id` is only ever non-nullopt for the `enqueue` case -- it's the other
+// account this call itself just paired with (see MatchmakingQueryReply::matched's own doc
+// comment for why the calling Shard needs this).
 std::string encode_poll_outcome(const std::optional<MatchedInstance>& outcome,
                                  std::optional<int> paired_account_id = std::nullopt) {
     if (!outcome) {
@@ -40,8 +40,8 @@ std::string MatchmakingRequestDispatcher::dispatch(Matchmaker& matchmaker, const
 
     switch (query->kind()) {
         case MatchmakingQuery::Kind::enqueue: {
-            std::optional<int> paired_account_id = matchmaker.enqueue(query->account_id(), *query->rating());
-            return encode_poll_outcome(matchmaker.poll(query->account_id()), paired_account_id);
+            const EnqueueOutcome outcome = matchmaker.enqueue(query->account_id(), *query->rating());
+            return encode_poll_outcome(outcome.own_outcome, outcome.paired_account_id);
         }
         case MatchmakingQuery::Kind::poll:
             return encode_poll_outcome(matchmaker.poll(query->account_id()));

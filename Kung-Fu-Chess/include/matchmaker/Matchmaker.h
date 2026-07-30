@@ -22,6 +22,16 @@ struct MatchedInstance {
     std::optional<uint16_t> port;
 };
 
+// enqueue()'s result. A completing enqueue call already knows the calling account's own
+// match (whoever completes the pairing can resolve it immediately, without a second
+// round trip) -- own_outcome carries it directly instead of forcing the caller to poll()
+// for itself afterward. own_outcome is nullopt exactly when no pairing formed yet (this
+// account is now waiting); paired_account_id is set iff own_outcome is set.
+struct EnqueueOutcome {
+    std::optional<MatchedInstance> own_outcome;
+    std::optional<int> paired_account_id;
+};
+
 // Owns real matchmaking pairing plus which live instance a newly-formed room lands on --
 // the two things LobbyCoordinator::handle_play does today by owning a MatchmakingQueue
 // directly and separately calling GameAllocator::choose_instance. InMemoryMatchmaker
@@ -40,12 +50,16 @@ public:
     // waiting_ms() stays frozen and no caller can ever detect a real timeout.
     virtual void tick(int milliseconds) = 0;
 
-    // Mirrors MatchmakingQueue::enqueue's own signature exactly: returns the other
-    // account's id if this call completed a pairing with someone already waiting.
-    virtual std::optional<int> enqueue(int account_id, int rating) = 0;
+    // Enqueues account_id. If this call itself completes a pairing with someone already
+    // waiting, resolves and returns this account's own outcome immediately (see
+    // EnqueueOutcome). If not, this account is now waiting -- discover its match later via
+    // poll(). A caller must NOT also call poll(account_id) right after a completing
+    // enqueue() -- the match it would return was already consumed and returned here.
+    virtual EnqueueOutcome enqueue(int account_id, int rating) = 0;
 
-    // Mirrors MatchmakingQueue::poll (consumes the match once), widened to also resolve
-    // instance placement. nullopt: not matched yet.
+    // For an account already waiting (its own enqueue() call returned a nullopt
+    // own_outcome): has ANOTHER account's enqueue() call paired with it since? Consumes
+    // the match once, like MatchmakingQueue::poll. nullopt: not matched yet.
     virtual std::optional<MatchedInstance> poll(int account_id) = 0;
 
     // Mirrors MatchmakingQueue::cancel exactly.
