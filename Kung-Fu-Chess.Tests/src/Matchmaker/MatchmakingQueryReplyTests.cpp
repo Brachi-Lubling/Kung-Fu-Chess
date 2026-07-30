@@ -12,6 +12,7 @@ TEST_CASE("matched carries every field, for both colors") {
     CHECK(reply_w.instance_id() == "local");
     CHECK(reply_w.host() == "localhost");
     CHECK(reply_w.port() == 9002);
+    CHECK(reply_w.paired_account_id() == std::nullopt);
 
     MatchmakingQueryReply reply_b = MatchmakingQueryReply::matched("ABCD", Color::b, "shard-2", "server2", 9003);
     CHECK(reply_b.color() == Color::b);
@@ -63,6 +64,18 @@ TEST_CASE("to_line encodes every kind") {
     CHECK(MatchmakingQueryReply::elapsed(std::nullopt).to_line() == "mm_elapsed");
     CHECK(MatchmakingQueryReply::elapsed(3600000).to_line() == "mm_elapsed 3600000");
     CHECK(MatchmakingQueryReply::capacity_exhausted().to_line() == "mm_capacity_exhausted");
+    CHECK(MatchmakingQueryReply::matched("ABCD", Color::w, "local", "localhost", 9002, 7).to_line() ==
+          "mm_matched ABCD w local localhost 9002 7");
+}
+
+TEST_CASE("matched carries paired_account_id only when explicitly given") {
+    MatchmakingQueryReply without_pairing = MatchmakingQueryReply::matched("ABCD", Color::w, "local", "localhost", 9002);
+    CHECK(without_pairing.paired_account_id() == std::nullopt);
+
+    MatchmakingQueryReply with_pairing =
+        MatchmakingQueryReply::matched("ABCD", Color::w, "local", "localhost", 9002, 7);
+    CHECK(with_pairing.paired_account_id() == 7);
+    CHECK_FALSE(with_pairing == without_pairing);
 }
 
 TEST_CASE("capacity_exhausted carries nothing and round-trips") {
@@ -83,6 +96,8 @@ TEST_CASE("from_line is the inverse of to_line for every kind") {
     CHECK(MatchmakingQueryReply::from_line("mm_cancelled 0") == MatchmakingQueryReply::cancelled(false));
     CHECK(MatchmakingQueryReply::from_line("mm_elapsed") == MatchmakingQueryReply::elapsed(std::nullopt));
     CHECK(MatchmakingQueryReply::from_line("mm_elapsed 3600000") == MatchmakingQueryReply::elapsed(3600000));
+    CHECK(MatchmakingQueryReply::from_line("mm_matched ABCD w local localhost 9002 7") ==
+          MatchmakingQueryReply::matched("ABCD", Color::w, "local", "localhost", 9002, 7));
 }
 
 TEST_CASE("operator== distinguishes matched replies differing in only one field") {
@@ -100,6 +115,9 @@ TEST_CASE("from_line rejects malformed or unknown input without throwing") {
     }
     SUBCASE("matched missing its port") {
         CHECK_FALSE(MatchmakingQueryReply::from_line("mm_matched ABCD w local localhost").has_value());
+    }
+    SUBCASE("matched with a non-numeric paired_account_id") {
+        CHECK_FALSE(MatchmakingQueryReply::from_line("mm_matched ABCD w local localhost 9002 abc").has_value());
     }
     SUBCASE("cancelled with a non-boolean token") {
         CHECK_FALSE(MatchmakingQueryReply::from_line("mm_cancelled 2").has_value());

@@ -20,8 +20,15 @@ public:
         capacity_exhausted
     };
 
+    // `paired_account_id`: set only when this reply answers an `enqueue` call that itself
+    // completed the pairing -- lets the calling Shard check whether that other account
+    // happens to be one of its own local sessions and, if so, fetch and notify it in a
+    // separate poll() without waiting for that Shard's own tick loop to discover the match.
+    // Never set on a `poll` reply -- poll's own caller doesn't need to know who they're
+    // paired with beyond room_code/color.
     static MatchmakingQueryReply matched(const std::string& room_code, Color color,
-                                          const std::string& instance_id, const std::string& host, uint16_t port);
+                                          const std::string& instance_id, const std::string& host, uint16_t port,
+                                          std::optional<int> paired_account_id = std::nullopt);
     static MatchmakingQueryReply waiting();
     static MatchmakingQueryReply not_found();
     static MatchmakingQueryReply cancelled(bool did_cancel);
@@ -45,6 +52,7 @@ public:
     std::optional<uint16_t> port() const { return port_; }
     std::optional<bool> did_cancel() const { return did_cancel_; }
     std::optional<long long> waiting_ms() const { return waiting_ms_; }
+    std::optional<int> paired_account_id() const { return paired_account_id_; }
 
     bool operator==(const MatchmakingQueryReply& other) const;
 
@@ -52,7 +60,7 @@ private:
     MatchmakingQueryReply(Kind kind, std::optional<std::string> room_code, std::optional<Color> color,
                            std::optional<std::string> instance_id, std::optional<std::string> host,
                            std::optional<uint16_t> port, std::optional<bool> did_cancel,
-                           std::optional<long long> waiting_ms);
+                           std::optional<long long> waiting_ms, std::optional<int> paired_account_id);
 
     Kind kind_;
     std::optional<std::string> room_code_;
@@ -62,4 +70,5 @@ private:
     std::optional<uint16_t> port_;
     std::optional<bool> did_cancel_;
     std::optional<long long> waiting_ms_;
+    std::optional<int> paired_account_id_;
 };

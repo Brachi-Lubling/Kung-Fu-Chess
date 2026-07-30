@@ -42,6 +42,31 @@ TEST_CASE("the second compatible enqueue completes the pairing and both sides se
     CHECK(first_reply->instance_id() == "local");
 }
 
+TEST_CASE("only the enqueue call that completes a pairing carries paired_account_id") {
+    InMemoryInstanceDirectory instances;
+    instances.report_heartbeat("local", "localhost", 9002, 0);
+    InMemoryMatchmaker matchmaker(instances, /*capacity_per_instance=*/20);
+
+    std::string first_enqueue_line =
+        MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::enqueue(1, 1200).to_line());
+    std::string second_enqueue_line =
+        MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::enqueue(2, 1200).to_line());
+    std::string first_poll_line = MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::poll(1).to_line());
+
+    std::optional<MatchmakingQueryReply> first_enqueue_reply = MatchmakingQueryReply::from_line(first_enqueue_line);
+    std::optional<MatchmakingQueryReply> second_enqueue_reply = MatchmakingQueryReply::from_line(second_enqueue_line);
+    std::optional<MatchmakingQueryReply> first_poll_reply = MatchmakingQueryReply::from_line(first_poll_line);
+
+    REQUIRE(first_enqueue_reply.has_value());
+    REQUIRE(second_enqueue_reply.has_value());
+    REQUIRE(first_poll_reply.has_value());
+    CHECK(first_enqueue_reply->kind() == MatchmakingQueryReply::Kind::waiting);
+    CHECK(second_enqueue_reply->paired_account_id() == 1);
+    // The first account's own later poll() is not the call that completed the pairing --
+    // it must not carry paired_account_id, even though it's also a `matched` reply.
+    CHECK(first_poll_reply->paired_account_id() == std::nullopt);
+}
+
 TEST_CASE("poll before any match forms replies waiting") {
     InMemoryInstanceDirectory instances;
     instances.report_heartbeat("local", "localhost", 9002, 0);
