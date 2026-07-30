@@ -238,6 +238,9 @@
     <ClCompile Include="src\Gateway\GatewayRoutingTableTests.cpp">
       <Filter>Gateway</Filter>
     </ClCompile>
+    <ClCompile Include="src\Gateway\RedisShardChannelTests.cpp">
+      <Filter>Gateway</Filter>
+    </ClCompile>
     <ClCompile Include="src\AuthCommand\AuthCommandTests.cpp">
       <Filter>AuthCommand</Filter>
     </ClCompile>
