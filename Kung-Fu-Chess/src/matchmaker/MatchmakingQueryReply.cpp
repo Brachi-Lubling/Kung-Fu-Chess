@@ -68,9 +68,10 @@ MatchmakingQueryReply MatchmakingQueryReply::cancelled(bool did_cancel) {
                                   std::nullopt, did_cancel, std::nullopt, std::nullopt);
 }
 
-MatchmakingQueryReply MatchmakingQueryReply::capacity_exhausted(std::optional<int> paired_account_id) {
-    return MatchmakingQueryReply(Kind::capacity_exhausted, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
-                                  std::nullopt, std::nullopt, std::nullopt, paired_account_id);
+MatchmakingQueryReply MatchmakingQueryReply::capacity_exhausted(const std::string& room_code, Color color,
+                                                                  std::optional<int> paired_account_id) {
+    return MatchmakingQueryReply(Kind::capacity_exhausted, room_code, color, std::nullopt, std::nullopt, std::nullopt,
+                                  std::nullopt, std::nullopt, paired_account_id);
 }
 
 MatchmakingQueryReply MatchmakingQueryReply::elapsed(std::optional<long long> waiting_ms) {
@@ -100,11 +101,14 @@ std::string MatchmakingQueryReply::to_line() const {
                 return protocol_tokens::kMatchmakingElapsed + " " + std::to_string(*waiting_ms_);
             }
             return protocol_tokens::kMatchmakingElapsed;
-        case Kind::capacity_exhausted:
+        case Kind::capacity_exhausted: {
+            std::string line =
+                protocol_tokens::kMatchmakingCapacityExhausted + " " + *room_code_ + " " + color_to_token(*color_);
             if (paired_account_id_.has_value()) {
-                return protocol_tokens::kMatchmakingCapacityExhausted + " " + std::to_string(*paired_account_id_);
+                line += " " + std::to_string(*paired_account_id_);
             }
-            return protocol_tokens::kMatchmakingCapacityExhausted;
+            return line;
+        }
     }
     return protocol_tokens::kMatchmakingNotFound;
 }
@@ -150,15 +154,20 @@ std::optional<MatchmakingQueryReply> MatchmakingQueryReply::from_line(const std:
         return std::nullopt;
     }
 
-    if (tokens[0] == protocol_tokens::kMatchmakingCapacityExhausted && (tokens.size() == 1 || tokens.size() == 2)) {
-        if (tokens.size() == 1) {
-            return MatchmakingQueryReply::capacity_exhausted();
-        }
-        try {
-            return MatchmakingQueryReply::capacity_exhausted(std::stoi(tokens[1]));
-        } catch (const std::exception&) {
+    if (tokens[0] == protocol_tokens::kMatchmakingCapacityExhausted && (tokens.size() == 3 || tokens.size() == 4)) {
+        std::optional<Color> color = color_from_token(tokens[2]);
+        if (!color.has_value()) {
             return std::nullopt;
         }
+        std::optional<int> paired_account_id;
+        if (tokens.size() == 4) {
+            try {
+                paired_account_id = std::stoi(tokens[3]);
+            } catch (const std::exception&) {
+                return std::nullopt;
+            }
+        }
+        return MatchmakingQueryReply::capacity_exhausted(tokens[1], *color, paired_account_id);
     }
 
     if (tokens[0] == protocol_tokens::kMatchmakingElapsed) {

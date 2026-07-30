@@ -121,7 +121,11 @@ TEST_CASE("a pairing with no live instance under capacity replies capacity_exhau
     MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::enqueue(1, 1200).to_line());
     std::string reply_line = MatchmakingRequestDispatcher::dispatch(matchmaker, MatchmakingQuery::enqueue(2, 1200).to_line());
 
-    CHECK(MatchmakingQueryReply::from_line(reply_line) == MatchmakingQueryReply::capacity_exhausted(1));
+    std::optional<MatchmakingQueryReply> reply = MatchmakingQueryReply::from_line(reply_line);
+    REQUIRE(reply.has_value());
+    CHECK(reply->kind() == MatchmakingQueryReply::Kind::capacity_exhausted);
+    CHECK_FALSE(reply->room_code()->empty());
+    CHECK(reply->paired_account_id() == 1);
 }
 
 TEST_CASE("a line that isn't a MatchmakingQuery replies not_found, not a crash") {

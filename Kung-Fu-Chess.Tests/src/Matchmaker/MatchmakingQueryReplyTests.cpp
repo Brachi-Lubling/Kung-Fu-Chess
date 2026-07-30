@@ -63,7 +63,7 @@ TEST_CASE("to_line encodes every kind") {
     CHECK(MatchmakingQueryReply::cancelled(false).to_line() == "mm_cancelled 0");
     CHECK(MatchmakingQueryReply::elapsed(std::nullopt).to_line() == "mm_elapsed");
     CHECK(MatchmakingQueryReply::elapsed(3600000).to_line() == "mm_elapsed 3600000");
-    CHECK(MatchmakingQueryReply::capacity_exhausted().to_line() == "mm_capacity_exhausted");
+    CHECK(MatchmakingQueryReply::capacity_exhausted("ABCD", Color::w).to_line() == "mm_capacity_exhausted ABCD w");
     CHECK(MatchmakingQueryReply::matched("ABCD", Color::w, "local", "localhost", 9002, 7).to_line() ==
           "mm_matched ABCD w local localhost 9002 7");
 }
@@ -78,20 +78,22 @@ TEST_CASE("matched carries paired_account_id only when explicitly given") {
     CHECK_FALSE(with_pairing == without_pairing);
 }
 
-TEST_CASE("capacity_exhausted carries nothing by default and round-trips") {
-    MatchmakingQueryReply reply = MatchmakingQueryReply::capacity_exhausted();
+TEST_CASE("capacity_exhausted carries room_code and color, no paired_account_id by default") {
+    MatchmakingQueryReply reply = MatchmakingQueryReply::capacity_exhausted("ABCD", Color::w);
     CHECK(reply.kind() == MatchmakingQueryReply::Kind::capacity_exhausted);
-    CHECK(reply.room_code() == std::nullopt);
+    CHECK(reply.room_code() == "ABCD");
+    CHECK(reply.color() == Color::w);
+    CHECK(reply.instance_id() == std::nullopt);
     CHECK(reply.paired_account_id() == std::nullopt);
-    CHECK(MatchmakingQueryReply::from_line("mm_capacity_exhausted") == reply);
+    CHECK(MatchmakingQueryReply::from_line("mm_capacity_exhausted ABCD w") == reply);
 }
 
 TEST_CASE("capacity_exhausted can also carry paired_account_id and round-trips") {
-    MatchmakingQueryReply reply = MatchmakingQueryReply::capacity_exhausted(7);
+    MatchmakingQueryReply reply = MatchmakingQueryReply::capacity_exhausted("ABCD", Color::w, 7);
     CHECK(reply.paired_account_id() == 7);
-    CHECK(reply.to_line() == "mm_capacity_exhausted 7");
-    CHECK(MatchmakingQueryReply::from_line("mm_capacity_exhausted 7") == reply);
-    CHECK_FALSE(reply == MatchmakingQueryReply::capacity_exhausted());
+    CHECK(reply.to_line() == "mm_capacity_exhausted ABCD w 7");
+    CHECK(MatchmakingQueryReply::from_line("mm_capacity_exhausted ABCD w 7") == reply);
+    CHECK_FALSE(reply == MatchmakingQueryReply::capacity_exhausted("ABCD", Color::w));
 }
 
 TEST_CASE("from_line is the inverse of to_line for every kind") {
@@ -128,8 +130,11 @@ TEST_CASE("from_line rejects malformed or unknown input without throwing") {
     SUBCASE("matched with a non-numeric paired_account_id") {
         CHECK_FALSE(MatchmakingQueryReply::from_line("mm_matched ABCD w local localhost 9002 abc").has_value());
     }
+    SUBCASE("capacity_exhausted missing its color") {
+        CHECK_FALSE(MatchmakingQueryReply::from_line("mm_capacity_exhausted ABCD").has_value());
+    }
     SUBCASE("capacity_exhausted with a non-numeric paired_account_id") {
-        CHECK_FALSE(MatchmakingQueryReply::from_line("mm_capacity_exhausted abc").has_value());
+        CHECK_FALSE(MatchmakingQueryReply::from_line("mm_capacity_exhausted ABCD w abc").has_value());
     }
     SUBCASE("cancelled with a non-boolean token") {
         CHECK_FALSE(MatchmakingQueryReply::from_line("mm_cancelled 2").has_value());
