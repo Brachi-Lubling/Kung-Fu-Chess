@@ -23,6 +23,8 @@ void LoginScreen::handle_key(int key) {
         active_field_ = (active_field_ == Field::username) ? Field::password : Field::username;
     } else if (key == 13 || key == 10) {
         submit(false);
+    } else if (key == 18) {  // Ctrl+R -- Register has no mouse-free path otherwise
+        submit(true);
     }
 }
 

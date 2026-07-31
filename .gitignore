@@ -367,3 +367,6 @@ MigrationBackup/
 FodyWeavers.xsd
 # Local accounts database (contains real password hashes)
 accounts.db
+
+# GUI e2e harness output (screenshots from a specific local run)
+tools/gui_e2e/out/

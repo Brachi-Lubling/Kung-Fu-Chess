@@ -11,6 +11,13 @@ LobbyScreen::LobbyScreen(WebSocketGameGateway& gateway, const std::string& windo
 }
 
 void LobbyScreen::handle_key(int key) {
+    if (screen_ == Screen::choice) {
+        if (key == 13 || key == 10) {  // Play has no mouse-free path otherwise
+            submit_play();
+        }
+        return;
+    }
+
     if (screen_ != Screen::watch_entry) {
         return;
     }
@@ -47,8 +54,7 @@ void LobbyScreen::handle_click(int x, int y) {
 
     if (screen_ == Screen::choice) {
         if (ui_constants::kLobbyPlayButtonRect.contains(p)) {
-            gateway_.send_lobby(LobbyCommand::play());
-            screen_ = Screen::searching;
+            submit_play();
         } else if (ui_constants::kLobbyWatchButtonRect.contains(p)) {
             screen_ = Screen::watch_entry;
             room_code_.clear();
@@ -70,4 +76,9 @@ void LobbyScreen::submit_watch() {
         return;
     }
     gateway_.send_lobby(LobbyCommand::watch(room_code_));
+}
+
+void LobbyScreen::submit_play() {
+    gateway_.send_lobby(LobbyCommand::play());
+    screen_ = Screen::searching;
 }

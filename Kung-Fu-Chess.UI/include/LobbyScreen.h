@@ -24,6 +24,7 @@ private:
     static void on_mouse(int event, int x, int y, int flags, void* userdata);
     void handle_click(int x, int y);
     void submit_watch();
+    void submit_play();
 
     WebSocketGameGateway& gateway_;
     Screen screen_ = Screen::choice;
