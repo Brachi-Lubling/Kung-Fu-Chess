@@ -13,7 +13,7 @@
 #include "Constants.h"
 #include "auth/AccountRequestDispatcher.h"
 #include "auth/InMemoryAccountStore.h"
-#include "server/RedisRequestServer.h"
+#include "wire/RedisRequestServer.h"
 
 namespace {
 

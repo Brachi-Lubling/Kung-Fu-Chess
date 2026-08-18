@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "server/ServerConfig.h"
+#include "wire/ServerConfig.h"
 
 TEST_SUITE("ServerConfig::resolve_port") {
 

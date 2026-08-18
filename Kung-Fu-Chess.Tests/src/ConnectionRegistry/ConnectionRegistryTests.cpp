@@ -5,7 +5,7 @@
 #include <thread>
 #include <vector>
 
-#include "server/ConnectionRegistry.h"
+#include "wire/ConnectionRegistry.h"
 
 namespace {
 

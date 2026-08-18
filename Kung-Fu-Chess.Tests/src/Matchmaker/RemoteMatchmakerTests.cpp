@@ -14,7 +14,7 @@
 #include "allocator/InMemoryInstanceDirectory.h"
 #include "matchmaker/InMemoryMatchmaker.h"
 #include "matchmaker/MatchmakingRequestDispatcher.h"
-#include "server/RedisRequestServer.h"
+#include "wire/RedisRequestServer.h"
 
 namespace {
 

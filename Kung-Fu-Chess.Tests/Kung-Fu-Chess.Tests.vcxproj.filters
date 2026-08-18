@@ -310,7 +310,7 @@
     <ClCompile Include="src\PasswordHasher\PasswordHasherTests.cpp">
       <Filter>PasswordHasher</Filter>
     </ClCompile>
-    <ClCompile Include="src\AccountStore\AccountStoreTests.cpp">
+    <ClCompile Include="src\AccountStore\SqliteAccountStoreTests.cpp">
       <Filter>AccountStore</Filter>
     </ClCompile>
     <ClCompile Include="src\AccountStore\RemoteAccountStoreTests.cpp">

@@ -1,6 +1,6 @@
 #include "ThirdParty/doctest.h"
 
-#include "server/RedisPubSubChannel.h"
+#include "wire/RedisPubSubChannel.h"
 
 #include <hiredis/hiredis.h>
 
@@ -14,7 +14,7 @@
 #include <thread>
 #include <vector>
 
-#include "server/ShardChannelNames.h"
+#include "wire/ShardChannelNames.h"
 
 namespace {
 

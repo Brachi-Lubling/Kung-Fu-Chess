@@ -1,7 +1,7 @@
 #include "ThirdParty/doctest.h"
 
-#include "server/RedisRequestClient.h"
-#include "server/RedisRequestServer.h"
+#include "wire/RedisRequestClient.h"
+#include "wire/RedisRequestServer.h"
 
 #include <hiredis/hiredis.h>
 
