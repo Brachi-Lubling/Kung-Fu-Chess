@@ -2,10 +2,10 @@
 #include "Constants.h"
 #include "allocator/RedisInstanceDirectory.h"
 #include "gateway/GatewayServer.h"
-#include "server/ConnectionRegistry.h"
-#include "server/RedisPubSubChannel.h"
-#include "server/ServerConfig.h"
-#include "server/ShardChannelNames.h"
+#include "wire/ConnectionRegistry.h"
+#include "wire/RedisPubSubChannel.h"
+#include "wire/ServerConfig.h"
+#include "wire/ShardChannelNames.h"
 
 #include <atomic>
 #include <chrono>
@@ -50,10 +50,6 @@ std::pair<std::string, int> parse_redis_url(const std::string& redis_url) {
     return { redis_url.substr(0, colon), std::stoi(redis_url.substr(colon + 1)) };
 }
 
-// Owns one RedisPubSubChannel + background thread per Shard instance the Gateway has
-// ever routed a connection to, created lazily on first use. A Gateway talks to a small,
-// slowly-changing set of instances, so channels are kept for the process's lifetime
-// rather than torn down between uses.
 class RedisChannelPool {
 public:
     using ReplyHandler =
@@ -77,9 +73,8 @@ public:
         ensure_channel(instance_id).publish(connection_id, line);
     }
 
-    // Stops and joins every channel's background thread. Must be called (and finish)
-    // while the GatewayServer this pool's reply handler references is still alive --
-    // the pool's threads call into it, so they must be fully stopped before it isn't.
+    // Must run to completion while the GatewayServer the reply handler references is
+    // still alive -- the pool's threads call into it.
     void stop_all() {
         std::lock_guard<std::mutex> lock(mutex_);
         for (auto& [instance_id, entry] : channels_) {
@@ -202,8 +197,6 @@ int run() {
     if (io_thread.joinable()) {
         io_thread.join();
     }
-    // Explicit, before returning: pool's threads call gateway.handle_shard_reply, so
-    // they must stop while `gateway` is still in scope, not rely on destruction order.
     pool.stop_all();
 
     return 0;

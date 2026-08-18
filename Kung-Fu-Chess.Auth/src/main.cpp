@@ -4,7 +4,7 @@
 #include "auth/AccountStore.h"
 #include "auth/PostgresAccountStore.h"
 #include "auth/SqliteAccountStore.h"
-#include "server/RedisRequestServer.h"
+#include "wire/RedisRequestServer.h"
 
 #include <atomic>
 #include <chrono>
@@ -34,9 +34,6 @@ std::optional<std::string> read_env(const char* name) {
     return std::string(value);
 }
 
-// Same DATABASE_URL convention as Kung-Fu-Chess.Server/src/main.cpp used before this
-// service existed -- kfc_auth is now the one place that still owns a real AccountStore
-// backend; every Shard talks to it over Redis via RemoteAccountStore instead.
 std::unique_ptr<AccountStore> make_account_store() {
     const std::optional<std::string> database_url = read_env("DATABASE_URL");
     if (database_url) {

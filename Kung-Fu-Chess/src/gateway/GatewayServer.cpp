@@ -24,9 +24,8 @@ void GatewayServer::handle_client_line(ConnectionId id, const std::string& line)
 
 void GatewayServer::handle_shard_reply(const std::string& from_instance_id, ConnectionId connection_id,
                                         const std::string& line) {
-    // A reply from an instance this connection is no longer routed to is stale --
-    // e.g. arriving late after a redirect already moved the connection elsewhere.
-    if (routes_.instance_for(connection_id) != from_instance_id) {
+    const bool reply_is_stale = routes_.instance_for(connection_id) != from_instance_id;
+    if (reply_is_stale) {
         return;
     }
 

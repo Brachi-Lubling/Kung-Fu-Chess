@@ -3,7 +3,7 @@
 #include "allocator/RedisInstanceDirectory.h"
 #include "matchmaker/InMemoryMatchmaker.h"
 #include "matchmaker/MatchmakingRequestDispatcher.h"
-#include "server/RedisRequestServer.h"
+#include "wire/RedisRequestServer.h"
 
 #include <atomic>
 #include <chrono>
@@ -61,9 +61,6 @@ int run() {
 
     std::cout << "kfc_matchmaker listening via Redis (" << redis_host << ":" << redis_port << ")...\n";
 
-    // Doubles as the shutdown-poll loop and the matchmaking clock's driver -- timeout
-    // precision only needs to be within a few hundred ms, so kShutdownPollMs is a fine
-    // tick granularity, and it avoids a second thread just for this.
     while (!shutdown_requested) {
         std::this_thread::sleep_for(std::chrono::milliseconds(constants::kShutdownPollMs));
         matchmaker.tick(constants::kShutdownPollMs);

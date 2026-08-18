@@ -3,9 +3,6 @@
 #include <optional>
 #include <string>
 
-// The Shard -> Matchmaker-service leg of MatchmakingQueue's public API (enqueue/poll/
-// cancel/waiting_ms), carried as the payload of a RedisRequestClient/RedisRequestServer
-// RPC call -- same shape as AccountQuery for AccountStore's rating leg.
 class MatchmakingQuery {
 public:
     enum class Kind {
@@ -27,7 +24,6 @@ public:
     Kind kind() const { return kind_; }
     int account_id() const { return account_id_; }
 
-    // Only meaningful for Kind::enqueue.
     std::optional<int> rating() const { return rating_; }
 
     bool operator==(const MatchmakingQuery& other) const;

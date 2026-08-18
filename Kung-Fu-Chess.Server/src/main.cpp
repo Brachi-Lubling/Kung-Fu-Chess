@@ -9,9 +9,9 @@
 #include "matchmaker/InMemoryMatchmaker.h"
 #include "matchmaker/RemoteMatchmaker.h"
 #include "server/GameServer.h"
-#include "server/RedisPubSubChannel.h"
-#include "server/ServerConfig.h"
-#include "server/ShardChannelNames.h"
+#include "wire/RedisPubSubChannel.h"
+#include "wire/ServerConfig.h"
+#include "wire/ShardChannelNames.h"
 
 #include <atomic>
 #include <chrono>

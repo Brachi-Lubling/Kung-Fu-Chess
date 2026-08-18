@@ -14,9 +14,6 @@ void InMemoryMatchmaker::tick(int milliseconds) {
 
 EnqueueOutcome InMemoryMatchmaker::enqueue(int account_id, int rating) {
     std::optional<int> paired_account_id = queue_.enqueue(account_id, rating);
-    // If this call completed a pairing, this account's own match is already known --
-    // resolve and return it now instead of requiring a separate poll(account_id) call,
-    // which would otherwise find nothing (there's nothing left for it to discover).
     return EnqueueOutcome{ poll(account_id), paired_account_id };
 }
 
@@ -26,7 +23,7 @@ std::optional<MatchedInstance> InMemoryMatchmaker::poll(int account_id) {
         return std::nullopt;
     }
 
-    const InstancePlacement placement = resolve_placement(match->room_code);
+    const InstancePlacement placement = resolve_and_cache_placement(match->room_code);
     return MatchedInstance{ match->room_code, match->color, placement.instance_id, placement.host, placement.port };
 }
 
@@ -38,7 +35,7 @@ std::optional<long long> InMemoryMatchmaker::waiting_ms(int account_id) const {
     return queue_.waiting_ms(account_id);
 }
 
-InMemoryMatchmaker::InstancePlacement InMemoryMatchmaker::resolve_placement(const std::string& room_code) {
+InMemoryMatchmaker::InstancePlacement InMemoryMatchmaker::resolve_and_cache_placement(const std::string& room_code) {
     std::lock_guard<std::mutex> lock(mutex_);
 
     auto cached = room_placements_.find(room_code);

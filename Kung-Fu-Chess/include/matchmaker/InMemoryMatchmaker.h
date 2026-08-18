@@ -8,11 +8,6 @@
 #include "lobby/MatchmakingQueue.h"
 #include "matchmaker/Matchmaker.h"
 
-// Wraps today's exact local MatchmakingQueue + GameAllocator::choose_instance behavior
-// behind the Matchmaker interface, so single-instance semantics are provably unchanged
-// when LobbyCoordinator is later wired through this interface instead of owning a
-// MatchmakingQueue directly. Also the fast, no-Redis-needed fake for any test exercising
-// that call site -- InMemoryAccountStore/InMemoryInstanceDirectory's exact precedent.
 class InMemoryMatchmaker : public Matchmaker {
 public:
     InMemoryMatchmaker(InstanceDirectory& instances, int capacity_per_instance);
@@ -34,10 +29,7 @@ private:
         std::optional<uint16_t> port;
     };
 
-    // Resolves (and caches, keyed by room_code) which live instance should host a newly
-    // formed room, so every account paired into it gets an identical answer regardless of
-    // which one asks first.
-    InstancePlacement resolve_placement(const std::string& room_code);
+    InstancePlacement resolve_and_cache_placement(const std::string& room_code);
 
     MatchmakingQueue queue_;
     InstanceDirectory& instances_;

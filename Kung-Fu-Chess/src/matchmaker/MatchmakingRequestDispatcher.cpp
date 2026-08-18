@@ -8,11 +8,6 @@
 
 namespace {
 
-// Shared by both `enqueue` (whose EnqueueOutcome already resolved this account's own
-// match, if any, as part of the single Matchmaker::enqueue() call) and `poll` itself.
-// `paired_account_id` is only ever non-nullopt for the `enqueue` case -- it's the other
-// account this call itself just paired with (see MatchmakingQueryReply::matched's own doc
-// comment for why the calling Shard needs this).
 std::string encode_poll_outcome(const std::optional<MatchedInstance>& outcome,
                                  std::optional<int> paired_account_id = std::nullopt) {
     if (!outcome) {
@@ -32,9 +27,6 @@ std::string encode_poll_outcome(const std::optional<MatchedInstance>& outcome,
 std::string MatchmakingRequestDispatcher::dispatch(Matchmaker& matchmaker, const std::string& payload) {
     std::optional<MatchmakingQuery> query = MatchmakingQuery::from_line(payload);
     if (!query) {
-        // Defensive only -- this protocol is never exposed to a game client, only to
-        // RemoteMatchmaker's own generated lines, so a malformed payload here would mean
-        // a version mismatch, not untrusted input.
         return MatchmakingQueryReply::not_found().to_line();
     }
 
