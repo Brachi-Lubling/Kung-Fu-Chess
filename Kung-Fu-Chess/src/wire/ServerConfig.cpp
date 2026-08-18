@@ -1,4 +1,4 @@
-#include "server/ServerConfig.h"
+#include "wire/ServerConfig.h"
 
 #include <stdexcept>
 

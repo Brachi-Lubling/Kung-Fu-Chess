@@ -6,7 +6,7 @@
 #include "auth/AccountQueryReply.h"
 #include "auth/AccountStore.h"
 #include "auth/AuthReply.h"
-#include "server/RedisRequestClient.h"
+#include "wire/RedisRequestClient.h"
 
 // An AccountStore that answers all four methods over the network instead of a local DB
 // connection, via a kfc_auth service reachable through RedisRequestClient. Every other

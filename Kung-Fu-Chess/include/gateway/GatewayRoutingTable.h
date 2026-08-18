@@ -5,7 +5,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 // Gateway-side routing state: which Shard instance currently owns a connection's
 // commands. Separate from the Shard's own SessionStore (room_id/account_id) -- this

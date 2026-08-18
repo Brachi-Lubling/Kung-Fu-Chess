@@ -5,7 +5,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 struct Session {
     std::optional<std::string> room_id;

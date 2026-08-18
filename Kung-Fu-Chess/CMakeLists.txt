@@ -1,6 +1,8 @@
 # Linux/CMake build only -- the Windows dev workflow stays on Kung-Fu-Chess.sln/MSBuild,
-# untouched. Split into two static libraries so a future Gateway process can link the
-# wire-protocol/allocation layer without pulling in the game engine at all:
+# untouched. Split into three static libraries so a future Gateway process can link the
+# wire-protocol/allocation layer without pulling in the game engine at all, and so
+# Auth/Matchmaker can link the account/matchmaking layer without pulling in the chess
+# rules engine at all:
 #
 # - kfc_wire: wire DTOs (Command/LobbyCommand/AuthCommand/LobbyReply/AuthReply),
 #   ConnectionRegistry (hdl<->ConnectionId), instance allocation/discovery
@@ -8,10 +10,18 @@
 #   Gateway's own routing core (GatewayRoutingTable, GatewayServer). Zero GameEngine/
 #   GameRoom/AccountStore dependency -- verified by reading every #include in this file
 #   list. This is what kfc_gateway links; kfc_server never needs it in isolation.
-# - kfc_core: everything else (engine, pieces, board rules, GameServer,
-#   LobbyCoordinator, RoomRegistry, SessionStore, AccountStore backends,
-#   MatchHandoffStore backends, rating). Publicly links kfc_wire, since GameServer/
-#   LobbyCoordinator still use the wire DTOs and InstanceDirectory directly.
+# - kfc_rules: the chess rules engine -- board/pieces/engine, plus everything that
+#   transitively needs them (GameServer, GameRoom, RoomRegistry, LobbyCoordinator,
+#   GameRatingUpdater, the protocol Parser/ClientCommand pair). Layers on top of
+#   kfc_core (GameServer needs AuthCommandProcessor, GameRatingUpdater needs EloRating),
+#   the same tier
+#   relationship as kfc_core layering on kfc_wire -- verified by reading every
+#   #include in this file list, the same way kfc_wire is verified separable from
+#   kfc_core. This is what kfc_server links; kfc_auth/kfc_matchmaker never need it.
+# - kfc_core: account/matchmaking layer (AccountStore backends, AuthCommandProcessor,
+#   MatchHandoffStore backends, RoomCodeGenerator, MatchmakingQueue, matchmaker/*,
+#   SessionStore, EloRating, GameSnapshotJson). Publicly links kfc_wire, since this
+#   layer still uses the wire DTOs and InstanceDirectory directly.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(HIREDIS REQUIRED hiredis)
 find_package(OpenSSL REQUIRED)
@@ -35,14 +45,14 @@ add_library(kfc_wire STATIC
     src/protocol/RequestEnvelope.cpp
     src/gateway/GatewayRoutingTable.cpp
     src/gateway/GatewayServer.cpp
-    src/server/ConnectionRegistry.cpp
-    src/server/RedisPubSubChannel.cpp
-    src/server/RedisRequestClient.cpp
-    src/server/RedisRequestServer.cpp
+    src/wire/ConnectionRegistry.cpp
+    src/wire/RedisPubSubChannel.cpp
+    src/wire/RedisRequestClient.cpp
+    src/wire/RedisRequestServer.cpp
     src/allocator/GameAllocator.cpp
     src/allocator/InMemoryInstanceDirectory.cpp
     src/allocator/RedisInstanceDirectory.cpp
-    src/server/ServerConfig.cpp
+    src/wire/ServerConfig.cpp
 )
 
 target_include_directories(kfc_wire PUBLIC
@@ -65,15 +75,9 @@ target_link_libraries(kfc_wire PUBLIC
     ${HIREDIS_LIBRARIES}
 )
 
-# Links against system dev packages (apt: libssl-dev, libpq-dev, libhiredis-dev), not
-# vcpkg -- this build only ever runs inside the Docker image, where apt is the fast,
-# already-available path and vcpkg-from-source would mean compiling OpenSSL/libpq from
-# scratch for no benefit. The Windows dev build keeps using vcpkg via MSBuild, untouched.
-add_library(kfc_core STATIC
+add_library(kfc_rules STATIC
     src/board/Board.cpp
-    src/protocol/Parser.cpp
-    src/lobby/RoomCodeGenerator.cpp
-    src/engine/GameEngine.cpp
+    src/board/RuleEngine.cpp
     src/pieces/Piece.cpp
     src/pieces/King.cpp
     src/pieces/Queen.cpp
@@ -82,24 +86,42 @@ add_library(kfc_core STATIC
     src/pieces/Knight.cpp
     src/pieces/Pawn.cpp
     src/pieces/PieceFactory.cpp
-    src/board/RuleEngine.cpp
+    src/engine/GameEngine.cpp
     src/engine/RealTimeArbiter.cpp
     src/engine/Controller.cpp
-    src/protocol/GameSnapshotJson.cpp
+    src/protocol/Parser.cpp
     src/protocol/ClientCommand.cpp
     src/server/GameServer.cpp
     src/server/GameRoom.cpp
     src/server/RoomRegistry.cpp
+    src/lobby/LobbyCoordinator.cpp
+    src/rating/GameRatingUpdater.cpp
+)
+
+target_include_directories(kfc_rules PUBLIC
+    include
+    ${THIRD_PARTY_DIR}/json
+)
+
+target_link_libraries(kfc_rules PUBLIC
+    kfc_core
+)
+
+# Links against system dev packages (apt: libssl-dev, libpq-dev, libhiredis-dev), not
+# vcpkg -- this build only ever runs inside the Docker image, where apt is the fast,
+# already-available path and vcpkg-from-source would mean compiling OpenSSL/libpq from
+# scratch for no benefit. The Windows dev build keeps using vcpkg via MSBuild, untouched.
+add_library(kfc_core STATIC
+    src/lobby/RoomCodeGenerator.cpp
+    src/protocol/GameSnapshotJson.cpp
     src/server/SessionStore.cpp
     src/lobby/MatchmakingQueue.cpp
     src/matchmaker/InMemoryMatchmaker.cpp
     src/matchmaker/MatchmakingRequestDispatcher.cpp
     src/matchmaker/RemoteMatchmaker.cpp
     src/rating/EloRating.cpp
-    src/rating/GameRatingUpdater.cpp
     src/lobby/InMemoryMatchHandoffStore.cpp
     src/lobby/RedisMatchHandoffStore.cpp
-    src/lobby/LobbyCoordinator.cpp
     src/auth/AuthCommandProcessor.cpp
     src/auth/AccountRequestDispatcher.cpp
     src/auth/PasswordHasher.cpp

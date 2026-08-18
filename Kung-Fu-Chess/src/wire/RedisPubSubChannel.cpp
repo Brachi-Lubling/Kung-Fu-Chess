@@ -1,4 +1,4 @@
-#include "server/RedisPubSubChannel.h"
+#include "wire/RedisPubSubChannel.h"
 
 #include <optional>
 #include <stdexcept>

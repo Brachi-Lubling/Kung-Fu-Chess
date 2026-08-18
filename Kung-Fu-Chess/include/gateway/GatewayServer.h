@@ -8,7 +8,7 @@
 #include "Constants.h"
 #include "allocator/InstanceDirectory.h"
 #include "gateway/GatewayRoutingTable.h"
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 // The Gateway's transport-agnostic routing core -- never touches a socket or Redis
 // directly, so it's fully unit-testable with fakes (see GatewayServerTests.cpp). The

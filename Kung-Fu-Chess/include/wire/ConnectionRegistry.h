@@ -9,7 +9,7 @@
 #include <websocketpp/common/connection_hdl.hpp>
 #pragma warning(pop)
 
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 class ConnectionRegistry {
 public:

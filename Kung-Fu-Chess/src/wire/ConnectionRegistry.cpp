@@ -1,4 +1,4 @@
-#include "server/ConnectionRegistry.h"
+#include "wire/ConnectionRegistry.h"
 
 ConnectionId ConnectionRegistry::open(websocketpp::connection_hdl hdl) {
     std::lock_guard<std::mutex> lock(mutex_);

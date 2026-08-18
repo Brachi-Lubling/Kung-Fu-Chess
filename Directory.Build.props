@@ -1,4 +1,13 @@
 <Project>
+  <PropertyGroup Label="SolutionDir">
+    <!-- $(SolutionDir) is normally supplied by MSBuild when a project is
+         resolved through the .sln, so building a single .vcxproj directly
+         leaves it empty (or the literal "*Undefined*") and any
+         $(SolutionDir)-relative path (e.g. ThirdPartyDir below) fails to
+         resolve. Directory.Build.props lives next to the .sln, so fall back
+         to its own directory in that case. -->
+    <SolutionDir Condition="'$(SolutionDir)' == '' Or '$(SolutionDir)' == '*Undefined*'">$(MSBuildThisFileDirectory)</SolutionDir>
+  </PropertyGroup>
   <PropertyGroup Label="Vcpkg">
     <!-- A non-ASCII repo path (this one lives under a Hebrew Windows username)
          breaks OpenSSL's Perl-based Configure step, a transitive dependency of

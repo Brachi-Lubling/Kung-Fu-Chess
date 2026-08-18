@@ -11,7 +11,7 @@
 #include "engine/GameEngine.h"
 #include "engine/GameSnapshot.h"
 #include "board/Types.h"
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 struct Member {
     ConnectionId id;

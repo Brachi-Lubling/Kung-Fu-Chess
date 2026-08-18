@@ -4,7 +4,7 @@
 #include <functional>
 #include <string>
 
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 struct redisContext;
 

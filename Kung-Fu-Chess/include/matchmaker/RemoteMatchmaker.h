@@ -5,7 +5,7 @@
 
 #include "matchmaker/Matchmaker.h"
 #include "matchmaker/MatchmakingQueryReply.h"
-#include "server/RedisRequestClient.h"
+#include "wire/RedisRequestClient.h"
 
 // A Matchmaker that answers all four methods over the network via a kfc_matchmaker
 // service reachable through RedisRequestClient. Every existing caller of Matchmaker&

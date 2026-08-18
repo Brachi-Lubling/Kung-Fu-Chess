@@ -1,4 +1,4 @@
-#include "server/RedisRequestClient.h"
+#include "wire/RedisRequestClient.h"
 
 #include <stdexcept>
 

@@ -3,7 +3,7 @@
 #include <optional>
 #include <string>
 
-#include "server/ConnectionId.h"
+#include "wire/ConnectionId.h"
 
 // Wraps a wire-protocol line with the ConnectionId it belongs to, so a Gateway and a
 // Shard can exchange Command/LobbyCommand/AuthCommand/LobbyReply/AuthReply lines over one

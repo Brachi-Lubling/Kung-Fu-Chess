@@ -21,7 +21,7 @@
 #include "lobby/LobbyCoordinator.h"
 #include "lobby/MatchHandoffStore.h"
 #include "matchmaker/Matchmaker.h"
-#include "server/ConnectionRegistry.h"
+#include "wire/ConnectionRegistry.h"
 #include "server/GameRoom.h"
 #include "engine/GameSnapshot.h"
 #include "protocol/Parser.h"

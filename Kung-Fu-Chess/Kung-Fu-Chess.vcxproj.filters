@@ -78,7 +78,7 @@
     <ClCompile Include="src\server\RoomRegistry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\server\ConnectionRegistry.cpp">
+    <ClCompile Include="src\wire\ConnectionRegistry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\lobby\MatchmakingQueue.cpp">
@@ -132,13 +132,13 @@
     <ClCompile Include="src\gateway\GatewayServer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\server\RedisPubSubChannel.cpp">
+    <ClCompile Include="src\wire\RedisPubSubChannel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\server\RedisRequestClient.cpp">
+    <ClCompile Include="src\wire\RedisRequestClient.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\server\RedisRequestServer.cpp">
+    <ClCompile Include="src\wire\RedisRequestServer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\auth\AuthCommand.cpp">
@@ -266,7 +266,7 @@
     <ClInclude Include="include\server\RoomRegistry.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\server\ConnectionRegistry.h">
+    <ClInclude Include="include\wire\ConnectionRegistry.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\lobby\LobbyCoordinator.h">
@@ -326,16 +326,16 @@
     <ClInclude Include="include\gateway\GatewayServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\server\RedisPubSubChannel.h">
+    <ClInclude Include="include\wire\RedisPubSubChannel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\server\RedisRequestClient.h">
+    <ClInclude Include="include\wire\RedisRequestClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\server\RedisRequestServer.h">
+    <ClInclude Include="include\wire\RedisRequestServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\server\ShardChannelNames.h">
+    <ClInclude Include="include\wire\ShardChannelNames.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\protocol\Command.h">
