@@ -8,8 +8,8 @@
 namespace {
 
 constexpr int kHeartbeatTtlSeconds = 10;
-const char* kLoadKey = "kfc:instance:load";
-const char* kAddressKey = "kfc:instance:address";
+constexpr const char* kLoadKey = "kfc:instance:load";
+constexpr const char* kAddressKey = "kfc:instance:address";
 
 std::string heartbeat_key(const std::string& instance_id) {
     return "kfc:instance:heartbeat:" + instance_id;
